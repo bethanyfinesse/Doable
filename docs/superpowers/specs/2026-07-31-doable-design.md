@@ -106,8 +106,11 @@ free of framework entanglement.
 
 37 route files. Each page is its own component; the file system enforces it.
 
+**Routes live in `src/app/`,** matching the existing scaffold — not the repository root.
+Paths below are relative to `src/`.
+
 ```
-app/
+src/app/
   _layout.tsx              root stack · font load · store hydration · splash gate
   index.tsx                redirect gate → onboarding or home
 
@@ -483,10 +486,73 @@ None block implementation.
 
 ---
 
-## 15. Repository note
+## 15. Existing scaffold
 
-The working tree currently carries leftovers from an abandoned prebuild attempt: an
-`ios/` directory from a failed `xcodebuild`, a stale `.expo/` cache, and a
-`node_modules/` with no `package.json`. Expo Go runs managed-workflow JavaScript only,
-so `ios/` serves no purpose and its presence can push tooling toward the bare workflow.
-**All three are removed before scaffolding.**
+The repository already contains a working Expo SDK 57 scaffold, and its versions match
+this spec's targets exactly: `expo@57.0.9`, `react@19.2.3`, `react-native@0.86.2`,
+`expo-router@57.0.9`, with `expo-router/entry` as `main`.
+
+**Routes live in `src/app/`.** The `@/` alias maps to `src/`, and `@/assets/*` to
+`assets/`.
+
+Two `app.json` experiments are already enabled and both are kept:
+
+- **`typedRoutes`** — route strings are type-checked, so an `href` typo is a compile
+  error rather than a runtime 404. This materially de-risks a 37-route tree.
+- **`reactCompiler`** — memoization is automatic. **Do not add `useMemo` or
+  `useCallback`;** they are redundant here and add noise.
+
+### Already installed
+
+`expo-router`, `expo-font`, `expo-image`, `expo-linking`, `expo-splash-screen`,
+`expo-status-bar`, `expo-system-ui`, `expo-constants`, `react-native-reanimated@4.5.1`,
+`react-native-worklets@0.10.1`, `react-native-gesture-handler`,
+`react-native-safe-area-context`, `react-native-screens`.
+
+### To install
+
+Runtime: `zustand`, `@react-native-async-storage/async-storage`, `expo-notifications`,
+`@expo-google-fonts/nunito`, `react-native-svg`.
+
+Dev: `jest`, `jest-expo`, `@testing-library/react-native`, `@types/jest`,
+`react-test-renderer`.
+
+Use **`npx expo install`**, not `npm install`, so resolved versions match the SDK.
+
+### Unused but retained
+
+`@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-web-browser`, `expo-device`,
+`react-dom`, `react-native-web`. Doable uses none of them, but `react-dom` and
+`react-native-web` back the `web.output: "static"` config, and uninstalling packages to
+save nothing risks breaking a working build on a hackathon clock. Left in place.
+
+### Template files removed
+
+Route `src/app/explore.tsx`; components `animated-icon*`, `app-tabs*`, `external-link`,
+`hint-row`, `themed-text`, `themed-view`, `web-badge`, `ui/collapsible`;
+`src/constants/theme.ts`; `src/hooks/use-color-scheme*`, `src/hooks/use-theme.ts`;
+`src/global.css`; and template art `expo-logo`, `react-logo*`, `tutorial-web`,
+`expo-badge*`, `logo-glow`, `tabIcons/`.
+
+`assets/images/icon.png`, `splash-icon.png`, `favicon.png`, and the `android-icon-*`
+set are referenced by `app.json` and are retained.
+
+### app.json changes
+
+`name` and `slug` → Doable. `scheme` → `doable`, so crew invites deep-link as
+`doable://join/<CODE>`. Splash `backgroundColor` → `#F8F3E7` from the template's blue
+`#208AEF`.
+
+### Expo Go vs development build
+
+`SETUP.md` documents `npm run ios` (`expo run:ios`), which produces a **development
+build** — not Expo Go. Doable targets Expo Go, so the workflow is `npm start` and
+scanning the QR code with the Expo Go app.
+
+This distinction is the whole reason `expo-calendar` is excluded. A development build
+would support it; that is recorded as the upgrade path if real calendar integration is
+ever wanted, and is out of scope here.
+
+The leftover `ios/` directory from a failed `xcodebuild` and the stale `.expo/` cache
+are gitignored and regenerable via `npx expo prebuild`. Both are deleted to keep tooling
+on the managed path.
