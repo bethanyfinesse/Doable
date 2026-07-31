@@ -104,7 +104,7 @@ free of framework entanglement.
 
 ## 4. Route map
 
-37 route files. Each page is its own component; the file system enforces it.
+38 route files. Each page is its own component; the file system enforces it.
 
 **Routes live in `src/app/`,** matching the existing scaffold — not the repository root.
 Paths below are relative to `src/`.
@@ -138,6 +138,7 @@ src/app/
   crew/poll-sent.tsx       11B     crew/voting.tsx       12B
   crew/winner.tsx          13B     crew/confirmed.tsx    14B
 
+  settings/_layout.tsx           stack
   settings/index.tsx       16
   settings/skills.tsx  causes.tsx  crews.tsx  calendar.tsx
   settings/availability.tsx  notifications.tsx  account.tsx
