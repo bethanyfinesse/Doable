@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Mascot } from "@/components/Mascot";
+import { InlineAlert } from "@/components/InlineAlert";
 import { OpportunityCard } from "@/components/OpportunityCard";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -14,6 +15,25 @@ export default function SoloConfirmScreen() {
   const { selectedOpportunity, confirmSoloBooking } = useAppContext();
   const [calendar, setCalendar] = useState(true);
   const [reminder, setReminder] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submitted = useRef(false);
+
+  const confirm = async () => {
+    if (submitted.current || submitting) return;
+    submitted.current = true;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      confirmSoloBooking();
+      router.replace({ pathname: "/solo/success" } as never);
+    } catch {
+      submitted.current = false;
+      setSubmitting(false);
+      setError("We couldn’t save your booking. Your spot has not been taken - try again.");
+    }
+  };
 
   if (!selectedOpportunity) {
     return (
@@ -56,12 +76,8 @@ export default function SoloConfirmScreen() {
         />
       </View>
 
-      <PrimaryButton
-        onPress={() => {
-          confirmSoloBooking();
-          router.push({ pathname: "/solo/success" } as any);
-        }}
-      >
+      {error ? <InlineAlert title="Booking not saved" tone="error">{error}</InlineAlert> : null}
+      <PrimaryButton loading={submitting} disabled={submitting} onPress={confirm}>
         Confirm booking
       </PrimaryButton>
       <Text style={styles.note}>Instant booking. You’re all set as soon as you confirm.</Text>

@@ -28,7 +28,7 @@ export default function JoinCrewScreen() {
   return (
     <AppScreen keyboardAvoiding contentStyle={styles.screen}>
       <ScreenHeader />
-      <OnboardingProgress step={4} label="Join your people" />
+      <OnboardingProgress step={4} total={8} label="Join your people" />
       <View style={styles.hero}>
         <View style={styles.copy}><SectionTitle title="Join a crew" subtitle="Paste an invite link or enter the six-to-eight character code." /></View>
         <Mascot pose="belle-community" size={98} />

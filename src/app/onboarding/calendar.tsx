@@ -18,17 +18,18 @@ const privacyPoints = [
 
 export default function CalendarScreen() {
   const router = useRouter();
-  const { setTiming } = useAppContext();
+  const { setTiming, setCalendarConnected } = useAppContext();
 
   const finish = (connected: boolean) => {
+    setCalendarConnected(connected);
     if (connected) setTiming("this-week");
-    router.replace({ pathname: "/home" } as any);
+    router.push({ pathname: "/onboarding/notifications" } as never);
   };
 
   return (
     <AppScreen contentStyle={styles.screen}>
       <ScreenHeader />
-      <OnboardingProgress step={5} />
+      <OnboardingProgress step={5} total={8} label="Personalize Doable" />
       <View style={styles.hero}>
         <View style={styles.copy}><SectionTitle title="Connect your calendar" subtitle="Better timing, fewer back-and-forth messages. This step is optional." /></View>
         <Mascot pose="dooey-stopwatch" size={103} />

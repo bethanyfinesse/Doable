@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { FormField } from "@/components/FormField";
+import { InlineAlert } from "@/components/InlineAlert";
 import { Mascot } from "@/components/Mascot";
 import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
@@ -12,6 +14,22 @@ import { colors, radius, spacing, typography } from "@/theme/tokens";
 export default function SignupScreen() {
   const router = useRouter();
   const { name, contact, setName, setContact } = useAppContext();
+  const [error, setError] = useState<string | null>(null);
+  const nameValid = name.trim().length >= 2;
+  const contactValid = contact.includes("@") || contact.replace(/\D/g, "").length >= 10;
+
+  const continueWithDetails = () => {
+    if (!nameValid) {
+      setError("Add your name so we know what to call you.");
+      return;
+    }
+    if (!contactValid) {
+      setError("Enter a valid email address or phone number.");
+      return;
+    }
+    setError(null);
+    router.push({ pathname: "/onboarding/skills" } as never);
+  };
 
   const socialContinue = (provider: "Google" | "Apple") => {
     if (!name.trim()) setName("Jordan Lee");
@@ -51,7 +69,8 @@ export default function SignupScreen() {
           autoCapitalize="none"
           autoComplete="email"
         />
-        <PrimaryButton onPress={() => router.push({ pathname: "/onboarding/skills" } as any)}>Continue</PrimaryButton>
+        {error ? <InlineAlert title="Check your details" tone="error">{error}</InlineAlert> : null}
+        <PrimaryButton disabled={!name.trim() || !contact.trim()} onPress={continueWithDetails}>Continue</PrimaryButton>
       </View>
 
       <View style={styles.dividerRow}>

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { InlineAlert } from "@/components/InlineAlert";
 import { Mascot } from "@/components/Mascot";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
@@ -9,9 +11,25 @@ import { colors, radius, spacing, typography } from "@/theme/tokens";
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { resetDemo, activeCrew, skills, causes } = useAppContext();
-  const [calendarConnected, setCalendarConnected] = useState(true);
-  const [notifications, setNotifications] = useState(true);
+  const {
+    resetDemo,
+    activeCrew,
+    skills,
+    causes,
+    calendarConnected,
+    setCalendarConnected,
+    notificationsEnabled,
+    setNotificationsEnabled,
+    locationPreference,
+  } = useAppContext();
+  const [expanded, setExpanded] = useState<"account" | "privacy" | "accessibility" | null>(null);
+  const [confirming, setConfirming] = useState<"logout" | "delete" | "reset" | null>(null);
+
+  const clearAccount = () => {
+    resetDemo();
+    setConfirming(null);
+    router.replace({ pathname: "/" } as never);
+  };
 
   return (
     <AppScreen contentStyle={styles.screen}>
@@ -35,36 +53,58 @@ export default function SettingsScreen() {
         <Text style={styles.groupTitle}>Planning</Text>
         <SettingToggle icon="▦" label="Calendar connection" value={calendarConnected} onValueChange={setCalendarConnected} />
         <SettingRow icon="◷" label="Availability" value="Weekdays after 5" onPress={() => router.push({ pathname: "/onboarding/calendar" } as any)} />
-        <SettingToggle icon="♢" label="Notifications" value={notifications} onValueChange={setNotifications} />
+        <SettingToggle icon="♢" label="Notifications" value={notificationsEnabled} onValueChange={setNotificationsEnabled} />
+        <SettingRow icon="⌖" label="Location preferences" value={locationPreference === "either" ? "Nearby and remote" : locationPreference === "nearby" ? "Nearby first" : "Remote first"} onPress={() => router.push({ pathname: "/onboarding/location" } as never)} />
       </View>
 
       <View style={styles.group}>
-        <Text style={styles.groupTitle}>Account</Text>
-        <SettingRow icon="○" label="Account settings" value="Name, email, privacy" onPress={() => {}} />
-        <Pressable
-          onPress={() => {
-            resetDemo();
-            router.replace({ pathname: "/" } as any);
-          }}
-          style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}
-        >
-          <View style={[styles.iconBubble, styles.resetIconBubble]}><Text style={styles.resetIcon}>↺</Text></View>
-          <Text style={styles.resetText}>Reset demo</Text>
-        </Pressable>
+        <Text style={styles.groupTitle}>Experience</Text>
+        <SettingRow icon="▶" label="Replay app introduction" value="Welcome, matching, crews, and impact" onPress={() => router.push({ pathname: "/welcome", params: { replay: "1" } } as never)} />
+        <SettingRow icon="Aa" label="Accessibility" value="Uses text size and reduced-motion device settings" onPress={() => setExpanded(expanded === "accessibility" ? null : "accessibility")} />
+        {expanded === "accessibility" ? <View style={styles.inlineInfo}><InlineAlert title="Accessibility follows your device">Doable respects system text scaling, screen readers, high-contrast labels, and reduced motion.</InlineAlert></View> : null}
       </View>
+
+      <View style={styles.group}>
+        <Text style={styles.groupTitle}>Privacy and account</Text>
+        <SettingRow icon="○" label="Account details" value="Name and contact information" onPress={() => setExpanded(expanded === "account" ? null : "account")} />
+        {expanded === "account" ? <View style={styles.inlineInfo}><InlineAlert title="Your account stays private">Update your name and contact details by signing in again. Matching preferences are stored only on this device in the demo.</InlineAlert></View> : null}
+        <SettingRow icon="◇" label="Privacy" value="How Doable uses your information" onPress={() => setExpanded(expanded === "privacy" ? null : "privacy")} />
+        {expanded === "privacy" ? <View style={styles.inlineInfo}><InlineAlert title="Your choices power matching">Doable uses your selections to rank opportunities. Calendar and location preferences can be disconnected anytime.</InlineAlert></View> : null}
+        <SettingRow icon="↗" label="Log out" value="Return to the welcome screen" onPress={() => setConfirming("logout")} />
+        <Pressable onPress={() => setConfirming("delete")} style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}>
+          <View style={[styles.iconBubble, styles.resetIconBubble]}><Text style={styles.resetIcon}>×</Text></View>
+          <Text style={styles.resetText}>Delete account</Text>
+        </Pressable>
+        {__DEV__ ? (
+          <Pressable onPress={() => setConfirming("reset")} style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}>
+            <View style={[styles.iconBubble, styles.resetIconBubble]}><Text style={styles.resetIcon}>↺</Text></View>
+            <Text style={styles.resetText}>Reset demo</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      <ConfirmDialog
+        visible={confirming !== null}
+        title={confirming === "delete" ? "Delete your account?" : confirming === "reset" ? "Reset the demo?" : "Log out?"}
+        body={confirming === "delete" ? "This removes your profile, preferences, crew, bookings, and impact from this device." : confirming === "reset" ? "This clears all demo progress and shows the first-launch experience again." : "Your local demo data will be cleared and you’ll return to the welcome screen."}
+        confirmLabel={confirming === "delete" ? "Delete account" : confirming === "reset" ? "Reset demo" : "Log out"}
+        destructive
+        onCancel={() => setConfirming(null)}
+        onConfirm={clearAccount}
+      />
     </AppScreen>
   );
 }
 
-function SettingRow({ icon, label, value, onPress }: { icon: string; label: string; value: string; onPress: () => void }) {
+function SettingRow({ icon, label, value, onPress }: { icon: string; label: string; value: string; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Pressable accessibilityRole="button" disabled={!onPress} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={styles.iconBubble}><Text style={styles.icon}>{icon}</Text></View>
       <View style={styles.rowCopy}>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.value} numberOfLines={1}>{value}</Text>
       </View>
-      <Text style={styles.chevron}>›</Text>
+      {onPress ? <Text style={styles.chevron}>›</Text> : null}
     </Pressable>
   );
 }
@@ -106,4 +146,5 @@ const styles = StyleSheet.create({
   resetIconBubble: { backgroundColor: colors.blush },
   resetIcon: { color: colors.red, fontSize: 17, fontWeight: "900" },
   resetText: { color: colors.red, fontSize: 13, fontWeight: "900" },
+  inlineInfo: { padding: spacing.md, paddingTop: 0 },
 });

@@ -120,3 +120,9 @@ export const shadow = {
     elevation: 4,
   },
 };
+
+export const motion = {
+  quick: 180,
+  standard: 320,
+  splash: 900,
+};

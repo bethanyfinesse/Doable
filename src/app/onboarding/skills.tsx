@@ -19,7 +19,7 @@ export default function SkillsScreen() {
   return (
     <AppScreen contentStyle={styles.screen}>
       <ScreenHeader />
-      <OnboardingProgress step={1} />
+      <OnboardingProgress step={1} total={8} label="Personalize Doable" />
       <View style={styles.titleRow}>
         <SectionTitle title="What are you best at?" subtitle="Pick all that apply. You can change this anytime." />
         <View style={styles.mascot}><Mascot pose="dooey-wave" size={86} /></View>

@@ -29,6 +29,10 @@ export type TimingMode =
 
 export type Mode = "solo" | "crew";
 
+export type LocationPreference = "nearby" | "remote" | "either";
+
+export type PollStatus = "draft" | "open" | "complete" | "tied" | "expired" | "failed";
+
 export interface Opportunity {
   id: string;
   title: string;
@@ -41,6 +45,12 @@ export interface Opportunity {
   description: string;
   whoItHelps: string;
   instructions: string;
+  dateTime?: string;
+  accessibilityInfo?: string;
+  whatToBring?: string;
+  organizationInfo?: string;
+  cancellationPolicy?: string;
+  contactInfo?: string;
   crewFriendly: boolean;
   color: "dooey" | "belle" | "sun" | "grow" | "pink";
 }
@@ -66,9 +76,13 @@ export interface PollState {
   votes: Record<string, number>;
   totalVotes: number;
   winnerId: string | null;
+  status: PollStatus;
+  expiresAt: string;
 }
 
 export interface AppState {
+  firstLaunchComplete: boolean;
+  onboardingComplete: boolean;
   name: string;
   contact: string;
   skills: Skill[];
@@ -82,4 +96,8 @@ export interface AppState {
   bookings: Booking[];
   hours: number;
   tasks: number;
+  calendarConnected: boolean;
+  notificationsEnabled: boolean;
+  locationPreference: LocationPreference;
+  savedOpportunityIds: string[];
 }

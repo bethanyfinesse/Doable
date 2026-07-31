@@ -10,7 +10,7 @@ import { colors, radius, spacing, typography } from "@/theme/tokens";
 
 export default function SoloSuccessScreen() {
   const router = useRouter();
-  const { selectedOpportunity } = useAppContext();
+  const { selectedOpportunity, calendarConnected, notificationsEnabled } = useAppContext();
 
   if (!selectedOpportunity) {
     return (
@@ -34,10 +34,10 @@ export default function SoloSuccessScreen() {
       <View style={styles.calendarPill}>
         <View style={styles.calendarIcon}><Text style={styles.calendarIconText}>▦</Text></View>
         <View style={styles.calendarCopy}>
-          <Text style={styles.calendarTitle}>Added to your calendar</Text>
-          <Text style={styles.calendarBody}>We’ll remind you before it starts.</Text>
+          <Text style={styles.calendarTitle}>{calendarConnected ? "Added to your calendar" : "Booking saved in Doable"}</Text>
+          <Text style={styles.calendarBody}>{notificationsEnabled ? "We’ll remind you before it starts." : "You can turn on reminders anytime in Settings."}</Text>
         </View>
-        <Text style={styles.calendarCheck}>✓</Text>
+        <Text style={styles.calendarCheck}>{calendarConnected ? "✓" : "♡"}</Text>
       </View>
 
       <PrimaryButton onPress={() => router.replace({ pathname: "/home" } as any)}>Find another match</PrimaryButton>

@@ -7,13 +7,14 @@ import { OpportunityCard } from "@/components/OpportunityCard";
 import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { StatePanel } from "@/components/StatePanel";
 import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
 import { colors, spacing, typography } from "@/theme/tokens";
 
 export default function SoloMatchesScreen() {
   const router = useRouter();
-  const { skills, causes, timeAmount, selectedOpportunity, setSelectedOpportunity } = useAppContext();
+  const { skills, causes, timeAmount, selectedOpportunity, setSelectedOpportunity, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
   const matches = useMemo(() => getMatches("solo", skills, causes, timeAmount), [skills, causes, timeAmount]);
   const [selectedId, setSelectedId] = useState(selectedOpportunity?.id ?? matches[0]?.id ?? null);
   const selected = matches.find((item) => item.id === selectedId) ?? matches[0];
@@ -23,6 +24,15 @@ export default function SoloMatchesScreen() {
     setSelectedOpportunity(selected);
     router.push({ pathname: `/opportunity/${selected.id}` } as any);
   };
+
+  if (!matches.length) {
+    return (
+      <AppScreen contentStyle={styles.screen}>
+        <ScreenHeader />
+        <StatePanel title="No exact matches yet" body="Try widening your time or changing a preference. Your setup is saved." pose="dooey-stopwatch" tone="green" actionLabel="Change filters" onAction={() => router.replace({ pathname: "/home" } as any)} />
+      </AppScreen>
+    );
+  }
 
   return (
     <AppScreen contentStyle={styles.screen}>
@@ -41,6 +51,8 @@ export default function SoloMatchesScreen() {
           <OpportunityCard
             key={item.id}
             opportunity={item}
+            saved={savedOpportunityIds.includes(item.id)}
+            onToggleSaved={() => toggleSavedOpportunity(item.id)}
             best={index === 0}
             selected={selectedId === item.id}
             onPress={() => {

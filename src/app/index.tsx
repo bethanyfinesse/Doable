@@ -1,153 +1,67 @@
-import { useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef } from "react";
+import { Animated, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Mascot } from "@/components/Mascot";
-import { PrimaryButton } from "@/components/PrimaryButton";
 import { Wordmark } from "@/components/Wordmark";
 import { useAppContext } from "@/context/AppContext";
-import { colors, fonts, radius, spacing, typography } from "@/theme/tokens";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { colors, motion, spacing, typography } from "@/theme/tokens";
 
-export default function Index() {
+export default function SplashScreen() {
   const router = useRouter();
-  const { name } = useAppContext();
+  const reducedMotion = useReducedMotion();
+  const { hydrated, firstLaunchComplete, onboardingComplete, name } = useAppContext();
+  const opacity = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
+  const scale = useRef(new Animated.Value(reducedMotion ? 1 : 0.94)).current;
 
   useEffect(() => {
-    if (name) {
-      router.replace({ pathname: "/home" } as any);
-    }
-  }, [name, router]);
+    if (!hydrated) return;
 
-  if (name) return null;
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: reducedMotion ? 0 : motion.standard,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        damping: 14,
+        stiffness: 120,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    const destination = onboardingComplete || name
+      ? "/home"
+      : firstLaunchComplete
+        ? "/signup"
+        : "/welcome";
+    const timeout = setTimeout(
+      () => router.replace({ pathname: destination } as never),
+      reducedMotion ? 350 : motion.splash,
+    );
+    return () => clearTimeout(timeout);
+  }, [firstLaunchComplete, hydrated, name, onboardingComplete, opacity, reducedMotion, router, scale]);
 
   return (
     <AppScreen scroll={false} contentStyle={styles.screen}>
-      <View style={styles.topBar}>
-        <Wordmark size="medium" centered />
-      </View>
-
-      <View style={styles.heroCopy}>
-        <Text style={styles.heroTitle}>
-          Do good{"\n"}in the <Text style={styles.highlight}>time</Text>{"\n"}you have.
-        </Text>
-        <Text style={styles.subtitle}>Find simple ways to help - solo or with your crew.</Text>
-      </View>
-
-      <View style={styles.mascotStage}>
-        <View style={styles.sunShape} />
-        <View style={styles.purpleShape} />
-        <Mascot pose="together-flag" size={205} />
-        <View style={styles.noteLeft}><Text style={styles.noteText}>Everyone{"\n"}can help</Text></View>
-        <View style={styles.noteRight}><Text style={styles.noteText}>You’ve got{"\n"}time</Text></View>
-      </View>
-
-      <View style={styles.actions}>
-        <PrimaryButton onPress={() => router.push({ pathname: "/signup" } as any)}>Get started</PrimaryButton>
-        <Pressable onPress={() => router.push({ pathname: "/signup" } as any)} style={styles.loginButton}>
-          <Text style={styles.loginText}>Already have an account? <Text style={styles.loginLink}>Log in</Text></Text>
-        </Pressable>
-      </View>
+      <Animated.View style={[styles.brand, { opacity, transform: [{ scale }] }]}>
+        <Wordmark size="large" centered />
+        <Mascot pose="together-flag" size={210} />
+        <View style={styles.copy}>
+          <Text accessibilityRole="header" style={styles.line}>Small time. Big impact.</Text>
+          <Text style={styles.subline}>Helping should always feel doable.</Text>
+        </View>
+      </Animated.View>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    justifyContent: "space-between",
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.lg,
-  },
-  topBar: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  heroCopy: {
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  heroTitle: {
-    ...typography.hero,
-    fontSize: 48,
-    lineHeight: 47,
-  },
-  highlight: {
-    backgroundColor: colors.action,
-  },
-  subtitle: {
-    ...typography.body,
-    maxWidth: 280,
-    fontFamily: fonts.bold,
-    color: colors.ink,
-  },
-  mascotStage: {
-    minHeight: 250,
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-    marginVertical: spacing.sm,
-  },
-  sunShape: {
-    position: "absolute",
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: colors.dooeySoft,
-    right: -30,
-    top: 12,
-  },
-  purpleShape: {
-    position: "absolute",
-    width: 145,
-    height: 145,
-    borderRadius: 73,
-    backgroundColor: colors.lavender,
-    left: -28,
-    bottom: 5,
-  },
-  noteLeft: {
-    position: "absolute",
-    left: 2,
-    bottom: 12,
-    backgroundColor: colors.deep,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    transform: [{ rotate: "-5deg" }],
-  },
-  noteRight: {
-    position: "absolute",
-    right: 2,
-    top: 34,
-    backgroundColor: colors.sun,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    transform: [{ rotate: "5deg" }],
-  },
-  noteText: {
-    fontFamily: fonts.playful,
-    color: colors.white,
-    fontSize: 10,
-    lineHeight: 12,
-    fontWeight: "900",
-    textAlign: "center",
-  },
-  actions: {
-    gap: spacing.sm,
-  },
-  loginButton: {
-    minHeight: 36,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  loginText: {
-    color: colors.inkSoft,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  loginLink: {
-    color: colors.ink,
-    textDecorationLine: "underline",
-    fontWeight: "900",
-  },
+  screen: { alignItems: "center", justifyContent: "center", paddingBottom: spacing.xxl },
+  brand: { alignItems: "center", gap: spacing.lg },
+  copy: { alignItems: "center", gap: spacing.xs },
+  line: { ...typography.heading, textAlign: "center" },
+  subline: { ...typography.caption, color: colors.inkSoft, textAlign: "center" },
 });

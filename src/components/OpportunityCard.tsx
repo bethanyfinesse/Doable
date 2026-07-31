@@ -9,6 +9,8 @@ interface Props {
   selected?: boolean;
   voteCount?: number;
   progress?: number;
+  saved?: boolean;
+  onToggleSaved?: () => void;
 }
 
 const iconByOpportunity: Record<string, string> = {
@@ -48,6 +50,8 @@ export function OpportunityCard({
   selected = false,
   voteCount,
   progress,
+  saved = false,
+  onToggleSaved,
 }: Props) {
   const backgroundColor = cardTone[opportunity.color];
 
@@ -73,9 +77,19 @@ export function OpportunityCard({
           </View>
           <Text style={styles.subtitle}>{opportunity.organization}</Text>
         </View>
-        <View style={[styles.selection, selected && styles.selectionActive]}>
-          {selected ? <Text style={styles.selectionCheck}>✓</Text> : <Text style={styles.heart}>♡</Text>}
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={saved ? `Remove ${opportunity.title} from saved opportunities` : `Save ${opportunity.title}`}
+          disabled={!onToggleSaved || selected}
+          hitSlop={8}
+          onPress={(event) => {
+            event.stopPropagation();
+            onToggleSaved?.();
+          }}
+          style={[styles.selection, selected && styles.selectionActive]}
+        >
+          {selected ? <Text style={styles.selectionCheck}>✓</Text> : <Text style={styles.heart}>{saved ? "♥" : "♡"}</Text>}
+        </Pressable>
       </View>
 
       <View style={styles.metaRow}>

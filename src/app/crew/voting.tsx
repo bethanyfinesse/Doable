@@ -8,6 +8,7 @@ import { OpportunityCard } from "@/components/OpportunityCard";
 import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { StatePanel } from "@/components/StatePanel";
 import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
@@ -21,10 +22,28 @@ export default function CrewVotingScreen() {
   const hasVoted = Boolean(poll?.optionId);
 
   useEffect(() => {
-    if ((poll?.totalVotes ?? 0) >= memberCount) {
+    if (poll?.status === "complete" || poll?.status === "tied") {
       router.replace({ pathname: "/crew/winner" } as any);
     }
-  }, [memberCount, poll?.totalVotes, router]);
+  }, [poll?.status, router]);
+
+  if (!poll) {
+    return (
+      <AppScreen contentStyle={styles.screen}>
+        <ScreenHeader />
+        <StatePanel title="No active poll" body="Choose crew matches first, then send a poll everyone can vote on." pose="dooey-flag" actionLabel="See crew matches" onAction={() => router.replace({ pathname: "/crew/matches" } as any)} />
+      </AppScreen>
+    );
+  }
+
+  if (poll.status === "failed" || poll.status === "expired") {
+    return (
+      <AppScreen contentStyle={styles.screen}>
+        <ScreenHeader />
+        <StatePanel title={poll.status === "expired" ? "This poll has closed" : "The poll didn’t send"} body="Your crew and preferences are safe. Start a fresh poll when you’re ready." pose="belle-community" tone="purple" actionLabel="Try again" onAction={() => router.replace({ pathname: "/crew/matches" } as any)} />
+      </AppScreen>
+    );
+  }
 
   return (
     <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
@@ -75,7 +94,7 @@ export default function CrewVotingScreen() {
       >
         {hasVoted ? "Vote submitted" : "Cast my vote"}
       </PrimaryButton>
-      <OutlineButton onPress={() => router.replace({ pathname: "/crew/winner" } as any)}>Preview result</OutlineButton>
+      {__DEV__ ? <OutlineButton onPress={() => router.replace({ pathname: "/crew/winner" } as any)}>Preview result</OutlineButton> : null}
     </AppScreen>
   );
 }

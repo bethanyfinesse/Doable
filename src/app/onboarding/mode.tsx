@@ -49,7 +49,7 @@ export default function ModeScreen() {
   return (
     <AppScreen contentStyle={styles.screen}>
       <ScreenHeader />
-      <OnboardingProgress step={3} />
+      <OnboardingProgress step={3} total={8} label="Personalize Doable" />
       <View style={styles.hero}>
         <SectionTitle title="Solo or crew?" subtitle="Help your way today. You can switch modes from Home anytime." />
         <Mascot pose="together-wave" size={105} />

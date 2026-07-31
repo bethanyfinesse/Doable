@@ -7,14 +7,24 @@ import { OpportunityCard } from "@/components/OpportunityCard";
 import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { StatePanel } from "@/components/StatePanel";
 import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 
 export default function CrewMatchesScreen() {
   const router = useRouter();
-  const { skills, causes, timeAmount, activeCrew, setSelectedOpportunity, startPoll } = useAppContext();
+  const { skills, causes, timeAmount, activeCrew, setSelectedOpportunity, startPoll, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
   const matches = useMemo(() => getMatches("crew", skills, causes, timeAmount), [skills, causes, timeAmount]);
+
+  if (!matches.length) {
+    return (
+      <AppScreen contentStyle={styles.screen}>
+        <ScreenHeader />
+        <StatePanel title="No crew-size matches yet" body="Try a different time window or invite fewer people for this plan." pose="together-flag" tone="purple" actionLabel="Change filters" onAction={() => router.replace({ pathname: "/home" } as any)} />
+      </AppScreen>
+    );
+  }
 
   return (
     <AppScreen contentStyle={styles.screen}>
@@ -38,6 +48,8 @@ export default function CrewMatchesScreen() {
           <OpportunityCard
             key={item.id}
             opportunity={item}
+            saved={savedOpportunityIds.includes(item.id)}
+            onToggleSaved={() => toggleSavedOpportunity(item.id)}
             best={index === 0}
             onPress={() => setSelectedOpportunity(item)}
           />

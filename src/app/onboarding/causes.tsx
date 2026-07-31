@@ -19,7 +19,7 @@ export default function CausesScreen() {
   return (
     <AppScreen contentStyle={styles.screen}>
       <ScreenHeader />
-      <OnboardingProgress step={2} />
+      <OnboardingProgress step={2} total={8} label="Personalize Doable" />
       <View style={styles.titleRow}>
         <SectionTitle title="What do you care about?" subtitle="Choose the causes you want your time to support." />
         <View style={styles.mascot}><Mascot pose="belle-heart" size={90} /></View>

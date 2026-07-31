@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   AppState,
   Cause,
@@ -7,10 +8,14 @@ import {
   Opportunity,
   Skill,
   TimingMode,
+  LocationPreference,
 } from "@/types";
 import { defaultCrew, opportunities } from "@/data/mockData";
 
 interface AppContextValue extends AppState {
+  hydrated: boolean;
+  completeFirstLaunch: () => void;
+  completeOnboarding: () => void;
   setName: (value: string) => void;
   setContact: (value: string) => void;
   toggleSkill: (value: Skill) => void;
@@ -26,10 +31,18 @@ interface AppContextValue extends AppState {
   castVote: (optionId: string) => void;
   confirmSoloBooking: () => void;
   confirmCrewBooking: () => void;
+  setCalendarConnected: (value: boolean) => void;
+  setNotificationsEnabled: (value: boolean) => void;
+  setLocationPreference: (value: LocationPreference) => void;
+  toggleSavedOpportunity: (opportunityId: string) => void;
   resetDemo: () => void;
 }
 
+const STORAGE_KEY = "doable.app-state.v2";
+
 const initialState: AppState = {
+  firstLaunchComplete: false,
+  onboardingComplete: false,
   name: "",
   contact: "",
   skills: [],
@@ -41,8 +54,12 @@ const initialState: AppState = {
   selectedOpportunity: null,
   poll: null,
   bookings: [],
-  hours: 24.5,
-  tasks: 18,
+  hours: 0,
+  tasks: 0,
+  calendarConnected: false,
+  notificationsEnabled: false,
+  locationPreference: "either",
+  savedOpportunityIds: [],
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -51,6 +68,42 @@ const voteSequence = ["pack-food", "sort-donations", "beach-cleanup", "pack-food
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function hydrate() {
+      try {
+        const stored = await AsyncStorage.getItem(STORAGE_KEY);
+        if (stored && mounted) {
+          const parsed = JSON.parse(stored) as Partial<AppState>;
+          setState((current) => ({ ...current, ...parsed }));
+        }
+      } catch {
+        // A corrupt local snapshot should never prevent the app from opening.
+      } finally {
+        if (mounted) setHydrated(true);
+      }
+    }
+
+    hydrate();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {
+      // The in-memory experience remains functional if local persistence fails.
+    });
+  }, [hydrated, state]);
+
+  const completeFirstLaunch = () =>
+    setState((prev) => ({ ...prev, firstLaunchComplete: true }));
+  const completeOnboarding = () =>
+    setState((prev) => ({ ...prev, onboardingComplete: true }));
 
   const setName = (value: string) =>
     setState((prev) => ({ ...prev, name: value }));
@@ -120,6 +173,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         votes,
         totalVotes: 0,
         winnerId: null,
+        status: "open",
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       },
     }));
   };
@@ -146,14 +201,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const nextVotes = { ...current.poll.votes };
             nextVotes[id] = (nextVotes[id] ?? 0) + 1;
             const nextTotal = current.poll.totalVotes + 1;
-            const winnerId = "pack-food";
+            const highest = Math.max(...Object.values(nextVotes));
+            const leaders = Object.entries(nextVotes)
+              .filter(([, count]) => count === highest)
+              .map(([option]) => option);
+            const pollComplete = nextTotal >= Math.max(1, current.activeCrew?.members.length ?? 5);
+            const winnerId = pollComplete && leaders.length === 1 ? leaders[0] : null;
             return {
               ...current,
               poll: {
                 ...current.poll,
                 votes: nextVotes,
                 totalVotes: nextTotal,
-                winnerId: nextTotal >= 5 ? winnerId : current.poll!.winnerId,
+                winnerId: winnerId ?? current.poll.winnerId,
+                status: pollComplete ? (leaders.length === 1 ? "complete" : "tied") : "open",
               },
             };
           });
@@ -173,10 +234,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       date: new Date().toISOString(),
     };
     setState((prev) => ({
-      ...prev,
-      bookings: [...prev.bookings, booking],
-      hours: Math.round((prev.hours + booking.durationMinutes / 60) * 10) / 10,
-      tasks: prev.tasks + 1,
+      ...(prev.bookings.some((item) => item.opportunityId === booking.opportunityId && item.mode === "solo")
+        ? prev
+        : {
+            ...prev,
+            bookings: [...prev.bookings, booking],
+            hours: Math.round((prev.hours + booking.durationMinutes / 60) * 10) / 10,
+            tasks: prev.tasks + 1,
+          }),
     }));
   };
 
@@ -191,18 +256,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       crewName: state.activeCrew.name,
     };
     setState((prev) => ({
-      ...prev,
-      bookings: [...prev.bookings, booking],
-      hours: Math.round((prev.hours + booking.durationMinutes / 60) * 10) / 10,
-      tasks: prev.tasks + 1,
+      ...(prev.bookings.some((item) => item.opportunityId === booking.opportunityId && item.mode === "crew")
+        ? prev
+        : {
+            ...prev,
+            bookings: [...prev.bookings, booking],
+            hours: Math.round((prev.hours + booking.durationMinutes / 60) * 10) / 10,
+            tasks: prev.tasks + 1,
+          }),
     }));
   };
+
+  const setCalendarConnected = (value: boolean) =>
+    setState((prev) => ({ ...prev, calendarConnected: value }));
+  const setNotificationsEnabled = (value: boolean) =>
+    setState((prev) => ({ ...prev, notificationsEnabled: value }));
+  const setLocationPreference = (value: LocationPreference) =>
+    setState((prev) => ({ ...prev, locationPreference: value }));
+  const toggleSavedOpportunity = (opportunityId: string) =>
+    setState((prev) => ({
+      ...prev,
+      savedOpportunityIds: prev.savedOpportunityIds.includes(opportunityId)
+        ? prev.savedOpportunityIds.filter((id) => id !== opportunityId)
+        : [...prev.savedOpportunityIds, opportunityId],
+    }));
 
   const resetDemo = () => setState(initialState);
 
   const value = useMemo(
     () => ({
       ...state,
+      hydrated,
+      completeFirstLaunch,
+      completeOnboarding,
       setName,
       setContact,
       toggleSkill,
@@ -218,9 +304,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       castVote,
       confirmSoloBooking,
       confirmCrewBooking,
+      setCalendarConnected,
+      setNotificationsEnabled,
+      setLocationPreference,
+      toggleSavedOpportunity,
       resetDemo,
     }),
-    [state],
+    [hydrated, state],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

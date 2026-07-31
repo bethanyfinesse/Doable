@@ -30,7 +30,7 @@ export default function CreateCrewScreen() {
   return (
     <AppScreen keyboardAvoiding contentStyle={styles.screen}>
       <ScreenHeader />
-      <OnboardingProgress step={4} label="Build your crew" />
+      <OnboardingProgress step={4} total={8} label="Build your crew" />
       <View style={styles.hero}>
         <View style={styles.copy}><SectionTitle title="Start your crew" subtitle="Name it now. Invite people whenever you’re ready." /></View>
         <Mascot pose="together-flag" size={102} />

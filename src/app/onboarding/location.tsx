@@ -1,0 +1,69 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { AppScreen } from "@/components/AppScreen";
+import { Mascot } from "@/components/Mascot";
+import { OnboardingProgress } from "@/components/OnboardingProgress";
+import { PrimaryButton } from "@/components/PrimaryButton";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { SectionTitle } from "@/components/SectionTitle";
+import { useAppContext } from "@/context/AppContext";
+import { LocationPreference } from "@/types";
+import { colors, radius, spacing } from "@/theme/tokens";
+
+const options: { value: LocationPreference; title: string; body: string; icon: string }[] = [
+  { value: "either", title: "Show me both", body: "Nearby and remote opportunities", icon: "⌖" },
+  { value: "nearby", title: "Nearby first", body: "Prioritize opportunities in my area", icon: "●" },
+  { value: "remote", title: "Remote first", body: "Help from wherever I am", icon: "⌂" },
+];
+
+export default function LocationScreen() {
+  const router = useRouter();
+  const { locationPreference, setLocationPreference } = useAppContext();
+
+  return (
+    <AppScreen contentStyle={styles.screen}>
+      <ScreenHeader />
+      <OnboardingProgress step={7} total={8} label="Personalize Doable" />
+      <View style={styles.hero}>
+        <View style={styles.copy}><SectionTitle title="Where do you want to help?" subtitle="Choose a preference, not a restriction. We’ll always show why each match fits." /></View>
+        <Mascot pose="belle-heart" size={92} />
+      </View>
+      <View accessibilityRole="radiogroup" style={styles.options}>
+        {options.map((option) => {
+          const selected = option.value === locationPreference;
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => setLocationPreference(option.value)}
+              style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}
+            >
+              <View style={styles.icon}><Text style={styles.iconText}>{option.icon}</Text></View>
+              <View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.title}</Text><Text style={styles.optionBody}>{option.body}</Text></View>
+              <Text style={styles.radio}>{selected ? "●" : "○"}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.action}><PrimaryButton onPress={() => router.push({ pathname: "/onboarding/complete" } as never)}>Continue</PrimaryButton></View>
+    </AppScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { gap: spacing.lg },
+  hero: { minHeight: 140, flexDirection: "row", alignItems: "flex-end" },
+  copy: { flex: 1 },
+  options: { gap: spacing.sm },
+  option: { minHeight: 78, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.grayLight, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  selected: { borderColor: colors.ink, backgroundColor: colors.deepSoft },
+  pressed: { opacity: 0.72 },
+  icon: { width: 42, height: 42, borderRadius: radius.sm, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  iconText: { color: colors.deep, fontSize: 18, fontWeight: "900" },
+  optionCopy: { flex: 1 },
+  optionTitle: { color: colors.ink, fontSize: 15, fontWeight: "900" },
+  optionBody: { color: colors.inkSoft, fontSize: 11, marginTop: 3, fontWeight: "600" },
+  radio: { color: colors.deep, fontSize: 22 },
+  action: { marginTop: "auto" },
+});

@@ -14,6 +14,10 @@ const detailRows = [
   { key: "who", icon: "●", label: "Who it helps" },
   { key: "duration", icon: "◷", label: "Duration" },
   { key: "instructions", icon: "☷", label: "What you’ll do" },
+  { key: "dateTime", icon: "▦", label: "When" },
+  { key: "accessibility", icon: "◇", label: "Accessibility" },
+  { key: "bring", icon: "＋", label: "What to bring" },
+  { key: "contact", icon: "?", label: "Help and contact" },
 ] as const;
 
 export default function OpportunityDetailsScreen() {
@@ -36,6 +40,10 @@ export default function OpportunityDetailsScreen() {
     who: opportunity.whoItHelps,
     duration: `${opportunity.durationMinutes} minutes`,
     instructions: opportunity.instructions,
+    dateTime: opportunity.dateTime ?? "A specific time is confirmed before booking.",
+    accessibility: opportunity.accessibilityInfo ?? "Contact the organization for accommodations. Doable can help you ask.",
+    bring: opportunity.whatToBring ?? "Comfortable clothing and anything listed in your confirmation.",
+    contact: opportunity.contactInfo ?? `${opportunity.organization} volunteer coordinator · Reply through your booking`,
   };
 
   return (
@@ -63,6 +71,12 @@ export default function OpportunityDetailsScreen() {
         <Text style={styles.reassuranceIcon}>✓</Text>
         <Text style={styles.reassuranceText}>Instant booking. You can update your plans from your profile.</Text>
       </View>
+
+      <Card tone="sun" outlined style={styles.policyCard}>
+        <Text style={styles.policyTitle}>Good to know</Text>
+        <Text style={styles.policyText}>{opportunity.organizationInfo ?? `${opportunity.organization} coordinates this opportunity and provides instructions before it begins.`}</Text>
+        <Text style={styles.policyText}>{opportunity.cancellationPolicy ?? "Plans change. Cancel from your profile as early as you can so the organization can reopen your spot."}</Text>
+      </Card>
 
       <PrimaryButton
         onPress={() => {
@@ -112,4 +126,7 @@ const styles = StyleSheet.create({
   },
   reassuranceIcon: { color: colors.deep, fontSize: 18, fontWeight: "900" },
   reassuranceText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
+  policyCard: { gap: spacing.xs },
+  policyTitle: { color: colors.ink, fontSize: 15, fontWeight: "900" },
+  policyText: { color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "600" },
 });

@@ -3,21 +3,24 @@ import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { BottomNav } from "@/components/BottomNav";
 import { OpportunityCard } from "@/components/OpportunityCard";
+import { StatePanel } from "@/components/StatePanel";
 import { StatCard } from "@/components/StatCard";
 import { Wordmark } from "@/components/Wordmark";
 import { useAppContext } from "@/context/AppContext";
-import { getOpportunityById, opportunities } from "@/data/mockData";
+import { getOpportunityById } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { name, hours, tasks, bookings, activeCrew } = useAppContext();
+  const { name, hours, tasks, bookings, activeCrew, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
   const bookingOpportunities = bookings
     .slice(-3)
     .reverse()
     .map((booking) => getOpportunityById(booking.opportunityId))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
-  const recent = bookingOpportunities.length ? bookingOpportunities : opportunities.slice(0, 3);
+  const savedOpportunities = savedOpportunityIds
+    .map((id) => getOpportunityById(id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
     <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
@@ -49,23 +52,58 @@ export default function ProfileScreen() {
       <View style={styles.impactBanner}>
         <View style={styles.impactCopy}>
           <Text style={styles.impactEyebrow}>Your ripple effect</Text>
-          <Text style={styles.impactTitle}>Small time adds up.</Text>
-          <Text style={styles.impactBody}>You’ve built a steady habit of helping — solo and with people you care about.</Text>
+          <Text style={styles.impactTitle}>{tasks ? "Small time adds up." : "Your first ripple starts here."}</Text>
+          <Text style={styles.impactBody}>{tasks ? "You’re building a steady habit of helping — one doable moment at a time." : "Book something that fits your day. We’ll keep track of every bit of good you do."}</Text>
         </View>
         <Text style={styles.impactIcon}>✦</Text>
       </View>
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Recent activity</Text>
-        <Text style={styles.sectionLink}>View all</Text>
       </View>
-      <View style={styles.activityList}>
-        {recent.map((item) => (
-          <OpportunityCard key={item.id} opportunity={item} onPress={() => router.push({ pathname: `/opportunity/${item.id}` } as any)} />
-        ))}
-      </View>
+      {bookingOpportunities.length ? (
+        <View style={styles.activityList}>
+          {bookingOpportunities.map((item) => (
+            <OpportunityCard key={item.id} opportunity={item} onPress={() => router.push({ pathname: `/opportunity/${item.id}` } as any)} />
+          ))}
+        </View>
+      ) : (
+        <StatePanel
+          title="No activity yet"
+          body="Your completed and upcoming commitments will appear here after your first booking."
+          pose="dooey-stopwatch"
+          tone="green"
+          actionLabel="Find a doable match"
+          onAction={() => router.push({ pathname: "/home" } as any)}
+        />
+      )}
 
-      <View style={styles.crewCard}>
+      {savedOpportunities.length ? (
+        <>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Saved for later</Text>
+            <Text style={styles.savedCount}>{savedOpportunities.length}</Text>
+          </View>
+          <View style={styles.activityList}>
+            {savedOpportunities.map((item) => (
+              <OpportunityCard
+                key={item.id}
+                opportunity={item}
+                saved
+                onToggleSaved={() => toggleSavedOpportunity(item.id)}
+                onPress={() => router.push({ pathname: `/opportunity/${item.id}` } as any)}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={activeCrew ? `Open ${activeCrew.name} crew options` : "Start your first crew"}
+        onPress={() => router.push({ pathname: activeCrew ? "/home" : "/onboarding/create-crew" } as any)}
+        style={({ pressed }) => [styles.crewCard, pressed && styles.pressed]}
+      >
         <View style={styles.crewIcon}><Text style={styles.crewIconText}>●●</Text></View>
         <View style={styles.crewCopy}>
           <Text style={styles.crewLabel}>Crew activity</Text>
@@ -73,7 +111,7 @@ export default function ProfileScreen() {
           <Text style={styles.crewMeta}>{activeCrew ? `${activeCrew.members.length} members · 2 shared tasks` : "Invite friends and make plans without the group chat."}</Text>
         </View>
         <Text style={styles.chevron}>›</Text>
-      </View>
+      </Pressable>
     </AppScreen>
   );
 }
@@ -99,7 +137,7 @@ const styles = StyleSheet.create({
   impactIcon: { color: colors.sun, fontSize: 52, fontWeight: "900", marginLeft: spacing.md },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   sectionTitle: { color: colors.ink, fontSize: 19, fontWeight: "900" },
-  sectionLink: { color: colors.deep, fontSize: 11, fontWeight: "900" },
+  savedCount: { minWidth: 26, height: 26, borderRadius: 13, overflow: "hidden", backgroundColor: colors.pink, color: colors.ink, textAlign: "center", lineHeight: 26, fontSize: 11, fontWeight: "900" },
   activityList: { gap: spacing.sm },
   crewCard: { backgroundColor: colors.lavenderSoft, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.grayLight, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
   crewIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.belle, alignItems: "center", justifyContent: "center" },
