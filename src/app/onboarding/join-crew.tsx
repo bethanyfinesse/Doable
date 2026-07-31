@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { View, Text, TextInput, StyleSheet } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
+import { FormField } from "@/components/FormField";
+import { Mascot } from "@/components/Mascot";
+import { OnboardingProgress } from "@/components/OnboardingProgress";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing } from "@/theme/tokens";
 
@@ -12,55 +17,63 @@ export default function JoinCrewScreen() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
 
+  const submit = () => {
+    if (!joinCrew(code)) {
+      setError("That code didn’t work. Try DOABLE26.");
+      return;
+    }
+    router.push({ pathname: "/onboarding/calendar" } as any);
+  };
+
   return (
-    <AppScreen>
-      <Text style={styles.title}>Join a crew</Text>
-      <Text style={styles.subtitle}>
-        Enter the invite code or link from your crew leader.
-      </Text>
-      <TextInput
-        style={styles.input}
-        value={code}
-        onChangeText={setCode}
-        placeholder="DOABLE26"
-        autoCapitalize="characters"
-      />
-      <PrimaryButton
-        onPress={() => {
-          if (!joinCrew(code)) {
-            setError("Invalid code. Try DOABLE26.");
-            return;
-          }
-          router.push({ pathname: "/onboarding/calendar" } as any);
-        }}
-      >
-        Join Crew
-      </PrimaryButton>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+    <AppScreen keyboardAvoiding contentStyle={styles.screen}>
+      <ScreenHeader />
+      <OnboardingProgress step={4} label="Join your people" />
+      <View style={styles.hero}>
+        <View style={styles.copy}><SectionTitle title="Join a crew" subtitle="Paste an invite link or enter the six-to-eight character code." /></View>
+        <Mascot pose="belle-community" size={98} />
+      </View>
+      <View style={styles.card}>
+        <View style={styles.codeIcon}><Text style={styles.codeIconText}>#</Text></View>
+        <FormField
+          label="Invite code or link"
+          value={code}
+          onChangeText={(value) => { setCode(value); setError(""); }}
+          placeholder="DOABLE26"
+          autoCapitalize="characters"
+          autoCorrect={false}
+        />
+        {error ? <Text style={styles.error}>{error}</Text> : <Text style={styles.helper}>Demo code: DOABLE26</Text>}
+      </View>
+      <PrimaryButton onPress={submit}>Join crew</PrimaryButton>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 32,
-    fontWeight: "900",
-    color: colors.ink,
-  },
-  subtitle: {
-    color: colors.gray,
-    marginBottom: spacing.lg,
-  },
-  input: {
+  screen: { gap: spacing.lg },
+  hero: { minHeight: 135, flexDirection: "row", alignItems: "flex-end" },
+  copy: { flex: 1 },
+  card: {
     backgroundColor: colors.white,
+    borderRadius: radius.lg,
     borderWidth: 1,
+    borderColor: colors.grayLight,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  codeIcon: {
+    alignSelf: "center",
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: colors.lavenderSoft,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
     borderColor: colors.ink,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
   },
-  error: {
-    color: "#B00020",
-    fontWeight: "700",
-  },
+  codeIconText: { color: colors.belleDeep, fontSize: 34, fontWeight: "900" },
+  error: { color: colors.red, fontWeight: "800", fontSize: 12 },
+  helper: { color: colors.gray, fontWeight: "700", fontSize: 11 },
 });

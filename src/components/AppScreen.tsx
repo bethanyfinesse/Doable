@@ -1,40 +1,98 @@
 import { ReactNode } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
-import { colors, radius, spacing } from "@/theme/tokens";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { colors, spacing } from "@/theme/tokens";
 
 interface AppScreenProps {
   children: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+  backgroundColor?: string;
+  keyboardAvoiding?: boolean;
 }
 
-export function AppScreen({ children, footer, scroll = true }: AppScreenProps) {
-  const content = <View style={styles.body}>{children}</View>;
-  return (
-    <SafeAreaView style={styles.container}>
-      {scroll ? (
-        <ScrollView contentContainerStyle={styles.body}>{children}</ScrollView>
-      ) : (
-        content
-      )}
+export function AppScreen({
+  children,
+  footer,
+  scroll = true,
+  contentStyle,
+  backgroundColor = colors.canvas,
+  keyboardAvoiding = false,
+}: AppScreenProps) {
+  const content = (
+    <View style={[styles.body, contentStyle]}>{children}</View>
+  );
+
+  const main = scroll ? (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[styles.body, styles.scrollBody, contentStyle]}
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    content
+  );
+
+  const screen = (
+    <SafeAreaView style={[styles.container, { backgroundColor }]} edges={["top", "left", "right"]}>
+      <View style={styles.shell}>{main}</View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
+  );
+
+  if (!keyboardAvoiding) {
+    return screen;
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoiding}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      {screen}
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardAvoiding: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: colors.canvas,
+  },
+  shell: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
   },
   body: {
-    padding: spacing.lg,
+    flexGrow: 1,
+    width: "100%",
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xl,
     gap: spacing.md,
   },
+  scrollBody: {
+    minHeight: "100%",
+  },
   footer: {
-    padding: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.lavender,
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
     backgroundColor: colors.canvas,
   },
 });

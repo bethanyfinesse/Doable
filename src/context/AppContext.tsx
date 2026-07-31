@@ -47,7 +47,7 @@ const initialState: AppState = {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const voteSequence = ["pack-food", "sort-donations", "beach-cleanup"];
+const voteSequence = ["pack-food", "sort-donations", "beach-cleanup", "pack-food"];
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(initialState);

@@ -1,0 +1,5408 @@
+diff --git a/app.json b/app.json
+index a6a06b5c84badc04d217e6391dfdc6a7d03b204d..248ba685b8c3731c493f65df69b8baee7d471279 100644
+--- a/app.json
++++ b/app.json
+@@ -13,7 +13,7 @@
+     },
+     "android": {
+       "adaptiveIcon": {
+-        "backgroundColor": "#E6F4FE",
++        "backgroundColor": "#FFF8EF",
+         "foregroundImage": "./assets/images/android-icon-foreground.png",
+         "backgroundImage": "./assets/images/android-icon-background.png",
+         "monochromeImage": "./assets/images/android-icon-monochrome.png"
+@@ -29,9 +29,9 @@
+       [
+         "expo-splash-screen",
+         {
+-          "backgroundColor": "#208AEF",
++          "backgroundColor": "#FFF8EF",
+           "image": "./assets/images/splash-icon.png",
+-          "imageWidth": 76
++          "imageWidth": 92
+         }
+       ]
+     ],
+@@ -40,4 +40,4 @@
+       "reactCompiler": true
+     }
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/src/app/_layout.tsx b/src/app/_layout.tsx
+index 225d57d5d58bbf7e92d6d12707da873d15ca4c50..e7306fa8322f72e2df81648f59a0ef2886e64c27 100644
+--- a/src/app/_layout.tsx
++++ b/src/app/_layout.tsx
+@@ -1,12 +1,20 @@
+-import { StatusBar } from "expo-status-bar";
+ import { Stack } from "expo-router";
++import { StatusBar } from "expo-status-bar";
+ import { AppProvider } from "@/context/AppContext";
++import { colors } from "@/theme/tokens";
+ 
+ export default function RootLayout() {
+   return (
+     <AppProvider>
+-      <StatusBar style="dark" />
+-      <Stack screenOptions={{ headerShown: false }} />
++      <StatusBar style="dark" backgroundColor={colors.canvas} />
++      <Stack
++        screenOptions={{
++          headerShown: false,
++          animation: "fade_from_bottom",
++          contentStyle: { backgroundColor: colors.canvas },
++          gestureEnabled: true,
++        }}
++      />
+     </AppProvider>
+   );
+ }
+diff --git a/src/app/crew/confirmation.tsx b/src/app/crew/confirmation.tsx
+index face64467e14211aa22b0eaeaba80ed67bd71930..81632d22d328b13a3861fa5c5c08671499a66d15 100644
+--- a/src/app/crew/confirmation.tsx
++++ b/src/app/crew/confirmation.tsx
+@@ -1,66 +1,93 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { PrimaryButton } from "@/components/PrimaryButton";
++import { Mascot } from "@/components/Mascot";
++import { OpportunityCard } from "@/components/OpportunityCard";
+ import { OutlineButton } from "@/components/OutlineButton";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function CrewConfirmationScreen() {
+   const router = useRouter();
+-  const { selectedOpportunity, activeCrew, confirmCrewBooking } =
+-    useAppContext();
++  const { selectedOpportunity, activeCrew, confirmCrewBooking } = useAppContext();
+ 
+   if (!selectedOpportunity) {
+     return (
+       <AppScreen>
++        <ScreenHeader />
+         <Text style={styles.title}>No crew selection found</Text>
+       </AppScreen>
+     );
+   }
+ 
++  const finish = (destination: "/home" | "/profile") => {
++    confirmCrewBooking();
++    router.replace({ pathname: destination } as any);
++  };
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Added to everyone’s calendar</Text>
+-      <Text style={styles.subtitle}>{selectedOpportunity.title}</Text>
+-      <Text style={styles.body}>Date: This week</Text>
+-      <Text style={styles.body}>Location: {selectedOpportunity.location}</Text>
+-      <Text style={styles.body}>
+-        Crew size: {activeCrew?.members.length ?? 1} people
+-      </Text>
+-      <PrimaryButton
+-        onPress={() => {
+-          confirmCrewBooking();
+-          router.push({ pathname: "/home" } as any);
+-        }}
+-      >
+-        Back home
+-      </PrimaryButton>
+-      <OutlineButton
+-        onPress={() => router.push({ pathname: "/profile" } as any)}
+-      >
+-        View impact
+-      </OutlineButton>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.hero}>
++        <View style={styles.check}><Text style={styles.checkText}>✓</Text></View>
++        <View style={styles.heroCopy}>
++          <Text style={styles.eyebrow}>It’s confirmed</Text>
++          <Text style={styles.title}>Added to everyone’s calendar</Text>
++        </View>
++        <Mascot pose="dooey-wave" size={82} />
++      </View>
++
++      <OpportunityCard opportunity={selectedOpportunity} selected onPress={() => {}} />
++
++      <View style={styles.detailsCard}>
++        <DetailRow icon="⌖" label="Where" value={selectedOpportunity.remote ? "Remote" : selectedOpportunity.location} />
++        <DetailRow icon="●●" label="Crew" value={`${activeCrew?.members.length ?? 1} people`} />
++        <DetailRow icon="▦" label="When" value="This week · Calendar hold sent" />
++      </View>
++
++      <View style={styles.calendarStatus}>
++        <Text style={styles.calendarStatusIcon}>▦</Text>
++        <Text style={styles.calendarStatusText}>Everyone received the calendar hold.</Text>
++        <Text style={styles.calendarStatusCheck}>✓</Text>
++      </View>
++
++      <PrimaryButton onPress={() => finish("/home")}>Back home</PrimaryButton>
++      <OutlineButton onPress={() => finish("/profile")}>View crew impact</OutlineButton>
+     </AppScreen>
+   );
+ }
+ 
++function DetailRow({ icon, label, value }: { icon: string; label: string; value: string }) {
++  return (
++    <View style={styles.detailRow}>
++      <View style={styles.detailIcon}><Text style={styles.detailIconText}>{icon}</Text></View>
++      <View style={styles.detailCopy}>
++        <Text style={styles.detailLabel}>{label}</Text>
++        <Text style={styles.detailValue}>{value}</Text>
++      </View>
++    </View>
++  );
++}
++
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 28,
+-    fontWeight: "900",
+-    color: colors.ink,
+-    marginBottom: spacing.md,
+-  },
+-  subtitle: {
+-    fontSize: 20,
+-    fontWeight: "800",
+-    color: colors.belle,
+-    marginBottom: spacing.sm,
+-  },
+-  body: {
+-    color: colors.gray,
+-    marginBottom: spacing.sm,
+-    lineHeight: 22,
+-  },
++  screen: { gap: spacing.lg },
++  hero: { minHeight: 105, flexDirection: "row", alignItems: "center", gap: spacing.sm },
++  check: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.deep, alignItems: "center", justifyContent: "center" },
++  checkText: { color: colors.white, fontSize: 22, fontWeight: "900" },
++  heroCopy: { flex: 1, gap: 3 },
++  eyebrow: { color: colors.deep, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
++  title: { ...typography.title, fontSize: 27, lineHeight: 30 },
++  detailsCard: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.grayLight, padding: spacing.md, gap: spacing.sm },
++  detailRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
++  detailIcon: { width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.lavenderSoft, alignItems: "center", justifyContent: "center" },
++  detailIconText: { color: colors.belleDeep, fontWeight: "900" },
++  detailCopy: { flex: 1 },
++  detailLabel: { color: colors.gray, fontSize: 9, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
++  detailValue: { color: colors.ink, fontSize: 13, fontWeight: "800", marginTop: 2 },
++  calendarStatus: { backgroundColor: colors.deepSoft, borderRadius: radius.md, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
++  calendarStatusIcon: { color: colors.deep, fontSize: 17, fontWeight: "900" },
++  calendarStatusText: { flex: 1, color: colors.ink, fontSize: 12, fontWeight: "800" },
++  calendarStatusCheck: { color: colors.deep, fontSize: 18, fontWeight: "900" },
+ });
+diff --git a/src/app/crew/matches.tsx b/src/app/crew/matches.tsx
+index 7a85890d0e11a8e172a01a5880ae246858dcbff1..0366648ba90deaa9a3a9a16ae68337ad29720ed5 100644
+--- a/src/app/crew/matches.tsx
++++ b/src/app/crew/matches.tsx
+@@ -1,45 +1,79 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { useMemo } from "react";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
+ import { OpportunityCard } from "@/components/OpportunityCard";
++import { OutlineButton } from "@/components/OutlineButton";
+ import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+ import { getMatches } from "@/data/mockData";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function CrewMatchesScreen() {
+   const router = useRouter();
+-  const { skills, causes, timeAmount, setSelectedOpportunity, startPoll } =
+-    useAppContext();
+-  const matches = getMatches("crew", skills, causes, timeAmount);
++  const { skills, causes, timeAmount, activeCrew, setSelectedOpportunity, startPoll } = useAppContext();
++  const matches = useMemo(() => getMatches("crew", skills, causes, timeAmount), [skills, causes, timeAmount]);
+ 
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Top 3 matches for your crew</Text>
+-      {matches.map((item) => (
+-        <OpportunityCard
+-          key={item.id}
+-          opportunity={item}
+-          onPress={() => setSelectedOpportunity(item)}
+-        />
+-      ))}
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.headingRow}>
++        <View style={styles.headingCopy}>
++          <Text style={styles.eyebrow}>Built for {activeCrew?.members.length ?? 1} people</Text>
++          <Text style={styles.title}>Top 3 matches for your crew</Text>
++          <Text style={styles.subtitle}>These fit your shared time, causes, and opportunity capacity.</Text>
++        </View>
++        <Mascot pose="together-wave" size={95} />
++      </View>
++
++      <View style={styles.criteriaBar}>
++        <Text style={styles.criteriaIcon}>✦</Text>
++        <Text style={styles.criteriaText}>Balanced for crew size, shared availability, and skills.</Text>
++      </View>
++
++      <View style={styles.cards}>
++        {matches.map((item, index) => (
++          <OpportunityCard
++            key={item.id}
++            opportunity={item}
++            best={index === 0}
++            onPress={() => setSelectedOpportunity(item)}
++          />
++        ))}
++      </View>
++
++      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
+       <PrimaryButton
+         onPress={() => {
++          if (matches[0]) setSelectedOpportunity(matches[0]);
+           startPoll();
+           router.push({ pathname: "/crew/poll-sent" } as any);
+         }}
+       >
+-        Send Crew poll
++        Send crew poll
+       </PrimaryButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-    marginBottom: spacing.lg,
++  screen: { gap: spacing.lg },
++  headingRow: { minHeight: 145, flexDirection: "row", alignItems: "flex-end" },
++  headingCopy: { flex: 1, gap: spacing.xs },
++  eyebrow: { color: colors.belleDeep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
++  title: { ...typography.title },
++  subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
++  criteriaBar: {
++    backgroundColor: colors.lavenderSoft,
++    borderRadius: radius.md,
++    padding: spacing.md,
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.sm,
+   },
++  criteriaIcon: { color: colors.belleDeep, fontSize: 18, fontWeight: "900" },
++  criteriaText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
++  cards: { gap: spacing.sm },
+ });
+diff --git a/src/app/crew/poll-sent.tsx b/src/app/crew/poll-sent.tsx
+index 7f0bd5cc70de35cc07c0b212b6fe87d7fc17202f..9a5aaed601eb05b16ead7788930225f8e85668e8 100644
+--- a/src/app/crew/poll-sent.tsx
++++ b/src/app/crew/poll-sent.tsx
+@@ -1,36 +1,67 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
+ import { PrimaryButton } from "@/components/PrimaryButton";
+-import { colors, spacing } from "@/theme/tokens";
++import { ScreenHeader } from "@/components/ScreenHeader";
++import { useAppContext } from "@/context/AppContext";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
++
++const nextSteps = [
++  ["1", "Crew members vote from the app or notification."],
++  ["2", "The poll closes when everyone votes or after 24 hours."],
++  ["3", "The winning option is confirmed automatically."],
++];
+ 
+ export default function CrewPollSentScreen() {
+   const router = useRouter();
++  const { activeCrew } = useAppContext();
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Poll sent to your crew!</Text>
+-      <Text style={styles.body}>
+-        Members can vote from the app. The winning option will be confirmed
+-        automatically.
+-      </Text>
+-      <PrimaryButton
+-        onPress={() => router.push({ pathname: "/crew/voting" } as any)}
+-      >
+-        View poll status
+-      </PrimaryButton>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.hero}>
++        <Text style={styles.eyebrow}>Sent to {activeCrew?.members.length ?? 5} members</Text>
++        <Text style={styles.title}>Poll sent to your crew!</Text>
++        <Text style={styles.subtitle}>Your crew can vote on the top three options without starting another group chat.</Text>
++        <View style={styles.mascot}><Mascot pose="together-flag" size={155} /></View>
++      </View>
++
++      <View style={styles.stepsCard}>
++        <Text style={styles.stepsTitle}>What happens next?</Text>
++        {nextSteps.map(([number, label]) => (
++          <View key={number} style={styles.stepRow}>
++            <View style={styles.stepNumber}><Text style={styles.stepNumberText}>{number}</Text></View>
++            <Text style={styles.stepText}>{label}</Text>
++          </View>
++        ))}
++      </View>
++
++      <PrimaryButton onPress={() => router.push({ pathname: "/crew/voting" } as any)}>View poll status</PrimaryButton>
++      <Text style={styles.note}>We’ll notify you as soon as the winner is ready.</Text>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  body: {
+-    color: colors.gray,
+-    marginVertical: spacing.lg,
+-    lineHeight: 22,
++  screen: { gap: spacing.lg, justifyContent: "center" },
++  hero: { alignItems: "center", gap: spacing.sm, paddingTop: spacing.md },
++  eyebrow: { color: colors.belleDeep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
++  title: { ...typography.title, textAlign: "center" },
++  subtitle: { ...typography.body, textAlign: "center", fontSize: 13, lineHeight: 19, maxWidth: 350 },
++  mascot: { height: 150, marginTop: spacing.xs },
++  stepsCard: {
++    backgroundColor: colors.white,
++    borderRadius: radius.lg,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++    padding: spacing.lg,
++    gap: spacing.md,
+   },
++  stepsTitle: { color: colors.ink, fontSize: 17, fontWeight: "900" },
++  stepRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
++  stepNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.lavenderSoft, alignItems: "center", justifyContent: "center" },
++  stepNumberText: { color: colors.belleDeep, fontSize: 12, fontWeight: "900" },
++  stepText: { flex: 1, color: colors.inkSoft, fontSize: 12, lineHeight: 17, fontWeight: "700" },
++  note: { color: colors.gray, fontSize: 10, fontWeight: "700", textAlign: "center" },
+ });
+diff --git a/src/app/crew/voting.tsx b/src/app/crew/voting.tsx
+index 7caf3a66387760f2f362ade869422b3569dcf3ec..aa6a5c15409477b80c5fee94ce511e7aecf08a26 100644
+--- a/src/app/crew/voting.tsx
++++ b/src/app/crew/voting.tsx
+@@ -1,119 +1,97 @@
+-import { useEffect, useState } from "react";
+-import { View, Text, StyleSheet, Pressable } from "react-native";
++import { useEffect, useMemo, useState } from "react";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { PrimaryButton } from "@/components/PrimaryButton";
++import { BottomNav } from "@/components/BottomNav";
++import { Mascot } from "@/components/Mascot";
++import { OpportunityCard } from "@/components/OpportunityCard";
+ import { OutlineButton } from "@/components/OutlineButton";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+ import { getMatches } from "@/data/mockData";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function CrewVotingScreen() {
+   const router = useRouter();
+-  const { skills, causes, timeAmount, poll, castVote, selectedOpportunity } =
+-    useAppContext();
+-  const matches = getMatches("crew", skills, causes, timeAmount);
+-  const [selectedId, setSelectedId] = useState(
+-    poll?.optionId ?? matches[0]?.id,
+-  );
++  const { skills, causes, timeAmount, poll, castVote, activeCrew } = useAppContext();
++  const matches = useMemo(() => getMatches("crew", skills, causes, timeAmount), [skills, causes, timeAmount]);
++  const [selectedId, setSelectedId] = useState(poll?.optionId ?? matches[0]?.id ?? null);
++  const memberCount = Math.max(1, activeCrew?.members.length ?? 5);
++  const hasVoted = Boolean(poll?.optionId);
+ 
+   useEffect(() => {
+-    if ((poll?.totalVotes ?? 0) >= 5) {
++    if ((poll?.totalVotes ?? 0) >= memberCount) {
+       router.replace({ pathname: "/crew/winner" } as any);
+     }
+-  }, [poll, router]);
+-
+-  const votePercent = (id: string) => {
+-    const count = poll?.votes[id] ?? 0;
+-    return count * 20;
+-  };
++  }, [memberCount, poll?.totalVotes, router]);
+ 
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Crew voting</Text>
+-      <Text style={styles.body}>
+-        Select the best option and watch your crew votes appear.
+-      </Text>
+-      {matches.map((item) => {
+-        const active = selectedId === item.id;
+-        return (
+-          <Pressable
+-            key={item.id}
+-            style={[styles.option, active && styles.optionActive]}
+-            onPress={() => setSelectedId(item.id)}
+-          >
+-            <Text style={styles.optionTitle}>{item.title}</Text>
+-            <Text style={styles.optionSubtitle}>{item.organization}</Text>
+-            <View
+-              style={[
+-                styles.bar,
+-                {
+-                  width: `${votePercent(item.id)}%`,
+-                  backgroundColor: colors.belle,
+-                },
+-              ]}
++    <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.headingRow}>
++        <View style={styles.headingCopy}>
++          <Text style={styles.eyebrow}>Closes in 24 hours</Text>
++          <Text style={styles.title}>Crew voting</Text>
++          <Text style={styles.subtitle}>{poll?.totalVotes ?? 0} of {memberCount} votes are in.</Text>
++        </View>
++        <Mascot pose="dooey-wave" size={84} />
++      </View>
++
++      <View style={styles.statusCard}>
++        <View style={styles.statusTop}>
++          <Text style={styles.statusTitle}>{hasVoted ? "Thanks for voting!" : "Choose your favorite"}</Text>
++          <Text style={styles.statusCount}>{poll?.totalVotes ?? 0}/{memberCount}</Text>
++        </View>
++        <View style={styles.statusTrack}>
++          <View style={[styles.statusFill, { width: `${Math.min(100, ((poll?.totalVotes ?? 0) / memberCount) * 100)}%` }]} />
++        </View>
++      </View>
++
++      <View style={styles.cards}>
++        {matches.map((item) => {
++          const votes = poll?.votes[item.id] ?? 0;
++          return (
++            <OpportunityCard
++              key={item.id}
++              opportunity={item}
++              selected={selectedId === item.id}
++              voteCount={votes}
++              progress={(votes / memberCount) * 100}
++              onPress={() => {
++                if (!hasVoted) setSelectedId(item.id);
++              }}
+             />
+-            <Text style={styles.voteCount}>
+-              {votePercent(item.id) / 20} votes
+-            </Text>
+-          </Pressable>
+-        );
+-      })}
++          );
++        })}
++      </View>
++
+       <PrimaryButton
++        disabled={!selectedId || hasVoted}
++        icon={hasVoted ? "✓" : "→"}
+         onPress={() => {
+-          if (selectedId) {
+-            castVote(selectedId);
+-          }
++          if (selectedId) castVote(selectedId);
+         }}
+       >
+-        Cast vote
++        {hasVoted ? "Vote submitted" : "Cast my vote"}
+       </PrimaryButton>
+-      <OutlineButton
+-        onPress={() => router.replace({ pathname: "/crew/winner" } as any)}
+-      >
+-        Skip to result
+-      </OutlineButton>
++      <OutlineButton onPress={() => router.replace({ pathname: "/crew/winner" } as any)}>Preview result</OutlineButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  body: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-    lineHeight: 22,
+-  },
+-  option: {
+-    backgroundColor: colors.white,
+-    borderRadius: radius.md,
+-    borderWidth: 1,
+-    borderColor: colors.ink,
+-    padding: spacing.lg,
+-    marginBottom: spacing.md,
+-  },
+-  optionActive: {
+-    borderColor: colors.belle,
+-  },
+-  optionTitle: {
+-    fontWeight: "800",
+-    fontSize: 16,
+-  },
+-  optionSubtitle: {
+-    color: colors.gray,
+-    marginBottom: spacing.sm,
+-  },
+-  bar: {
+-    height: 8,
+-    borderRadius: radius.sm,
+-    marginBottom: spacing.sm,
+-  },
+-  voteCount: {
+-    fontWeight: "700",
+-    color: colors.ink,
+-  },
++  screen: { gap: spacing.lg },
++  headingRow: { minHeight: 110, flexDirection: "row", alignItems: "flex-end" },
++  headingCopy: { flex: 1, gap: spacing.xs },
++  eyebrow: { color: colors.dooey, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
++  title: { ...typography.title },
++  subtitle: { ...typography.body, fontSize: 13 },
++  statusCard: { backgroundColor: colors.lavenderSoft, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
++  statusTop: { flexDirection: "row", justifyContent: "space-between" },
++  statusTitle: { color: colors.ink, fontSize: 13, fontWeight: "900" },
++  statusCount: { color: colors.belleDeep, fontSize: 13, fontWeight: "900" },
++  statusTrack: { height: 9, borderRadius: radius.pill, backgroundColor: colors.white, overflow: "hidden", borderWidth: 1, borderColor: colors.grayLight },
++  statusFill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.belleDeep },
++  cards: { gap: spacing.sm },
+ });
+diff --git a/src/app/crew/winner.tsx b/src/app/crew/winner.tsx
+index b08598dc609ce6abf92bacfb48f73b0ffb40975a..aec5de71d01d21b6c4ce36a0bbaa1c38f19c7e1f 100644
+--- a/src/app/crew/winner.tsx
++++ b/src/app/crew/winner.tsx
+@@ -1,27 +1,41 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
++import { OpportunityCard } from "@/components/OpportunityCard";
+ import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+ import { getOpportunityById } from "@/data/mockData";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function CrewWinnerScreen() {
+   const router = useRouter();
+-  const { poll, setSelectedOpportunity } = useAppContext();
++  const { poll, setSelectedOpportunity, activeCrew } = useAppContext();
+   const winnerId = poll?.winnerId ?? "pack-food";
+   const winner = getOpportunityById(winnerId);
+ 
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>We have a winner!</Text>
+-      <Text style={styles.body}>Your crew picked this one.</Text>
+-      {winner ? (
+-        <View style={styles.card}>
+-          <Text style={styles.optionTitle}>{winner.title}</Text>
+-          <Text style={styles.optionSubtitle}>{winner.organization}</Text>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.hero}>
++        <View style={styles.confettiRow}><Text style={styles.confetti}>✦</Text><Text style={styles.confetti}>●</Text><Text style={styles.confetti}>⌁</Text></View>
++        <Text style={styles.eyebrow}>Poll complete</Text>
++        <Text style={styles.title}>We have a winner!</Text>
++        <Text style={styles.subtitle}>{activeCrew?.name ?? "Your crew"} picked the option with the most votes.</Text>
++        <View style={styles.mascot}><Mascot pose="together-wave" size={140} /></View>
++      </View>
++
++      {winner ? <OpportunityCard opportunity={winner} best selected onPress={() => {}} /> : null}
++
++      <View style={styles.autoConfirm}>
++        <View style={styles.autoIcon}><Text style={styles.autoIconText}>✓</Text></View>
++        <View style={styles.autoCopy}>
++          <Text style={styles.autoTitle}>Auto-confirmed for your crew</Text>
++          <Text style={styles.autoBody}>A calendar hold is ready for everyone.</Text>
+         </View>
+-      ) : null}
++      </View>
++
+       <PrimaryButton
+         onPress={() => {
+           if (winner) {
+@@ -30,35 +44,32 @@ export default function CrewWinnerScreen() {
+           }
+         }}
+       >
+-        Confirm for Crew
++        View crew details
+       </PrimaryButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  body: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  card: {
+-    backgroundColor: colors.white,
+-    borderRadius: spacing.sm,
+-    borderWidth: 1,
+-    borderColor: colors.ink,
+-    padding: spacing.lg,
+-    marginBottom: spacing.lg,
+-  },
+-  optionTitle: {
+-    fontWeight: "800",
+-    fontSize: 20,
+-  },
+-  optionSubtitle: {
+-    color: colors.gray,
++  screen: { gap: spacing.lg, justifyContent: "center" },
++  hero: { alignItems: "center", gap: spacing.xs },
++  confettiRow: { flexDirection: "row", gap: spacing.xl },
++  confetti: { color: colors.action, fontSize: 22, fontWeight: "900" },
++  eyebrow: { color: colors.deep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
++  title: { ...typography.title, textAlign: "center" },
++  subtitle: { ...typography.body, textAlign: "center", fontSize: 13 },
++  mascot: { height: 135, marginTop: spacing.xs },
++  autoConfirm: {
++    backgroundColor: colors.deepSoft,
++    borderRadius: radius.md,
++    padding: spacing.md,
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.sm,
+   },
++  autoIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.deep, alignItems: "center", justifyContent: "center" },
++  autoIconText: { color: colors.white, fontSize: 18, fontWeight: "900" },
++  autoCopy: { flex: 1 },
++  autoTitle: { color: colors.ink, fontSize: 13, fontWeight: "900" },
++  autoBody: { color: colors.inkSoft, fontSize: 10, fontWeight: "600", marginTop: 2 },
+ });
+diff --git a/src/app/home.tsx b/src/app/home.tsx
+index da9b156bf3c49a025d765879587f8f0fb5842288..1448882bfcbfa0c480789cc18d622bcedcf7c7fc 100644
+--- a/src/app/home.tsx
++++ b/src/app/home.tsx
+@@ -1,15 +1,17 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { Wordmark } from "@/components/Wordmark";
++import { BottomNav } from "@/components/BottomNav";
++import { Mascot } from "@/components/Mascot";
++import { PreferenceCard } from "@/components/PreferenceCard";
+ import { PrimaryButton } from "@/components/PrimaryButton";
+ import { SegmentedToggle } from "@/components/SegmentedToggle";
+ import { TimeSelector } from "@/components/TimeSelector";
+ import { TimingSelector } from "@/components/TimingSelector";
+-import { Chip } from "@/components/Chip";
++import { Wordmark } from "@/components/Wordmark";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, spacing } from "@/theme/tokens";
+-import { causes, skills, timingOptions } from "@/data/mockData";
++import { timingOptions } from "@/data/mockData";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function HomeScreen() {
+   const router = useRouter();
+@@ -20,106 +22,179 @@ export default function HomeScreen() {
+     setTimeAmount,
+     timing,
+     setTiming,
+-    skills: selectedSkills,
+-    causes: selectedCauses,
++    skills,
++    causes,
+     activeCrew,
+   } = useAppContext();
+ 
++  const showMatches = () => {
++    if (mode === "crew" && !activeCrew) {
++      router.push({ pathname: "/onboarding/create-crew" } as any);
++      return;
++    }
++    router.push({ pathname: mode === "solo" ? "/solo/matches" : "/crew/matches" } as any);
++  };
++
+   return (
+-    <AppScreen>
+-      <View style={styles.header}>
+-        <Wordmark />
+-        <Text style={styles.title}>Ready to help?</Text>
+-        <Text style={styles.subtitle}>
+-          Find quick volunteering tasks for{" "}
+-          {mode === "solo" ? "you" : "your crew"}.
+-        </Text>
++    <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
++      <View style={styles.topBar}>
++        <Wordmark size="small" />
++        <Pressable
++          accessibilityRole="button"
++          accessibilityLabel="Open profile"
++          onPress={() => router.push({ pathname: "/profile" } as any)}
++          style={({ pressed }) => [styles.profileButton, pressed && styles.pressed]}
++        >
++          <Text style={styles.profileIcon}>○</Text>
++        </Pressable>
+       </View>
++
++      <View style={styles.hero}>
++        <View style={styles.heroCopy}>
++          <Text style={styles.title}>Ready to help?</Text>
++          <Text style={styles.subtitle}>
++            You’ve got time. We’ll find the right way to put it to good use.
++          </Text>
++        </View>
++        <View style={styles.mascotWrap}>
++          <View style={styles.mascotGlow} />
++          <Mascot pose={mode === "solo" ? "dooey-wave" : "together-wave"} size={mode === "solo" ? 118 : 104} />
++        </View>
++      </View>
++
+       <SegmentedToggle
+         options={[
+-          { label: "Just Me", value: "solo" },
+-          { label: "My Crew", value: "crew" },
++          { label: "Just Me", value: "solo", icon: "●" },
++          { label: activeCrew ? activeCrew.name : "My Crew", value: "crew", icon: "●●" },
+         ]}
+         value={mode}
+         onChange={(value) => setMode(value as "solo" | "crew")}
+       />
+-      <TimeSelector selection={timeAmount} onSelect={setTimeAmount} />
+-      <View>
+-        <Text style={styles.sectionTitle}>Best at</Text>
+-        <View style={styles.chipRow}>
+-          {skills.slice(0, 4).map((skill) => (
+-            <Chip
+-              key={skill}
+-              label={skill}
+-              selected={selectedSkills.includes(skill)}
+-              onPress={() => {}}
+-            />
+-          ))}
+-        </View>
++
++      <View style={styles.timeCard}>
++        <TimeSelector selection={timeAmount} onSelect={setTimeAmount} />
+       </View>
+-      <View>
+-        <Text style={styles.sectionTitle}>Cares about</Text>
+-        <View style={styles.chipRow}>
+-          {causes.slice(0, 4).map((cause) => (
+-            <Chip
+-              key={cause}
+-              label={cause}
+-              selected={selectedCauses.includes(cause)}
+-              onPress={() => {}}
+-            />
+-          ))}
+-        </View>
++
++      <View style={styles.preferencesRow}>
++        <PreferenceCard
++          title="Best at"
++          items={skills}
++          tone="purple"
++          icon="✦"
++          onPress={() => router.push({ pathname: "/onboarding/skills" } as any)}
++        />
++        <PreferenceCard
++          title="Cares about"
++          items={causes}
++          tone="green"
++          icon="♥"
++          onPress={() => router.push({ pathname: "/onboarding/causes" } as any)}
++        />
+       </View>
++
+       <TimingSelector
+         options={mode === "crew" ? timingOptions.crew : timingOptions.solo}
+         selected={timing}
+-        onSelect={(value) => setTiming(value)}
++        onSelect={setTiming}
++        title={mode === "crew" ? "When should we look for matches?" : "When do you want to help?"}
+       />
+-      {mode === "crew" && !activeCrew ? (
+-        <PrimaryButton
+-          onPress={() =>
+-            router.push({ pathname: "/onboarding/create-crew" } as any)
+-          }
+-        >
+-          Create or Join a Crew
+-        </PrimaryButton>
+-      ) : (
+-        <PrimaryButton
+-          onPress={() =>
+-            router.push({
+-              pathname: mode === "solo" ? "/solo/matches" : "/crew/matches",
+-            } as any)
+-          }
+-        >
+-          Show matches
+-        </PrimaryButton>
+-      )}
++
++      <PrimaryButton onPress={showMatches}>
++        {mode === "crew" && !activeCrew ? "Create or join a crew" : "Show matches"}
++      </PrimaryButton>
++      <Text style={styles.privacy}>🔒 Your info is private and secure.</Text>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  header: {
+-    gap: spacing.sm,
++  screen: {
++    gap: spacing.md,
++    paddingBottom: spacing.lg,
+   },
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
++  topBar: {
++    minHeight: 42,
++    flexDirection: "row",
++    alignItems: "center",
++    justifyContent: "space-between",
++  },
++  profileButton: {
++    width: 38,
++    height: 38,
++    borderRadius: radius.pill,
++    backgroundColor: colors.action,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++  profileIcon: {
+     color: colors.ink,
++    fontSize: 23,
++    lineHeight: 24,
++    fontWeight: "900",
++  },
++  pressed: {
++    opacity: 0.7,
++    transform: [{ scale: 0.97 }],
++  },
++  hero: {
++    minHeight: 126,
++    borderRadius: radius.lg,
++    backgroundColor: colors.white,
++    borderWidth: 1,
++    borderColor: colors.grayLight,
++    padding: spacing.lg,
++    flexDirection: "row",
++    overflow: "hidden",
++  },
++  heroCopy: {
++    flex: 1,
++    gap: spacing.xs,
++    zIndex: 1,
++  },
++  title: {
++    ...typography.title,
++    fontSize: 34,
++    lineHeight: 36,
+   },
+   subtitle: {
+-    color: colors.gray,
+-    fontSize: 16,
++    ...typography.body,
++    fontSize: 13,
++    lineHeight: 18,
++    maxWidth: 250,
+   },
+-  sectionTitle: {
+-    fontWeight: "800",
+-    color: colors.ink,
+-    marginBottom: spacing.sm,
++  mascotWrap: {
++    width: 115,
++    alignItems: "center",
++    justifyContent: "flex-end",
++    marginRight: -22,
++    marginBottom: -20,
++    position: "relative",
+   },
+-  chipRow: {
++  mascotGlow: {
++    position: "absolute",
++    width: 130,
++    height: 130,
++    borderRadius: 65,
++    backgroundColor: colors.dooeySoft,
++    top: -18,
++  },
++  timeCard: {
++    backgroundColor: colors.white,
++    borderRadius: radius.lg,
++    borderWidth: 1,
++    borderColor: colors.grayLight,
++    padding: spacing.md,
++  },
++  preferencesRow: {
+     flexDirection: "row",
+-    flexWrap: "wrap",
+     gap: spacing.sm,
+-    marginBottom: spacing.lg,
++  },
++  privacy: {
++    color: colors.gray,
++    fontSize: 10,
++    textAlign: "center",
++    fontWeight: "700",
+   },
+ });
+diff --git a/src/app/impact.tsx b/src/app/impact.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..3914086b18faef041d93de1f7192d12426e88c57
+--- /dev/null
++++ b/src/app/impact.tsx
+@@ -0,0 +1 @@
++export { default } from "./profile";
+diff --git a/src/app/index.tsx b/src/app/index.tsx
+index f205583f17aad7d279545dc52b633500e679b44e..1340ad2884008e3f1d925ca8dfbc33c8c9eb800c 100644
+--- a/src/app/index.tsx
++++ b/src/app/index.tsx
+@@ -1,14 +1,163 @@
+ import { useEffect } from "react";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
++import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { Wordmark } from "@/components/Wordmark";
+ import { useAppContext } from "@/context/AppContext";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function Index() {
+   const router = useRouter();
+   const { name } = useAppContext();
+ 
+   useEffect(() => {
+-    router.replace({ pathname: name ? "/home" : "/signup" } as any);
++    if (name) {
++      router.replace({ pathname: "/home" } as any);
++    }
+   }, [name, router]);
+ 
+-  return null;
++  if (name) return null;
++
++  return (
++    <AppScreen scroll={false} contentStyle={styles.screen}>
++      <View style={styles.topBar}>
++        <Wordmark size="medium" />
++        <View style={styles.timePill}><Text style={styles.timePillText}>Small time. Big impact.</Text></View>
++      </View>
++
++      <View style={styles.heroCopy}>
++        <Text style={styles.heroTitle}>
++          Do good in the <Text style={styles.highlight}>time</Text>{"\n"}you have.
++        </Text>
++        <Text style={styles.subtitle}>Simple ways to help, matched to your time, skills, and people.</Text>
++      </View>
++
++      <View style={styles.mascotStage}>
++        <View style={styles.sunShape} />
++        <View style={styles.purpleShape} />
++        <Mascot pose="together-flag" size={205} />
++        <View style={styles.noteLeft}><Text style={styles.noteText}>Everyone{"\n"}can help</Text></View>
++        <View style={styles.noteRight}><Text style={styles.noteText}>You’ve got{"\n"}time</Text></View>
++      </View>
++
++      <View style={styles.actions}>
++        <PrimaryButton onPress={() => router.push({ pathname: "/signup" } as any)}>Get started</PrimaryButton>
++        <Pressable onPress={() => router.push({ pathname: "/signup" } as any)} style={styles.loginButton}>
++          <Text style={styles.loginText}>Already have an account? <Text style={styles.loginLink}>Log in</Text></Text>
++        </Pressable>
++      </View>
++    </AppScreen>
++  );
+ }
++
++const styles = StyleSheet.create({
++  screen: {
++    justifyContent: "space-between",
++    paddingTop: spacing.lg,
++    paddingBottom: spacing.lg,
++  },
++  topBar: {
++    flexDirection: "row",
++    alignItems: "center",
++    justifyContent: "space-between",
++  },
++  timePill: {
++    backgroundColor: colors.sun,
++    borderRadius: radius.pill,
++    paddingHorizontal: spacing.sm,
++    paddingVertical: 6,
++  },
++  timePillText: {
++    color: colors.ink,
++    fontSize: 10,
++    fontWeight: "900",
++  },
++  heroCopy: {
++    gap: spacing.md,
++    marginTop: spacing.sm,
++  },
++  heroTitle: {
++    ...typography.hero,
++    fontSize: 48,
++    lineHeight: 47,
++  },
++  highlight: {
++    backgroundColor: colors.action,
++  },
++  subtitle: {
++    ...typography.body,
++    maxWidth: 330,
++  },
++  mascotStage: {
++    minHeight: 250,
++    alignItems: "center",
++    justifyContent: "center",
++    position: "relative",
++    marginVertical: spacing.sm,
++  },
++  sunShape: {
++    position: "absolute",
++    width: 220,
++    height: 220,
++    borderRadius: 110,
++    backgroundColor: colors.dooeySoft,
++    right: -30,
++    top: 12,
++  },
++  purpleShape: {
++    position: "absolute",
++    width: 145,
++    height: 145,
++    borderRadius: 73,
++    backgroundColor: colors.lavender,
++    left: -28,
++    bottom: 5,
++  },
++  noteLeft: {
++    position: "absolute",
++    left: 2,
++    bottom: 12,
++    backgroundColor: colors.deep,
++    borderRadius: radius.sm,
++    paddingHorizontal: spacing.sm,
++    paddingVertical: spacing.xs,
++    transform: [{ rotate: "-5deg" }],
++  },
++  noteRight: {
++    position: "absolute",
++    right: 2,
++    top: 34,
++    backgroundColor: colors.sun,
++    borderRadius: radius.sm,
++    paddingHorizontal: spacing.sm,
++    paddingVertical: spacing.xs,
++    transform: [{ rotate: "5deg" }],
++  },
++  noteText: {
++    color: colors.white,
++    fontSize: 10,
++    lineHeight: 12,
++    fontWeight: "900",
++    textAlign: "center",
++  },
++  actions: {
++    gap: spacing.sm,
++  },
++  loginButton: {
++    minHeight: 36,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++  loginText: {
++    color: colors.inkSoft,
++    fontSize: 12,
++    fontWeight: "700",
++  },
++  loginLink: {
++    color: colors.ink,
++    textDecorationLine: "underline",
++    fontWeight: "900",
++  },
++});
+diff --git a/src/app/onboarding/calendar.tsx b/src/app/onboarding/calendar.tsx
+index cceb27754eba89819ba2223f3f6c16057169dd04..98602b3ccbf7c601d8c2582b310a0966e4c81f6f 100644
+--- a/src/app/onboarding/calendar.tsx
++++ b/src/app/onboarding/calendar.tsx
+@@ -1,49 +1,93 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { PrimaryButton } from "@/components/PrimaryButton";
++import { Mascot } from "@/components/Mascot";
++import { OnboardingProgress } from "@/components/OnboardingProgress";
+ import { OutlineButton } from "@/components/OutlineButton";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
++import { SectionTitle } from "@/components/SectionTitle";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing } from "@/theme/tokens";
++
++const privacyPoints = [
++  ["◷", "See your general free time"],
++  ["✓", "You approve every booking"],
++  ["↗", "Disconnect whenever you want"],
++];
+ 
+ export default function CalendarScreen() {
+   const router = useRouter();
+   const { setTiming } = useAppContext();
++
++  const finish = (connected: boolean) => {
++    if (connected) setTiming("this-week");
++    router.replace({ pathname: "/home" } as any);
++  };
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Connect your calendar</Text>
+-      <Text style={styles.body}>
+-        We only read your availability and keep you in control. You can
+-        disconnect anytime.
+-      </Text>
+-      <PrimaryButton
+-        onPress={() => {
+-          setTiming("this-week");
+-          router.replace({ pathname: "/home" } as any);
+-        }}
+-      >
+-        Connect Calendar
+-      </PrimaryButton>
+-      <OutlineButton
+-        onPress={() => {
+-          router.replace({ pathname: "/home" } as any);
+-        }}
+-      >
+-        I’ll do this later
+-      </OutlineButton>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <OnboardingProgress step={5} />
++      <View style={styles.hero}>
++        <View style={styles.copy}><SectionTitle title="Connect your calendar" subtitle="Better timing, fewer back-and-forth messages. This step is optional." /></View>
++        <Mascot pose="dooey-flag" size={103} />
++      </View>
++      <View style={styles.calendarCard}>
++        <View style={styles.calendarTop}>
++          <View style={styles.calendarIcon}><Text style={styles.calendarIconText}>▦</Text></View>
++          <View>
++            <Text style={styles.calendarTitle}>Your availability stays yours</Text>
++            <Text style={styles.calendarBody}>Doable only uses open time to improve matches.</Text>
++          </View>
++        </View>
++        <View style={styles.points}>
++          {privacyPoints.map(([icon, label]) => (
++            <View key={label} style={styles.pointRow}>
++              <View style={styles.pointIcon}><Text style={styles.pointIconText}>{icon}</Text></View>
++              <Text style={styles.pointLabel}>{label}</Text>
++            </View>
++          ))}
++        </View>
++      </View>
++      <View style={styles.actions}>
++        <PrimaryButton onPress={() => finish(true)}>Connect calendar</PrimaryButton>
++        <OutlineButton onPress={() => finish(false)}>I’ll do this later</OutlineButton>
++      </View>
++      <Text style={styles.security}>🔒 Your calendar details are private and secure.</Text>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
++  screen: { gap: spacing.lg },
++  hero: { minHeight: 140, flexDirection: "row", alignItems: "flex-end" },
++  copy: { flex: 1 },
++  calendarCard: {
++    backgroundColor: colors.deepSoft,
++    borderRadius: radius.lg,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++    padding: spacing.lg,
++    gap: spacing.lg,
+   },
+-  body: {
+-    color: colors.gray,
+-    lineHeight: 24,
+-    marginBottom: spacing.lg,
++  calendarTop: { flexDirection: "row", alignItems: "center", gap: spacing.md },
++  calendarIcon: {
++    width: 58,
++    height: 58,
++    borderRadius: radius.md,
++    backgroundColor: colors.white,
++    alignItems: "center",
++    justifyContent: "center",
+   },
++  calendarIconText: { color: colors.deep, fontSize: 28, fontWeight: "900" },
++  calendarTitle: { color: colors.ink, fontSize: 16, fontWeight: "900" },
++  calendarBody: { color: colors.inkSoft, fontSize: 12, lineHeight: 17, fontWeight: "600", maxWidth: 240, marginTop: 3 },
++  points: { gap: spacing.sm },
++  pointRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
++  pointIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
++  pointIconText: { color: colors.deep, fontWeight: "900" },
++  pointLabel: { color: colors.ink, fontWeight: "800", fontSize: 13 },
++  actions: { marginTop: "auto", gap: spacing.sm },
++  security: { color: colors.gray, fontSize: 10, fontWeight: "700", textAlign: "center" },
+ });
+diff --git a/src/app/onboarding/causes.tsx b/src/app/onboarding/causes.tsx
+index b0f2e56f86120b30f0b183d4fe92d97de75fc7ea..21acd3a5de838357b0801a0ce0d4f0da7057dbba 100644
+--- a/src/app/onboarding/causes.tsx
++++ b/src/app/onboarding/causes.tsx
+@@ -1,60 +1,60 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { PrimaryButton } from "@/components/PrimaryButton";
+-import { OutlineButton } from "@/components/OutlineButton";
+ import { Chip } from "@/components/Chip";
++import { Mascot } from "@/components/Mascot";
++import { OnboardingProgress } from "@/components/OnboardingProgress";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
++import { SectionTitle } from "@/components/SectionTitle";
+ import { useAppContext } from "@/context/AppContext";
+ import { causes } from "@/data/mockData";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ export default function CausesScreen() {
+   const router = useRouter();
+   const { causes: selectedCauses, toggleCause } = useAppContext();
++  const next = () => router.push({ pathname: "/onboarding/mode" } as any);
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>What do you care about?</Text>
+-      <Text style={styles.subtitle}>
+-        Pick the causes you want your help to support.
+-      </Text>
+-      <View style={styles.chipRow}>
+-        {causes.map((cause) => (
+-          <Chip
+-            key={cause}
+-            label={cause}
+-            selected={selectedCauses.includes(cause)}
+-            onPress={() => toggleCause(cause)}
+-          />
+-        ))}
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <OnboardingProgress step={2} />
++      <View style={styles.titleRow}>
++        <SectionTitle title="What do you care about?" subtitle="Choose the causes you want your time to support." />
++        <View style={styles.mascot}><Mascot pose="belle-sign" size={90} /></View>
++      </View>
++      <View style={styles.chipCard}>
++        <View style={styles.chipRow}>
++          {causes.map((cause) => (
++            <Chip key={cause} label={cause} selected={selectedCauses.includes(cause)} onPress={() => toggleCause(cause)} />
++          ))}
++        </View>
++        <Text style={styles.hint}>Pick as many as you like. Better preferences make better matches.</Text>
++      </View>
++      <View style={styles.actions}>
++        <PrimaryButton onPress={next}>Continue</PrimaryButton>
++        <Pressable onPress={next} style={styles.skip}><Text style={styles.skipText}>Skip for now</Text></Pressable>
+       </View>
+-      <PrimaryButton
+-        onPress={() => router.push({ pathname: "/onboarding/mode" } as any)}
+-      >
+-        Continue
+-      </PrimaryButton>
+-      <OutlineButton
+-        onPress={() => router.push({ pathname: "/onboarding/mode" } as any)}
+-      >
+-        Skip
+-      </OutlineButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  subtitle: {
+-    fontSize: 16,
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  chipRow: {
+-    flexDirection: "row",
+-    flexWrap: "wrap",
+-    gap: spacing.sm,
++  screen: { gap: spacing.lg },
++  titleRow: { minHeight: 120, position: "relative", paddingRight: 82 },
++  mascot: { position: "absolute", right: -10, bottom: -8 },
++  chipCard: {
++    backgroundColor: colors.white,
++    borderRadius: radius.lg,
++    borderWidth: 1,
++    borderColor: colors.grayLight,
++    padding: spacing.lg,
++    gap: spacing.md,
+   },
++  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
++  hint: { color: colors.inkSoft, fontSize: 12, lineHeight: 17, fontWeight: "700" },
++  actions: { marginTop: "auto", gap: spacing.xs },
++  skip: { minHeight: 42, alignItems: "center", justifyContent: "center" },
++  skipText: { color: colors.ink, fontWeight: "800", textDecorationLine: "underline" },
+ });
+diff --git a/src/app/onboarding/create-crew.tsx b/src/app/onboarding/create-crew.tsx
+index 7eaeef8cc6c980db0b9369d67d0f1895c18ffa2a..de681d0e8471cefe098621bedbff505a8d6a813a 100644
+--- a/src/app/onboarding/create-crew.tsx
++++ b/src/app/onboarding/create-crew.tsx
+@@ -1,9 +1,14 @@
+ import { useState } from "react";
+-import { View, Text, TextInput, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { PrimaryButton } from "@/components/PrimaryButton";
++import { FormField } from "@/components/FormField";
++import { Mascot } from "@/components/Mascot";
++import { OnboardingProgress } from "@/components/OnboardingProgress";
+ import { OutlineButton } from "@/components/OutlineButton";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
++import { SectionTitle } from "@/components/SectionTitle";
+ import { useAppContext } from "@/context/AppContext";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+@@ -13,62 +18,69 @@ export default function CreateCrewScreen() {
+   const [name, setName] = useState("");
+   const [message, setMessage] = useState("");
+ 
++  const continueToCalendar = () => {
++    if (!name.trim()) {
++      setMessage("Give your crew a name first.");
++      return;
++    }
++    createCrew(name.trim());
++    router.push({ pathname: "/onboarding/calendar" } as any);
++  };
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Start your crew</Text>
+-      <Text style={styles.subtitle}>
+-        Give your crew a name and get a join code.
+-      </Text>
+-      <TextInput
+-        style={styles.input}
+-        value={name}
+-        onChangeText={setName}
+-        placeholder="Team name"
+-      />
+-      <PrimaryButton
+-        onPress={() => {
+-          if (!name.trim()) {
+-            setMessage("Please enter a crew name.");
+-            return;
+-          }
+-          createCrew(name.trim());
+-          router.push({ pathname: "/onboarding/calendar" } as any);
+-        }}
+-      >
+-        Continue
+-      </PrimaryButton>
+-      <OutlineButton onPress={() => setMessage("Invite link copied!")}>
+-        Invite from contacts
+-      </OutlineButton>
+-      <OutlineButton onPress={() => setMessage("Link ready to share in-app.")}>
+-        Share invite link
+-      </OutlineButton>
+-      {message ? <Text style={styles.message}>{message}</Text> : null}
++    <AppScreen keyboardAvoiding contentStyle={styles.screen}>
++      <ScreenHeader />
++      <OnboardingProgress step={4} label="Build your crew" />
++      <View style={styles.hero}>
++        <View style={styles.copy}><SectionTitle title="Start your crew" subtitle="Name it now. Invite people whenever you’re ready." /></View>
++        <Mascot pose="together-flag" size={102} />
++      </View>
++      <View style={styles.card}>
++        <FormField label="Crew name" icon="●●" value={name} onChangeText={setName} placeholder="The Good Neighbors" />
++        <View style={styles.invitePreview}>
++          <View style={styles.avatarStack}>
++            {[colors.dooey, colors.belle, colors.deep, colors.sun].map((color, index) => (
++              <View key={color} style={[styles.avatar, { backgroundColor: color, marginLeft: index === 0 ? 0 : -9 }]} />
++            ))}
++          </View>
++          <View style={styles.previewCopy}>
++            <Text style={styles.previewTitle}>Invite your people</Text>
++            <Text style={styles.previewBody}>Contacts and share links stay optional.</Text>
++          </View>
++        </View>
++        <OutlineButton icon="☏" onPress={() => setMessage("Contacts ready to invite.")}>Invite from contacts</OutlineButton>
++        <OutlineButton icon="↗" onPress={() => setMessage("Invite link copied.")}>Share invite link</OutlineButton>
++        {message ? <Text style={styles.message}>{message}</Text> : null}
++      </View>
++      <PrimaryButton onPress={continueToCalendar}>Create crew</PrimaryButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  subtitle: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  input: {
++  screen: { gap: spacing.lg },
++  hero: { minHeight: 130, flexDirection: "row", alignItems: "flex-end" },
++  copy: { flex: 1 },
++  card: {
+     backgroundColor: colors.white,
++    borderRadius: radius.lg,
+     borderWidth: 1,
+-    borderColor: colors.ink,
++    borderColor: colors.grayLight,
++    padding: spacing.lg,
++    gap: spacing.md,
++  },
++  invitePreview: {
++    backgroundColor: colors.lavenderSoft,
+     borderRadius: radius.md,
+     padding: spacing.md,
+-    marginBottom: spacing.lg,
+-  },
+-  message: {
+-    color: colors.ink,
+-    marginTop: spacing.sm,
+-    fontWeight: "700",
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.md,
+   },
++  avatarStack: { flexDirection: "row", paddingLeft: 8 },
++  avatar: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: colors.white },
++  previewCopy: { flex: 1 },
++  previewTitle: { color: colors.ink, fontWeight: "900", fontSize: 14 },
++  previewBody: { color: colors.inkSoft, fontWeight: "600", fontSize: 11, marginTop: 2 },
++  message: { color: colors.deep, fontWeight: "800", fontSize: 12, textAlign: "center" },
+ });
+diff --git a/src/app/onboarding/join-crew.tsx b/src/app/onboarding/join-crew.tsx
+index 4e9fcadcc02b8cb2d5221670b5d28619271e11a2..4a4e0bd789e642515b2be12645fd7d2dc568f54c 100644
+--- a/src/app/onboarding/join-crew.tsx
++++ b/src/app/onboarding/join-crew.tsx
+@@ -1,8 +1,13 @@
+ import { useState } from "react";
+-import { View, Text, TextInput, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { FormField } from "@/components/FormField";
++import { Mascot } from "@/components/Mascot";
++import { OnboardingProgress } from "@/components/OnboardingProgress";
+ import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
++import { SectionTitle } from "@/components/SectionTitle";
+ import { useAppContext } from "@/context/AppContext";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+@@ -12,55 +17,63 @@ export default function JoinCrewScreen() {
+   const [code, setCode] = useState("");
+   const [error, setError] = useState("");
+ 
++  const submit = () => {
++    if (!joinCrew(code)) {
++      setError("That code didn’t work. Try DOABLE26.");
++      return;
++    }
++    router.push({ pathname: "/onboarding/calendar" } as any);
++  };
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Join a crew</Text>
+-      <Text style={styles.subtitle}>
+-        Enter the invite code or link from your crew leader.
+-      </Text>
+-      <TextInput
+-        style={styles.input}
+-        value={code}
+-        onChangeText={setCode}
+-        placeholder="DOABLE26"
+-        autoCapitalize="characters"
+-      />
+-      <PrimaryButton
+-        onPress={() => {
+-          if (!joinCrew(code)) {
+-            setError("Invalid code. Try DOABLE26.");
+-            return;
+-          }
+-          router.push({ pathname: "/onboarding/calendar" } as any);
+-        }}
+-      >
+-        Join Crew
+-      </PrimaryButton>
+-      {error ? <Text style={styles.error}>{error}</Text> : null}
++    <AppScreen keyboardAvoiding contentStyle={styles.screen}>
++      <ScreenHeader />
++      <OnboardingProgress step={4} label="Join your people" />
++      <View style={styles.hero}>
++        <View style={styles.copy}><SectionTitle title="Join a crew" subtitle="Paste an invite link or enter the six-to-eight character code." /></View>
++        <Mascot pose="belle-sign" size={98} />
++      </View>
++      <View style={styles.card}>
++        <View style={styles.codeIcon}><Text style={styles.codeIconText}>#</Text></View>
++        <FormField
++          label="Invite code or link"
++          value={code}
++          onChangeText={(value) => { setCode(value); setError(""); }}
++          placeholder="DOABLE26"
++          autoCapitalize="characters"
++          autoCorrect={false}
++        />
++        {error ? <Text style={styles.error}>{error}</Text> : <Text style={styles.helper}>Demo code: DOABLE26</Text>}
++      </View>
++      <PrimaryButton onPress={submit}>Join crew</PrimaryButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  subtitle: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  input: {
++  screen: { gap: spacing.lg },
++  hero: { minHeight: 135, flexDirection: "row", alignItems: "flex-end" },
++  copy: { flex: 1 },
++  card: {
+     backgroundColor: colors.white,
++    borderRadius: radius.lg,
+     borderWidth: 1,
+-    borderColor: colors.ink,
+-    borderRadius: radius.md,
+-    padding: spacing.md,
+-    marginBottom: spacing.lg,
++    borderColor: colors.grayLight,
++    padding: spacing.lg,
++    gap: spacing.md,
+   },
+-  error: {
+-    color: "#B00020",
+-    fontWeight: "700",
++  codeIcon: {
++    alignSelf: "center",
++    width: 70,
++    height: 70,
++    borderRadius: 35,
++    backgroundColor: colors.lavenderSoft,
++    alignItems: "center",
++    justifyContent: "center",
++    borderWidth: 1.5,
++    borderColor: colors.ink,
+   },
++  codeIconText: { color: colors.belleDeep, fontSize: 34, fontWeight: "900" },
++  error: { color: colors.red, fontWeight: "800", fontSize: 12 },
++  helper: { color: colors.gray, fontWeight: "700", fontSize: 11 },
+ });
+diff --git a/src/app/onboarding/mode.tsx b/src/app/onboarding/mode.tsx
+index 7f869ff65012bbeebb6fbfda14cc5fad512c03a6..c7b628b0a91e6120d3422903a2b73d9d6923f9f8 100644
+--- a/src/app/onboarding/mode.tsx
++++ b/src/app/onboarding/mode.tsx
+@@ -1,24 +1,34 @@
+-import { View, Text, StyleSheet, Pressable } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
++import { OnboardingProgress } from "@/components/OnboardingProgress";
++import { ScreenHeader } from "@/components/ScreenHeader";
++import { SectionTitle } from "@/components/SectionTitle";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { colors, radius, shadow, spacing } from "@/theme/tokens";
+ 
+ const options = [
+   {
+-    label: "Just Me",
+-    value: "solo" as const,
+-    description: "Pick a quick volunteer match for yourself.",
++    label: "Just me",
++    icon: "●",
++    description: "Find a quick match and book it instantly.",
++    tone: colors.pink,
++    action: "solo" as const,
+   },
+   {
+-    label: "Start a Crew",
+-    value: "crew" as const,
+-    description: "Build a group and vote together.",
++    label: "Start a crew",
++    icon: "●●",
++    description: "Invite friends, vote, and help together.",
++    tone: colors.lavenderSoft,
++    action: "create" as const,
+   },
+   {
+-    label: "Join a Crew",
+-    value: "crew" as const,
+-    description: "Join an existing crew with a code.",
++    label: "Join a crew",
++    icon: "＋",
++    description: "Use an invite link or crew code.",
++    tone: colors.deepSoft,
++    action: "join" as const,
+   },
+ ];
+ 
+@@ -26,73 +36,95 @@ export default function ModeScreen() {
+   const router = useRouter();
+   const { setMode } = useAppContext();
+ 
++  const select = (action: (typeof options)[number]["action"]) => {
++    if (action === "solo") {
++      setMode("solo");
++      router.push({ pathname: "/onboarding/calendar" } as any);
++      return;
++    }
++    setMode("crew");
++    router.push({ pathname: action === "create" ? "/onboarding/create-crew" : "/onboarding/join-crew" } as any);
++  };
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>How would you like to help?</Text>
+-      <View style={styles.cards}>
+-        <Pressable
+-          style={styles.card}
+-          onPress={() => {
+-            setMode("solo");
+-            router.push({ pathname: "/onboarding/calendar" } as any);
+-          }}
+-        >
+-          <Text style={styles.cardTitle}>Just Me</Text>
+-          <Text style={styles.cardBody}>
+-            Choose a solo opportunity and book it fast.
+-          </Text>
+-        </Pressable>
+-        <Pressable
+-          style={styles.card}
+-          onPress={() => {
+-            setMode("crew");
+-            router.push({ pathname: "/onboarding/create-crew" } as any);
+-          }}
+-        >
+-          <Text style={styles.cardTitle}>Start a Crew</Text>
+-          <Text style={styles.cardBody}>
+-            Invite friends and find a shared match.
+-          </Text>
+-        </Pressable>
+-        <Pressable
+-          style={styles.card}
+-          onPress={() => {
+-            setMode("crew");
+-            router.push({ pathname: "/onboarding/join-crew" } as any);
+-          }}
+-        >
+-          <Text style={styles.cardTitle}>Join a Crew</Text>
+-          <Text style={styles.cardBody}>
+-            Enter a code and connect with a crew.
+-          </Text>
+-        </Pressable>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <OnboardingProgress step={3} />
++      <View style={styles.hero}>
++        <SectionTitle title="Solo or crew?" subtitle="Help your way today. You can switch modes from Home anytime." />
++        <Mascot pose="together-wave" size={105} />
++      </View>
++      <View style={styles.options}>
++        {options.map((option) => (
++          <Pressable
++            key={option.label}
++            onPress={() => select(option.action)}
++            style={({ pressed }) => [styles.card, { backgroundColor: option.tone }, pressed && styles.pressed]}
++          >
++            <View style={styles.iconBubble}><Text style={styles.icon}>{option.icon}</Text></View>
++            <View style={styles.cardCopy}>
++              <Text style={styles.cardTitle}>{option.label}</Text>
++              <Text style={styles.cardBody}>{option.description}</Text>
++            </View>
++            <View style={styles.arrow}><Text style={styles.arrowText}>→</Text></View>
++          </Pressable>
++        ))}
+       </View>
++      <Text style={styles.note}>Crew members can vote from a notification. No group chat scheduling required.</Text>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
++  screen: { gap: spacing.lg },
++  hero: {
++    minHeight: 140,
++    flexDirection: "row",
++    alignItems: "flex-end",
++    gap: spacing.xs,
+   },
+-  cards: {
++  options: { gap: spacing.sm },
++  card: {
++    minHeight: 112,
++    borderRadius: radius.lg,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++    padding: spacing.md,
++    flexDirection: "row",
++    alignItems: "center",
+     gap: spacing.md,
++    ...shadow.card,
+   },
+-  card: {
+-    backgroundColor: colors.white,
++  pressed: { opacity: 0.76, transform: [{ scale: 0.99 }] },
++  iconBubble: {
++    width: 48,
++    height: 48,
+     borderRadius: radius.md,
++    backgroundColor: colors.white,
++    alignItems: "center",
++    justifyContent: "center",
+     borderWidth: 1,
+-    borderColor: colors.ink,
+-    padding: spacing.lg,
++    borderColor: colors.grayLight,
+   },
+-  cardTitle: {
+-    fontSize: 20,
+-    fontWeight: "800",
+-    marginBottom: spacing.sm,
++  icon: { color: colors.ink, fontSize: 17, fontWeight: "900" },
++  cardCopy: { flex: 1, gap: 4 },
++  cardTitle: { color: colors.ink, fontSize: 18, fontWeight: "900" },
++  cardBody: { color: colors.inkSoft, fontSize: 13, lineHeight: 18, fontWeight: "600" },
++  arrow: {
++    width: 36,
++    height: 36,
++    borderRadius: radius.pill,
++    backgroundColor: colors.ink,
++    alignItems: "center",
++    justifyContent: "center",
+   },
+-  cardBody: {
+-    color: colors.gray,
++  arrowText: { color: colors.white, fontWeight: "900", fontSize: 18 },
++  note: {
++    color: colors.inkSoft,
++    fontSize: 11,
++    lineHeight: 16,
++    textAlign: "center",
++    fontWeight: "700",
++    paddingHorizontal: spacing.lg,
+   },
+ });
+diff --git a/src/app/onboarding/skills.tsx b/src/app/onboarding/skills.tsx
+index c624b336b13cdac0e6b309281c5591b0efc52680..a449176c1698ba8d7c2a9c8a34c2cd86bb92d1ae 100644
+--- a/src/app/onboarding/skills.tsx
++++ b/src/app/onboarding/skills.tsx
+@@ -1,60 +1,60 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { PrimaryButton } from "@/components/PrimaryButton";
+-import { OutlineButton } from "@/components/OutlineButton";
+ import { Chip } from "@/components/Chip";
++import { Mascot } from "@/components/Mascot";
++import { OnboardingProgress } from "@/components/OnboardingProgress";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
++import { SectionTitle } from "@/components/SectionTitle";
+ import { useAppContext } from "@/context/AppContext";
+ import { skills } from "@/data/mockData";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ export default function SkillsScreen() {
+   const router = useRouter();
+   const { skills: selectedSkills, toggleSkill } = useAppContext();
++  const next = () => router.push({ pathname: "/onboarding/causes" } as any);
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>What are you best at?</Text>
+-      <Text style={styles.subtitle}>
+-        Choose any skills that match your strengths.
+-      </Text>
+-      <View style={styles.chipRow}>
+-        {skills.map((skill) => (
+-          <Chip
+-            key={skill}
+-            label={skill}
+-            selected={selectedSkills.includes(skill)}
+-            onPress={() => toggleSkill(skill)}
+-          />
+-        ))}
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <OnboardingProgress step={1} />
++      <View style={styles.titleRow}>
++        <SectionTitle title="What are you best at?" subtitle="Pick all that apply. You can change this anytime." />
++        <View style={styles.mascot}><Mascot pose="dooey-wave" size={86} /></View>
++      </View>
++      <View style={styles.chipCard}>
++        <View style={styles.chipRow}>
++          {skills.map((skill) => (
++            <Chip key={skill} label={skill} selected={selectedSkills.includes(skill)} onPress={() => toggleSkill(skill)} />
++          ))}
++        </View>
++        <Text style={styles.hint}>No specific skill? Choose “Just time.” Showing up is a skill too.</Text>
++      </View>
++      <View style={styles.actions}>
++        <PrimaryButton onPress={next}>Continue</PrimaryButton>
++        <Pressable onPress={next} style={styles.skip}><Text style={styles.skipText}>Skip for now</Text></Pressable>
+       </View>
+-      <PrimaryButton
+-        onPress={() => router.push({ pathname: "/onboarding/causes" } as any)}
+-      >
+-        Continue
+-      </PrimaryButton>
+-      <OutlineButton
+-        onPress={() => router.push({ pathname: "/onboarding/causes" } as any)}
+-      >
+-        Skip
+-      </OutlineButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  subtitle: {
+-    fontSize: 16,
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  chipRow: {
+-    flexDirection: "row",
+-    flexWrap: "wrap",
+-    gap: spacing.sm,
++  screen: { gap: spacing.lg },
++  titleRow: { minHeight: 118, position: "relative", paddingRight: 78 },
++  mascot: { position: "absolute", right: -8, bottom: -10 },
++  chipCard: {
++    backgroundColor: colors.white,
++    borderRadius: radius.lg,
++    borderWidth: 1,
++    borderColor: colors.grayLight,
++    padding: spacing.lg,
++    gap: spacing.md,
+   },
++  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
++  hint: { color: colors.inkSoft, fontSize: 12, lineHeight: 17, fontWeight: "700" },
++  actions: { marginTop: "auto", gap: spacing.xs },
++  skip: { minHeight: 42, alignItems: "center", justifyContent: "center" },
++  skipText: { color: colors.ink, fontWeight: "800", textDecorationLine: "underline" },
+ });
+diff --git a/src/app/opportunity/[id].tsx b/src/app/opportunity/[id].tsx
+index 97d96adea59e7c2d9196f071bcdd5946b321a482..e99c60c35363d794460bdb52b36c894bf97dfcd8 100644
+--- a/src/app/opportunity/[id].tsx
++++ b/src/app/opportunity/[id].tsx
+@@ -1,10 +1,20 @@
+-import { View, Text, StyleSheet, ScrollView } from "react-native";
+-import { useRouter, useLocalSearchParams } from "expo-router";
++import { StyleSheet, Text, View } from "react-native";
++import { useLocalSearchParams, useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { Card } from "@/components/Card";
++import { OpportunityCard } from "@/components/OpportunityCard";
+ import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+ import { getOpportunityById } from "@/data/mockData";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
++
++const detailRows = [
++  { key: "location", icon: "⌖", label: "Where" },
++  { key: "who", icon: "●", label: "Who it helps" },
++  { key: "duration", icon: "◷", label: "Duration" },
++  { key: "instructions", icon: "☷", label: "What you’ll do" },
++] as const;
+ 
+ export default function OpportunityDetailsScreen() {
+   const router = useRouter();
+@@ -15,64 +25,91 @@ export default function OpportunityDetailsScreen() {
+   if (!opportunity) {
+     return (
+       <AppScreen>
++        <ScreenHeader />
+         <Text style={styles.title}>Opportunity not found</Text>
+       </AppScreen>
+     );
+   }
+ 
++  const values = {
++    location: opportunity.remote ? "Remote" : opportunity.location,
++    who: opportunity.whoItHelps,
++    duration: `${opportunity.durationMinutes} minutes`,
++    instructions: opportunity.instructions,
++  };
++
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>{opportunity.title}</Text>
+-      <Text style={styles.subtitle}>{opportunity.organization}</Text>
+-      <ScrollView style={styles.section}>
+-        <Text style={styles.label}>What you will do</Text>
+-        <Text style={styles.body}>{opportunity.description}</Text>
+-        <Text style={styles.label}>Where</Text>
+-        <Text style={styles.body}>
+-          {opportunity.remote ? "Remote" : opportunity.location}
+-        </Text>
+-        <Text style={styles.label}>Who it helps</Text>
+-        <Text style={styles.body}>{opportunity.whoItHelps}</Text>
+-        <Text style={styles.label}>Duration</Text>
+-        <Text style={styles.body}>{opportunity.durationMinutes} minutes</Text>
+-        <Text style={styles.label}>Instructions</Text>
+-        <Text style={styles.body}>{opportunity.instructions}</Text>
+-      </ScrollView>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <OpportunityCard opportunity={opportunity} best onPress={() => {}} />
++
++      <Card tone="plain" outlined style={styles.aboutCard}>
++        <Text style={styles.sectionTitle}>About this task</Text>
++        <Text style={styles.description}>{opportunity.description}</Text>
++        <View style={styles.rows}>
++          {detailRows.map((row) => (
++            <View key={row.key} style={styles.detailRow}>
++              <View style={styles.detailIcon}><Text style={styles.detailIconText}>{row.icon}</Text></View>
++              <View style={styles.detailCopy}>
++                <Text style={styles.detailLabel}>{row.label}</Text>
++                <Text style={styles.detailValue}>{values[row.key]}</Text>
++              </View>
++            </View>
++          ))}
++        </View>
++      </Card>
++
++      <View style={styles.reassurance}>
++        <Text style={styles.reassuranceIcon}>✓</Text>
++        <Text style={styles.reassuranceText}>Instant booking. You can update your plans from your profile.</Text>
++      </View>
++
+       <PrimaryButton
+         onPress={() => {
+           setSelectedOpportunity(opportunity);
+-          router.push({
+-            pathname: mode === "solo" ? "/solo/confirm" : "/crew/matches",
+-          } as any);
++          router.push({ pathname: mode === "solo" ? "/solo/confirm" : "/crew/matches" } as any);
+         }}
+       >
+-        I’m in
++        I’m in — continue
+       </PrimaryButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 28,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  subtitle: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  section: {
+-    marginBottom: spacing.lg,
++  screen: { gap: spacing.lg },
++  title: { ...typography.title },
++  aboutCard: { gap: spacing.md },
++  sectionTitle: { color: colors.ink, fontSize: 20, fontWeight: "900" },
++  description: { ...typography.body },
++  rows: { gap: spacing.sm },
++  detailRow: {
++    flexDirection: "row",
++    gap: spacing.sm,
++    paddingTop: spacing.sm,
++    borderTopWidth: 1,
++    borderTopColor: colors.grayLight,
+   },
+-  label: {
+-    color: colors.ink,
+-    fontWeight: "800",
+-    marginTop: spacing.md,
++  detailIcon: {
++    width: 34,
++    height: 34,
++    borderRadius: radius.sm,
++    backgroundColor: colors.lavenderSoft,
++    alignItems: "center",
++    justifyContent: "center",
+   },
+-  body: {
+-    color: colors.ink,
+-    marginTop: spacing.sm,
+-    lineHeight: 22,
++  detailIconText: { color: colors.belleDeep, fontWeight: "900" },
++  detailCopy: { flex: 1 },
++  detailLabel: { color: colors.gray, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
++  detailValue: { color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: "700", marginTop: 2 },
++  reassurance: {
++    borderRadius: radius.md,
++    backgroundColor: colors.deepSoft,
++    padding: spacing.md,
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.sm,
+   },
++  reassuranceIcon: { color: colors.deep, fontSize: 18, fontWeight: "900" },
++  reassuranceText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
+ });
+diff --git a/src/app/profile.tsx b/src/app/profile.tsx
+index cc190fa9d62feaef36cf0a1f963077166731431b..a70f70ac07c2cd16d51ed78e6cefb8bcbbe57852 100644
+--- a/src/app/profile.tsx
++++ b/src/app/profile.tsx
+@@ -1,65 +1,112 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
++import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+ import { BottomNav } from "@/components/BottomNav";
++import { OpportunityCard } from "@/components/OpportunityCard";
+ import { StatCard } from "@/components/StatCard";
++import { Wordmark } from "@/components/Wordmark";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, spacing } from "@/theme/tokens";
++import { getOpportunityById, opportunities } from "@/data/mockData";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function ProfileScreen() {
+-  const { name, hours, tasks, skills, causes, activeCrew } = useAppContext();
++  const router = useRouter();
++  const { name, hours, tasks, bookings, activeCrew } = useAppContext();
++  const bookingOpportunities = bookings
++    .slice(-3)
++    .reverse()
++    .map((booking) => getOpportunityById(booking.opportunityId))
++    .filter((item): item is NonNullable<typeof item> => Boolean(item));
++  const recent = bookingOpportunities.length ? bookingOpportunities : opportunities.slice(0, 3);
+ 
+   return (
+-    <AppScreen footer={<BottomNav />}>
+-      <Text style={styles.title}>Profile</Text>
+-      <Text style={styles.subtitle}>{name || "Volunteer"}</Text>
++    <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
++      <View style={styles.topBar}>
++        <Wordmark size="small" />
++        <Pressable
++          accessibilityRole="button"
++          accessibilityLabel="Open settings"
++          onPress={() => router.push({ pathname: "/settings" } as any)}
++          style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
++        >
++          <Text style={styles.settingsIcon}>⚙</Text>
++        </Pressable>
++      </View>
++
++      <View style={styles.profileHeader}>
++        <View style={styles.avatar}><Text style={styles.avatarText}>{(name || "J").charAt(0).toUpperCase()}</Text></View>
++        <View style={styles.profileCopy}>
++          <Text style={styles.name}>{name || "Jordan Lee"}</Text>
++          <Text style={styles.member}>Doable member · Making time count</Text>
++        </View>
++      </View>
++
+       <View style={styles.statsRow}>
+-        <StatCard label="Hours" value={`${hours}`} />
+-        <StatCard label="Tasks" value={`${tasks}`} />
++        <StatCard label="Total hours given" value={`${hours}`} icon="◷" tone="purple" />
++        <StatCard label="Tasks completed" value={`${tasks}`} icon="✓" tone="pink" />
+       </View>
+-      <View>
+-        <Text style={styles.section}>Skills</Text>
+-        <Text style={styles.detail}>
+-          {skills.length ? skills.join(", ") : "No skills selected"}
+-        </Text>
++
++      <View style={styles.impactBanner}>
++        <View style={styles.impactCopy}>
++          <Text style={styles.impactEyebrow}>Your ripple effect</Text>
++          <Text style={styles.impactTitle}>Small time adds up.</Text>
++          <Text style={styles.impactBody}>You’ve built a steady habit of helping — solo and with people you care about.</Text>
++        </View>
++        <Text style={styles.impactIcon}>✦</Text>
++      </View>
++
++      <View style={styles.sectionHeader}>
++        <Text style={styles.sectionTitle}>Recent activity</Text>
++        <Text style={styles.sectionLink}>View all</Text>
+       </View>
+-      <View>
+-        <Text style={styles.section}>Causes</Text>
+-        <Text style={styles.detail}>
+-          {causes.length ? causes.join(", ") : "No causes selected"}
+-        </Text>
++      <View style={styles.activityList}>
++        {recent.map((item) => (
++          <OpportunityCard key={item.id} opportunity={item} onPress={() => router.push({ pathname: `/opportunity/${item.id}` } as any)} />
++        ))}
+       </View>
+-      <View>
+-        <Text style={styles.section}>Crew</Text>
+-        <Text style={styles.detail}>
+-          {activeCrew ? activeCrew.name : "Not in a crew yet"}
+-        </Text>
++
++      <View style={styles.crewCard}>
++        <View style={styles.crewIcon}><Text style={styles.crewIconText}>●●</Text></View>
++        <View style={styles.crewCopy}>
++          <Text style={styles.crewLabel}>Crew activity</Text>
++          <Text style={styles.crewName}>{activeCrew?.name ?? "Start your first crew"}</Text>
++          <Text style={styles.crewMeta}>{activeCrew ? `${activeCrew.members.length} members · 2 shared tasks` : "Invite friends and make plans without the group chat."}</Text>
++        </View>
++        <Text style={styles.chevron}>›</Text>
+       </View>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  subtitle: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  statsRow: {
+-    flexDirection: "row",
+-    gap: spacing.sm,
+-    marginBottom: spacing.lg,
+-  },
+-  section: {
+-    color: colors.ink,
+-    fontWeight: "800",
+-    marginTop: spacing.lg,
+-    marginBottom: spacing.sm,
+-  },
+-  detail: {
+-    color: colors.ink,
+-  },
++  screen: { gap: spacing.lg },
++  topBar: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
++  settingsButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, borderWidth: 1.3, borderColor: colors.grayLight, alignItems: "center", justifyContent: "center" },
++  settingsIcon: { color: colors.ink, fontSize: 18 },
++  pressed: { opacity: 0.65, transform: [{ scale: 0.97 }] },
++  profileHeader: { flexDirection: "row", alignItems: "center", gap: spacing.md },
++  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.lavender, borderWidth: 2, borderColor: colors.ink, alignItems: "center", justifyContent: "center" },
++  avatarText: { color: colors.ink, fontSize: 26, fontWeight: "900" },
++  profileCopy: { flex: 1, gap: 3 },
++  name: { ...typography.heading, fontSize: 23 },
++  member: { color: colors.gray, fontSize: 11, fontWeight: "700" },
++  statsRow: { flexDirection: "row", gap: spacing.sm },
++  impactBanner: { backgroundColor: colors.deep, borderRadius: radius.lg, padding: spacing.lg, flexDirection: "row", alignItems: "center", overflow: "hidden" },
++  impactCopy: { flex: 1, gap: 4 },
++  impactEyebrow: { color: colors.grow, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
++  impactTitle: { color: colors.white, fontSize: 21, fontWeight: "900" },
++  impactBody: { color: colors.deepSoft, fontSize: 11, lineHeight: 16, fontWeight: "600" },
++  impactIcon: { color: colors.sun, fontSize: 52, fontWeight: "900", marginLeft: spacing.md },
++  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
++  sectionTitle: { color: colors.ink, fontSize: 19, fontWeight: "900" },
++  sectionLink: { color: colors.deep, fontSize: 11, fontWeight: "900" },
++  activityList: { gap: spacing.sm },
++  crewCard: { backgroundColor: colors.lavenderSoft, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.grayLight, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
++  crewIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.belle, alignItems: "center", justifyContent: "center" },
++  crewIconText: { color: colors.ink, fontSize: 12, fontWeight: "900" },
++  crewCopy: { flex: 1 },
++  crewLabel: { color: colors.belleDeep, fontSize: 9, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.6 },
++  crewName: { color: colors.ink, fontSize: 15, fontWeight: "900", marginTop: 2 },
++  crewMeta: { color: colors.inkSoft, fontSize: 10, lineHeight: 14, fontWeight: "600", marginTop: 2 },
++  chevron: { color: colors.ink, fontSize: 25, fontWeight: "900" },
+ });
+diff --git a/src/app/settings.tsx b/src/app/settings.tsx
+index 57e05fbf319210b4c9cff2fc2230e79ab45cd49b..af2f8ce23a27e70fc205e86c0a6069fb61bc26bf 100644
+--- a/src/app/settings.tsx
++++ b/src/app/settings.tsx
+@@ -1,71 +1,109 @@
++import { useState } from "react";
++import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+-import { View, Text, StyleSheet, Pressable } from "react-native";
+ import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function SettingsScreen() {
+   const router = useRouter();
+-  const { resetDemo, activeCrew } = useAppContext();
++  const { resetDemo, activeCrew, skills, causes } = useAppContext();
++  const [calendarConnected, setCalendarConnected] = useState(true);
++  const [notifications, setNotifications] = useState(true);
+ 
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Settings</Text>
+-      <View style={styles.row}>
+-        <Text style={styles.label}>Crew</Text>
+-        <Text style={styles.value}>
+-          {activeCrew ? activeCrew.name : "None"}
+-        </Text>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.hero}>
++        <View style={styles.heroCopy}>
++          <Text style={styles.title}>Settings</Text>
++          <Text style={styles.subtitle}>Update your preferences, availability, and account.</Text>
++        </View>
++        <Mascot pose="belle-sign" size={88} />
+       </View>
+-      <View style={styles.row}>
+-        <Text style={styles.label}>Calendar</Text>
+-        <Text style={styles.value}>Connected</Text>
++
++      <View style={styles.group}>
++        <Text style={styles.groupTitle}>Your matching preferences</Text>
++        <SettingRow icon="✦" label="Skills" value={skills.length ? `${skills.length} selected` : "Add skills"} onPress={() => router.push({ pathname: "/onboarding/skills" } as any)} />
++        <SettingRow icon="♥" label="Causes" value={causes.length ? `${causes.length} selected` : "Add causes"} onPress={() => router.push({ pathname: "/onboarding/causes" } as any)} />
++        <SettingRow icon="●●" label="Crew memberships" value={activeCrew?.name ?? "No active crew"} onPress={() => router.push({ pathname: activeCrew ? "/home" : "/onboarding/create-crew" } as any)} />
++      </View>
++
++      <View style={styles.group}>
++        <Text style={styles.groupTitle}>Planning</Text>
++        <SettingToggle icon="▦" label="Calendar connection" value={calendarConnected} onValueChange={setCalendarConnected} />
++        <SettingRow icon="◷" label="Availability" value="Weekdays after 5" onPress={() => router.push({ pathname: "/onboarding/calendar" } as any)} />
++        <SettingToggle icon="♢" label="Notifications" value={notifications} onValueChange={setNotifications} />
++      </View>
++
++      <View style={styles.group}>
++        <Text style={styles.groupTitle}>Account</Text>
++        <SettingRow icon="○" label="Account settings" value="Name, email, privacy" onPress={() => {}} />
++        <Pressable
++          onPress={() => {
++            resetDemo();
++            router.replace({ pathname: "/" } as any);
++          }}
++          style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}
++        >
++          <View style={[styles.iconBubble, styles.resetIconBubble]}><Text style={styles.resetIcon}>↺</Text></View>
++          <Text style={styles.resetText}>Reset demo</Text>
++        </Pressable>
+       </View>
+-      <Pressable
+-        style={styles.resetButton}
+-        onPress={() => {
+-          resetDemo();
+-          router.replace({ pathname: "/signup" } as any);
+-        }}
+-      >
+-        <Text style={styles.resetText}>Reset demo</Text>
+-      </Pressable>
+     </AppScreen>
+   );
+ }
+ 
++function SettingRow({ icon, label, value, onPress }: { icon: string; label: string; value: string; onPress: () => void }) {
++  return (
++    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
++      <View style={styles.iconBubble}><Text style={styles.icon}>{icon}</Text></View>
++      <View style={styles.rowCopy}>
++        <Text style={styles.label}>{label}</Text>
++        <Text style={styles.value} numberOfLines={1}>{value}</Text>
++      </View>
++      <Text style={styles.chevron}>›</Text>
++    </Pressable>
++  );
++}
++
++function SettingToggle({ icon, label, value, onValueChange }: { icon: string; label: string; value: boolean; onValueChange: (value: boolean) => void }) {
++  return (
++    <View style={styles.row}>
++      <View style={styles.iconBubble}><Text style={styles.icon}>{icon}</Text></View>
++      <Text style={[styles.label, styles.toggleLabel]}>{label}</Text>
++      <Switch
++        value={value}
++        onValueChange={onValueChange}
++        trackColor={{ false: colors.grayLight, true: colors.grow }}
++        thumbColor={value ? colors.deep : colors.white}
++        ios_backgroundColor={colors.grayLight}
++      />
++    </View>
++  );
++}
++
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-    marginBottom: spacing.lg,
+-  },
+-  row: {
+-    backgroundColor: colors.white,
+-    borderRadius: radius.md,
+-    borderWidth: 1,
+-    borderColor: colors.ink,
+-    padding: spacing.lg,
+-    marginBottom: spacing.sm,
+-  },
+-  label: {
+-    color: colors.gray,
+-    fontWeight: "700",
+-  },
+-  value: {
+-    color: colors.ink,
+-    marginTop: spacing.sm,
+-  },
+-  resetButton: {
+-    marginTop: spacing.lg,
+-    padding: spacing.md,
+-    borderRadius: radius.pill,
+-    backgroundColor: colors.pink,
+-    alignItems: "center",
+-  },
+-  resetText: {
+-    color: colors.ink,
+-    fontWeight: "800",
+-  },
++  screen: { gap: spacing.lg },
++  hero: { minHeight: 112, flexDirection: "row", alignItems: "flex-end" },
++  heroCopy: { flex: 1, gap: spacing.xs },
++  title: { ...typography.title },
++  subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
++  group: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.grayLight, overflow: "hidden" },
++  groupTitle: { color: colors.gray, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xs },
++  row: { minHeight: 66, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.pale },
++  pressed: { opacity: 0.65 },
++  iconBubble: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: colors.lavenderSoft, alignItems: "center", justifyContent: "center" },
++  icon: { color: colors.belleDeep, fontSize: 16, fontWeight: "900" },
++  rowCopy: { flex: 1 },
++  label: { color: colors.ink, fontSize: 13, fontWeight: "900" },
++  value: { color: colors.gray, fontSize: 10, fontWeight: "600", marginTop: 2 },
++  chevron: { color: colors.ink, fontSize: 24, lineHeight: 25, fontWeight: "900" },
++  toggleLabel: { flex: 1 },
++  resetRow: { minHeight: 66, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.pale },
++  resetIconBubble: { backgroundColor: colors.blush },
++  resetIcon: { color: colors.red, fontSize: 17, fontWeight: "900" },
++  resetText: { color: colors.red, fontSize: 13, fontWeight: "900" },
+ });
+diff --git a/src/app/signup.tsx b/src/app/signup.tsx
+index 473fa767d4360eb7a2d50e4870b4f613997dcd94..531e0d771cca8995e07c2136310a5bc1163c65f8 100644
+--- a/src/app/signup.tsx
++++ b/src/app/signup.tsx
+@@ -1,83 +1,152 @@
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+-import { View, Text, TextInput, StyleSheet } from "react-native";
+ import { AppScreen } from "@/components/AppScreen";
+-import { Wordmark } from "@/components/Wordmark";
+-import { PrimaryButton } from "@/components/PrimaryButton";
++import { FormField } from "@/components/FormField";
++import { Mascot } from "@/components/Mascot";
+ import { OutlineButton } from "@/components/OutlineButton";
++import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function SignupScreen() {
+   const router = useRouter();
+   const { name, contact, setName, setContact } = useAppContext();
++
++  const socialContinue = (provider: "Google" | "Apple") => {
++    if (!name.trim()) setName("Jordan Lee");
++    if (!contact.trim()) setContact(`jordan@${provider.toLowerCase()}.com`);
++    router.push({ pathname: "/onboarding/skills" } as any);
++  };
++
+   return (
+-    <AppScreen>
++    <AppScreen keyboardAvoiding contentStyle={styles.screen}>
++      <ScreenHeader />
+       <View style={styles.hero}>
+-        <Wordmark />
+-        <Text style={styles.subtitle}>Do good in the time you have</Text>
+-        <Text style={styles.body}>
+-          Find simple ways to help — solo or with your crew.
+-        </Text>
++        <View style={styles.heroCopy}>
++          <Text style={styles.eyebrow}>Let’s make helping feel doable</Text>
++          <Text style={styles.title}>Create your account</Text>
++          <Text style={styles.body}>We’ll use your preferences to find meaningful ways to help without overwhelming your schedule.</Text>
++        </View>
++        <View style={styles.mascotWrap}><Mascot pose="dooey-wave" size={108} /></View>
+       </View>
+-      <View style={styles.form}>
+-        <Text style={styles.label}>Full name</Text>
+-        <TextInput
+-          style={styles.input}
++
++      <View style={styles.formCard}>
++        <FormField
++          label="Full name"
++          icon="○"
+           value={name}
+           onChangeText={setName}
+           placeholder="Your name"
++          textContentType="name"
++          autoComplete="name"
+         />
+-        <Text style={styles.label}>Email or phone</Text>
+-        <TextInput
+-          style={styles.input}
++        <FormField
++          label="Email or phone"
++          icon="✉"
+           value={contact}
+           onChangeText={setContact}
+           placeholder="you@example.com"
++          keyboardType="email-address"
++          autoCapitalize="none"
++          autoComplete="email"
+         />
++        <PrimaryButton onPress={() => router.push({ pathname: "/onboarding/skills" } as any)}>Continue</PrimaryButton>
++      </View>
++
++      <View style={styles.dividerRow}>
++        <View style={styles.divider} />
++        <Text style={styles.dividerText}>or continue with</Text>
++        <View style={styles.divider} />
++      </View>
++
++      <View style={styles.socialButtons}>
++        <OutlineButton icon="G" onPress={() => socialContinue("Google")}>Google</OutlineButton>
++        <OutlineButton icon="●" onPress={() => socialContinue("Apple")}>Apple</OutlineButton>
+       </View>
+-      <PrimaryButton
+-        onPress={() => {
+-          router.push({ pathname: "/onboarding/skills" } as any);
+-        }}
+-      >
+-        Continue
+-      </PrimaryButton>
+-      <OutlineButton onPress={() => router.push({ pathname: "/home" } as any)}>
+-        Continue with Google
+-      </OutlineButton>
+-      <OutlineButton onPress={() => router.push({ pathname: "/home" } as any)}>
+-        Continue with Apple
+-      </OutlineButton>
++
++      <Pressable style={styles.login} onPress={() => socialContinue("Google")}>
++        <Text style={styles.loginText}>Already have an account? <Text style={styles.loginLink}>Log in</Text></Text>
++      </Pressable>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
++  screen: {
++    gap: spacing.lg,
++  },
+   hero: {
+-    gap: spacing.sm,
++    minHeight: 155,
++    borderRadius: radius.lg,
++    backgroundColor: colors.lavenderSoft,
++    padding: spacing.lg,
++    overflow: "hidden",
++    flexDirection: "row",
+   },
+-  subtitle: {
+-    fontSize: 28,
+-    fontWeight: "900",
+-    color: colors.ink,
++  heroCopy: {
++    flex: 1,
++    gap: spacing.xs,
++    zIndex: 1,
++  },
++  mascotWrap: {
++    alignSelf: "flex-end",
++    marginRight: -28,
++    marginBottom: -22,
++  },
++  eyebrow: {
++    ...typography.caption,
++    color: colors.belleDeep,
++    textTransform: "uppercase",
++    letterSpacing: 0.8,
++  },
++  title: {
++    ...typography.title,
+   },
+   body: {
+-    color: colors.ink,
+-    fontSize: 16,
+-    lineHeight: 24,
++    ...typography.body,
++    fontSize: 14,
++    lineHeight: 20,
++  },
++  formCard: {
++    borderRadius: radius.lg,
++    backgroundColor: colors.white,
++    borderWidth: 1,
++    borderColor: colors.grayLight,
++    padding: spacing.lg,
++    gap: spacing.md,
+   },
+-  form: {
++  dividerRow: {
++    flexDirection: "row",
++    alignItems: "center",
+     gap: spacing.sm,
+   },
+-  label: {
+-    color: colors.ink,
++  divider: {
++    flex: 1,
++    height: 1,
++    backgroundColor: colors.grayLight,
++  },
++  dividerText: {
++    color: colors.gray,
++    fontSize: 11,
+     fontWeight: "700",
+   },
+-  input: {
+-    backgroundColor: colors.white,
+-    borderWidth: 1,
+-    borderColor: colors.ink,
+-    borderRadius: radius.md,
+-    padding: spacing.md,
++  socialButtons: {
++    gap: spacing.sm,
++  },
++  login: {
++    minHeight: 36,
++    justifyContent: "center",
++    alignItems: "center",
++  },
++  loginText: {
++    color: colors.inkSoft,
++    fontSize: 12,
++    fontWeight: "700",
++  },
++  loginLink: {
++    color: colors.ink,
++    fontWeight: "900",
++    textDecorationLine: "underline",
+   },
+ });
+diff --git a/src/app/solo/confirm.tsx b/src/app/solo/confirm.tsx
+index f37ed402729369d583056d1f07d3f6cb24807a70..44c88cba92e45bbda684c9395d207fdf88a9d3c5 100644
+--- a/src/app/solo/confirm.tsx
++++ b/src/app/solo/confirm.tsx
+@@ -1,10 +1,13 @@
+-import { View, Text, StyleSheet, Switch } from "react-native";
+ import { useState } from "react";
++import { StyleSheet, Switch, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
++import { OpportunityCard } from "@/components/OpportunityCard";
+ import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function SoloConfirmScreen() {
+   const router = useRouter();
+@@ -15,23 +18,44 @@ export default function SoloConfirmScreen() {
+   if (!selectedOpportunity) {
+     return (
+       <AppScreen>
++        <ScreenHeader />
+         <Text style={styles.title}>No opportunity selected</Text>
+       </AppScreen>
+     );
+   }
+ 
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Review your booking</Text>
+-      <Text style={styles.subtitle}>{selectedOpportunity.title}</Text>
+-      <View style={styles.row}>
+-        <Text style={styles.label}>Add to calendar</Text>
+-        <Switch value={calendar} onValueChange={setCalendar} />
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.headingRow}>
++        <View style={styles.headingCopy}>
++          <Text style={styles.eyebrow}>One last look</Text>
++          <Text style={styles.title}>Almost done!</Text>
++          <Text style={styles.subtitle}>Review your booking before we save your spot.</Text>
++        </View>
++        <Mascot pose="dooey-wave" size={86} />
+       </View>
+-      <View style={styles.row}>
+-        <Text style={styles.label}>Send me a reminder</Text>
+-        <Switch value={reminder} onValueChange={setReminder} />
++
++      <OpportunityCard opportunity={selectedOpportunity} selected onPress={() => {}} />
++
++      <View style={styles.optionsCard}>
++        <ToggleRow
++          icon="▦"
++          title="Add to calendar"
++          subtitle="Get a reminder on your next free day."
++          value={calendar}
++          onValueChange={setCalendar}
++        />
++        <View style={styles.divider} />
++        <ToggleRow
++          icon="♢"
++          title="Send me a reminder"
++          subtitle="We’ll nudge you before it starts."
++          value={reminder}
++          onValueChange={setReminder}
++        />
+       </View>
++
+       <PrimaryButton
+         onPress={() => {
+           confirmSoloBooking();
+@@ -40,30 +64,62 @@ export default function SoloConfirmScreen() {
+       >
+         Confirm booking
+       </PrimaryButton>
++      <Text style={styles.note}>Instant booking. You’re all set as soon as you confirm.</Text>
+     </AppScreen>
+   );
+ }
+ 
++function ToggleRow({
++  icon,
++  title,
++  subtitle,
++  value,
++  onValueChange,
++}: {
++  icon: string;
++  title: string;
++  subtitle: string;
++  value: boolean;
++  onValueChange: (value: boolean) => void;
++}) {
++  return (
++    <View style={styles.toggleRow}>
++      <View style={styles.toggleIcon}><Text style={styles.toggleIconText}>{icon}</Text></View>
++      <View style={styles.toggleCopy}>
++        <Text style={styles.toggleTitle}>{title}</Text>
++        <Text style={styles.toggleSubtitle}>{subtitle}</Text>
++      </View>
++      <Switch
++        value={value}
++        onValueChange={onValueChange}
++        trackColor={{ false: colors.grayLight, true: colors.grow }}
++        thumbColor={value ? colors.deep : colors.white}
++        ios_backgroundColor={colors.grayLight}
++      />
++    </View>
++  );
++}
++
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 28,
+-    fontWeight: "900",
+-    color: colors.ink,
+-  },
+-  subtitle: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-  },
+-  row: {
+-    flexDirection: "row",
+-    justifyContent: "space-between",
+-    alignItems: "center",
+-    paddingVertical: spacing.sm,
+-    borderBottomWidth: 1,
+-    borderColor: colors.pale,
+-  },
+-  label: {
+-    fontWeight: "700",
+-    color: colors.ink,
++  screen: { gap: spacing.lg },
++  headingRow: { minHeight: 115, flexDirection: "row", alignItems: "flex-end" },
++  headingCopy: { flex: 1, gap: spacing.xs },
++  eyebrow: { color: colors.dooey, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
++  title: { ...typography.title },
++  subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
++  optionsCard: {
++    backgroundColor: colors.white,
++    borderRadius: radius.lg,
++    borderWidth: 1,
++    borderColor: colors.grayLight,
++    padding: spacing.md,
+   },
++  toggleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
++  toggleIcon: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: colors.lavenderSoft, alignItems: "center", justifyContent: "center" },
++  toggleIconText: { color: colors.belleDeep, fontWeight: "900", fontSize: 17 },
++  toggleCopy: { flex: 1 },
++  toggleTitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
++  toggleSubtitle: { color: colors.gray, fontSize: 10, lineHeight: 14, fontWeight: "600", marginTop: 2 },
++  divider: { height: 1, backgroundColor: colors.grayLight, marginVertical: spacing.xs },
++  note: { color: colors.gray, fontSize: 10, textAlign: "center", fontWeight: "700" },
+ });
+diff --git a/src/app/solo/matches.tsx b/src/app/solo/matches.tsx
+index b642e4236354247d18cae565bca5da8e0a18ace6..a6c13e74b1a81d1fd7bdde2ecc94df990355ff72 100644
+--- a/src/app/solo/matches.tsx
++++ b/src/app/solo/matches.tsx
+@@ -1,56 +1,68 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { useMemo, useState } from "react";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
++import { Mascot } from "@/components/Mascot";
+ import { OpportunityCard } from "@/components/OpportunityCard";
++import { OutlineButton } from "@/components/OutlineButton";
+ import { PrimaryButton } from "@/components/PrimaryButton";
++import { ScreenHeader } from "@/components/ScreenHeader";
+ import { useAppContext } from "@/context/AppContext";
+ import { getMatches } from "@/data/mockData";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, spacing, typography } from "@/theme/tokens";
+ 
+ export default function SoloMatchesScreen() {
+   const router = useRouter();
+-  const {
+-    skills,
+-    causes,
+-    timeAmount,
+-    selectedOpportunity,
+-    setSelectedOpportunity,
+-  } = useAppContext();
+-  const matches = getMatches("solo", skills, causes, timeAmount);
++  const { skills, causes, timeAmount, selectedOpportunity, setSelectedOpportunity } = useAppContext();
++  const matches = useMemo(() => getMatches("solo", skills, causes, timeAmount), [skills, causes, timeAmount]);
++  const [selectedId, setSelectedId] = useState(selectedOpportunity?.id ?? matches[0]?.id ?? null);
++  const selected = matches.find((item) => item.id === selectedId) ?? matches[0];
++
++  const viewDetails = () => {
++    if (!selected) return;
++    setSelectedOpportunity(selected);
++    router.push({ pathname: `/opportunity/${selected.id}` } as any);
++  };
+ 
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>Top 3 matches</Text>
+-      {matches.map((item, index) => (
+-        <OpportunityCard
+-          key={item.id}
+-          opportunity={item}
+-          best={index === 0}
+-          onPress={() => {
+-            setSelectedOpportunity(item);
+-            router.push({ pathname: `/opportunity/${item.id}` } as any);
+-          }}
+-        />
+-      ))}
+-      <PrimaryButton
+-        onPress={() => {
+-          if (matches.length > 0) {
+-            setSelectedOpportunity(matches[0]);
+-            router.push({ pathname: `/opportunity/${matches[0].id}` } as any);
+-          }
+-        }}
+-      >
+-        View details
+-      </PrimaryButton>
++    <AppScreen contentStyle={styles.screen}>
++      <ScreenHeader />
++      <View style={styles.headingRow}>
++        <View style={styles.headingCopy}>
++          <Text style={styles.eyebrow}>Made for your time</Text>
++          <Text style={styles.title}>Top 3 matches for you</Text>
++          <Text style={styles.subtitle}>Based on your time, skills, and what you care about.</Text>
++        </View>
++        <Mascot pose="dooey-wave" size={92} />
++      </View>
++
++      <View style={styles.cards}>
++        {matches.map((item, index) => (
++          <OpportunityCard
++            key={item.id}
++            opportunity={item}
++            best={index === 0}
++            selected={selectedId === item.id}
++            onPress={() => {
++              setSelectedId(item.id);
++              setSelectedOpportunity(item);
++            }}
++          />
++        ))}
++      </View>
++
++      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
++      <PrimaryButton onPress={viewDetails}>View details</PrimaryButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 32,
+-    fontWeight: "900",
+-    color: colors.ink,
+-    marginBottom: spacing.lg,
+-  },
++  screen: { gap: spacing.lg },
++  headingRow: { minHeight: 130, flexDirection: "row", alignItems: "flex-end" },
++  headingCopy: { flex: 1, gap: spacing.xs },
++  eyebrow: { color: colors.deep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
++  title: { ...typography.title },
++  subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
++  cards: { gap: spacing.sm },
+ });
+diff --git a/src/app/solo/success.tsx b/src/app/solo/success.tsx
+index e62d5b56e5f006221cd2ab698b68d652c096c916..15fceddf0375a9a882ff72689dfc564d59ace7ba 100644
+--- a/src/app/solo/success.tsx
++++ b/src/app/solo/success.tsx
+@@ -1,10 +1,12 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { useRouter } from "expo-router";
+ import { AppScreen } from "@/components/AppScreen";
+-import { PrimaryButton } from "@/components/PrimaryButton";
++import { Mascot } from "@/components/Mascot";
++import { OpportunityCard } from "@/components/OpportunityCard";
+ import { OutlineButton } from "@/components/OutlineButton";
++import { PrimaryButton } from "@/components/PrimaryButton";
+ import { useAppContext } from "@/context/AppContext";
+-import { colors, spacing } from "@/theme/tokens";
++import { colors, radius, spacing, typography } from "@/theme/tokens";
+ 
+ export default function SoloSuccessScreen() {
+   const router = useRouter();
+@@ -19,42 +21,53 @@ export default function SoloSuccessScreen() {
+   }
+ 
+   return (
+-    <AppScreen>
+-      <Text style={styles.title}>
+-        Every bit counts — thank you for giving your time.
+-      </Text>
+-      <Text style={styles.subtitle}>{selectedOpportunity.title}</Text>
+-      <Text style={styles.body}>
+-        Your booking is set for today and shown in your agenda.
+-      </Text>
+-      <PrimaryButton onPress={() => router.push({ pathname: "/home" } as any)}>
+-        Find another match
+-      </PrimaryButton>
+-      <OutlineButton
+-        onPress={() => router.push({ pathname: "/profile" } as any)}
+-      >
+-        View impact
+-      </OutlineButton>
++    <AppScreen contentStyle={styles.screen}>
++      <View style={styles.successHero}>
++        <View style={styles.check}><Text style={styles.checkText}>✓</Text></View>
++        <Text style={styles.title}>Every bit counts —{"\n"}thank you for giving your time.</Text>
++        <Text style={styles.subtitle}>Your spot is saved and ready when you are.</Text>
++        <View style={styles.mascot}><Mascot pose="together-wave" size={132} /></View>
++      </View>
++
++      <OpportunityCard opportunity={selectedOpportunity} selected onPress={() => {}} />
++
++      <View style={styles.calendarPill}>
++        <View style={styles.calendarIcon}><Text style={styles.calendarIconText}>▦</Text></View>
++        <View style={styles.calendarCopy}>
++          <Text style={styles.calendarTitle}>Added to your calendar</Text>
++          <Text style={styles.calendarBody}>We’ll remind you before it starts.</Text>
++        </View>
++        <Text style={styles.calendarCheck}>✓</Text>
++      </View>
++
++      <PrimaryButton onPress={() => router.replace({ pathname: "/home" } as any)}>Find another match</PrimaryButton>
++      <OutlineButton onPress={() => router.push({ pathname: "/profile" } as any)}>View my impact</OutlineButton>
+     </AppScreen>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  title: {
+-    fontSize: 28,
+-    fontWeight: "900",
+-    color: colors.ink,
+-    marginBottom: spacing.md,
+-  },
+-  subtitle: {
+-    fontSize: 20,
+-    fontWeight: "800",
+-    color: colors.dooey,
+-    marginBottom: spacing.sm,
+-  },
+-  body: {
+-    color: colors.gray,
+-    marginBottom: spacing.lg,
+-    lineHeight: 22,
++  screen: { gap: spacing.lg, justifyContent: "center" },
++  successHero: { alignItems: "center", gap: spacing.sm, position: "relative", paddingTop: spacing.lg },
++  check: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.deep, alignItems: "center", justifyContent: "center" },
++  checkText: { color: colors.white, fontSize: 28, fontWeight: "900" },
++  title: { ...typography.title, textAlign: "center", fontSize: 29, lineHeight: 32 },
++  subtitle: { ...typography.body, textAlign: "center", fontSize: 13 },
++  mascot: { marginTop: spacing.xs, height: 125 },
++  calendarPill: {
++    borderRadius: radius.md,
++    backgroundColor: colors.deepSoft,
++    padding: spacing.md,
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.sm,
++    borderWidth: 1,
++    borderColor: colors.grow,
+   },
++  calendarIcon: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
++  calendarIconText: { color: colors.deep, fontWeight: "900", fontSize: 18 },
++  calendarCopy: { flex: 1 },
++  calendarTitle: { color: colors.ink, fontSize: 13, fontWeight: "900" },
++  calendarBody: { color: colors.inkSoft, fontSize: 10, fontWeight: "600", marginTop: 2 },
++  calendarCheck: { color: colors.deep, fontSize: 18, fontWeight: "900" },
+ });
+diff --git a/src/components/AppScreen.tsx b/src/components/AppScreen.tsx
+index 8907058bd5fb73ae10509a52d85936c1279bfb2d..68725a9bb16965eefcbdd9b97270b0b732b6cf8a 100644
+--- a/src/components/AppScreen.tsx
++++ b/src/components/AppScreen.tsx
+@@ -1,40 +1,98 @@
+ import { ReactNode } from "react";
+-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import {
++  KeyboardAvoidingView,
++  Platform,
++  ScrollView,
++  StyleProp,
++  StyleSheet,
++  View,
++  ViewStyle,
++} from "react-native";
++import { SafeAreaView } from "react-native-safe-area-context";
++import { colors, spacing } from "@/theme/tokens";
+ 
+ interface AppScreenProps {
+   children: ReactNode;
+   footer?: ReactNode;
+   scroll?: boolean;
++  contentStyle?: StyleProp<ViewStyle>;
++  backgroundColor?: string;
++  keyboardAvoiding?: boolean;
+ }
+ 
+-export function AppScreen({ children, footer, scroll = true }: AppScreenProps) {
+-  const content = <View style={styles.body}>{children}</View>;
+-  return (
+-    <SafeAreaView style={styles.container}>
+-      {scroll ? (
+-        <ScrollView contentContainerStyle={styles.body}>{children}</ScrollView>
+-      ) : (
+-        content
+-      )}
++export function AppScreen({
++  children,
++  footer,
++  scroll = true,
++  contentStyle,
++  backgroundColor = colors.canvas,
++  keyboardAvoiding = false,
++}: AppScreenProps) {
++  const content = (
++    <View style={[styles.body, contentStyle]}>{children}</View>
++  );
++
++  const main = scroll ? (
++    <ScrollView
++      keyboardShouldPersistTaps="handled"
++      showsVerticalScrollIndicator={false}
++      contentContainerStyle={[styles.body, styles.scrollBody, contentStyle]}
++    >
++      {children}
++    </ScrollView>
++  ) : (
++    content
++  );
++
++  const screen = (
++    <SafeAreaView style={[styles.container, { backgroundColor }]} edges={["top", "left", "right"]}>
++      <View style={styles.shell}>{main}</View>
+       {footer ? <View style={styles.footer}>{footer}</View> : null}
+     </SafeAreaView>
+   );
++
++  if (!keyboardAvoiding) {
++    return screen;
++  }
++
++  return (
++    <KeyboardAvoidingView
++      style={styles.keyboardAvoiding}
++      behavior={Platform.OS === "ios" ? "padding" : undefined}
++    >
++      {screen}
++    </KeyboardAvoidingView>
++  );
+ }
+ 
+ const styles = StyleSheet.create({
++  keyboardAvoiding: {
++    flex: 1,
++  },
+   container: {
+     flex: 1,
+-    backgroundColor: colors.canvas,
++  },
++  shell: {
++    flex: 1,
++    width: "100%",
++    maxWidth: 520,
++    alignSelf: "center",
+   },
+   body: {
+-    padding: spacing.lg,
++    flexGrow: 1,
++    width: "100%",
++    paddingHorizontal: spacing.lg,
++    paddingTop: spacing.sm,
++    paddingBottom: spacing.xl,
+     gap: spacing.md,
+   },
++  scrollBody: {
++    minHeight: "100%",
++  },
+   footer: {
+-    padding: spacing.lg,
+-    borderTopWidth: 1,
+-    borderTopColor: colors.lavender,
++    width: "100%",
++    maxWidth: 520,
++    alignSelf: "center",
+     backgroundColor: colors.canvas,
+   },
+ });
+diff --git a/src/components/BottomNav.tsx b/src/components/BottomNav.tsx
+index 01d5b80205236ee5652d8ae086d18757d721bc16..311c6637280f32bab9f0051c6e85dd9014315083 100644
+--- a/src/components/BottomNav.tsx
++++ b/src/components/BottomNav.tsx
+@@ -1,54 +1,152 @@
+-import { View, Pressable, Text, StyleSheet } from "react-native";
+-import { useRouter } from "expo-router";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { Pressable, StyleSheet, Text, View } from "react-native";
++import { usePathname, useRouter } from "expo-router";
++import { useAppContext } from "@/context/AppContext";
++import { colors, radius, shadow, spacing } from "@/theme/tokens";
++
++const navItems = [
++  { label: "Home", icon: "⌂", path: "/home" },
++  { label: "My Impact", icon: "♡", path: "/impact" },
++  { label: "My Crew", icon: "●●", path: "/crew" },
++  { label: "Profile", icon: "○", path: "/profile" },
++] as const;
+ 
+ export function BottomNav() {
+   const router = useRouter();
++  const pathname = usePathname();
++  const { activeCrew, setMode } = useAppContext();
++
++  const navigate = (path: string) => {
++    if (path === "/crew") {
++      setMode("crew");
++      router.replace({ pathname: activeCrew ? "/home" : "/onboarding/create-crew" } as any);
++      return;
++    }
++    router.replace({ pathname: path } as any);
++  };
++
+   return (
+-    <View style={styles.container}>
+-      <Pressable
+-        onPress={() => router.replace({ pathname: "/home" } as any)}
+-        style={styles.button}
+-      >
+-        <Text style={styles.label}>Home</Text>
+-      </Pressable>
+-      <Pressable
+-        onPress={() => router.replace({ pathname: "/profile" } as any)}
+-        style={styles.button}
+-      >
+-        <Text style={styles.label}>Profile</Text>
+-      </Pressable>
+-      <Pressable
+-        onPress={() => router.replace({ pathname: "/settings" } as any)}
+-        style={styles.button}
+-      >
+-        <Text style={styles.label}>Settings</Text>
+-      </Pressable>
++    <View style={styles.safeArea}>
++      <View style={styles.container}>
++        {navItems.slice(0, 2).map((item) => {
++          const active = pathname === item.path;
++          return (
++            <NavButton key={item.label} {...item} active={active} onPress={() => navigate(item.path)} />
++          );
++        })}
++        <Pressable
++          accessibilityRole="button"
++          accessibilityLabel="Find a volunteer match"
++          onPress={() => router.replace({ pathname: "/home" } as any)}
++          style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
++        >
++          <Text style={styles.actionIcon}>＋</Text>
++        </Pressable>
++        {navItems.slice(2).map((item) => {
++          const active = item.label === "My Crew" ? pathname.startsWith("/crew") : pathname === item.path;
++          return (
++            <NavButton key={item.label} {...item} active={active} onPress={() => navigate(item.path)} />
++          );
++        })}
++      </View>
+     </View>
+   );
+ }
+ 
++function NavButton({
++  label,
++  icon,
++  active,
++  onPress,
++}: {
++  label: string;
++  icon: string;
++  active: boolean;
++  onPress: () => void;
++}) {
++  return (
++    <Pressable
++      accessibilityRole="button"
++      accessibilityState={{ selected: active }}
++      onPress={onPress}
++      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
++    >
++      <Text style={[styles.icon, active && styles.activeIcon]}>{icon}</Text>
++      <Text style={[styles.label, active && styles.activeLabel]} numberOfLines={1}>{label}</Text>
++      {active ? <View style={styles.activeDot} /> : null}
++    </Pressable>
++  );
++}
++
+ const styles = StyleSheet.create({
++  safeArea: {
++    paddingHorizontal: spacing.md,
++    paddingTop: spacing.xs,
++    paddingBottom: spacing.sm,
++    backgroundColor: colors.canvas,
++  },
+   container: {
++    height: 72,
++    borderRadius: radius.xl,
++    backgroundColor: colors.white,
++    borderWidth: 1.2,
++    borderColor: colors.grayLight,
++    paddingHorizontal: spacing.xs,
+     flexDirection: "row",
++    alignItems: "center",
+     justifyContent: "space-around",
+-    backgroundColor: colors.white,
+-    borderTopWidth: 1,
+-    borderColor: colors.pale,
+-    paddingVertical: spacing.sm,
+-    paddingHorizontal: spacing.md,
+-    shadowColor: colors.ink,
+-    shadowOpacity: 0.05,
+-    shadowRadius: 16,
+-    shadowOffset: { width: 0, height: -4 },
+-    elevation: 4,
++    ...shadow.card,
+   },
+   button: {
+-    paddingVertical: spacing.sm,
+-    paddingHorizontal: spacing.md,
++    flex: 1,
++    minWidth: 0,
++    height: 58,
++    alignItems: "center",
++    justifyContent: "center",
++    gap: 2,
++  },
++  icon: {
++    color: colors.gray,
++    fontSize: 18,
++    lineHeight: 20,
++    fontWeight: "900",
++  },
++  activeIcon: {
++    color: colors.deep,
+   },
+   label: {
++    color: colors.gray,
++    fontSize: 9,
++    lineHeight: 11,
++    fontWeight: "800",
++  },
++  activeLabel: {
+     color: colors.ink,
+-    fontWeight: "700",
++  },
++  activeDot: {
++    width: 4,
++    height: 4,
++    borderRadius: 2,
++    backgroundColor: colors.action,
++  },
++  actionButton: {
++    width: 54,
++    height: 54,
++    borderRadius: radius.pill,
++    backgroundColor: colors.action,
++    borderWidth: 2,
++    borderColor: colors.ink,
++    alignItems: "center",
++    justifyContent: "center",
++    marginHorizontal: 2,
++  },
++  actionIcon: {
++    color: colors.ink,
++    fontSize: 28,
++    lineHeight: 30,
++    fontWeight: "500",
++  },
++  pressed: {
++    opacity: 0.65,
++    transform: [{ scale: 0.97 }],
+   },
+ });
+diff --git a/src/components/Card.tsx b/src/components/Card.tsx
+index 241d7325d1a77c67c68594e1a5a6d52c35571b49..2132470b02bc0b36244544134b089298104ec7f7 100644
+--- a/src/components/Card.tsx
++++ b/src/components/Card.tsx
+@@ -1,24 +1,34 @@
+ import { ReactNode } from "react";
+-import { View, Text, StyleSheet } from "react-native";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
++import { colors, radius, shadow, spacing } from "@/theme/tokens";
+ 
+ interface CardProps {
+   title?: string;
+   children: ReactNode;
+-  tone?: "plain" | "pink" | "lavender" | "green" | "sun";
++  tone?: "plain" | "pink" | "lavender" | "green" | "sun" | "orange";
++  style?: StyleProp<ViewStyle>;
++  outlined?: boolean;
+ }
+ 
+ const toneColors = {
+   plain: colors.white,
+   pink: colors.pink,
+-  lavender: colors.lavender,
+-  green: colors.grow,
+-  sun: colors.sun,
++  lavender: colors.lavenderSoft,
++  green: colors.deepSoft,
++  sun: "#FFF5C9",
++  orange: colors.dooeySoft,
+ };
+ 
+-export function Card({ title, children, tone = "plain" }: CardProps) {
++export function Card({ title, children, tone = "plain", style, outlined = false }: CardProps) {
+   return (
+-    <View style={[styles.card, { backgroundColor: toneColors[tone] }]}>
++    <View
++      style={[
++        styles.card,
++        { backgroundColor: toneColors[tone] },
++        outlined && styles.outlined,
++        style,
++      ]}
++    >
+       {title ? <Text style={styles.title}>{title}</Text> : null}
+       {children}
+     </View>
+@@ -27,19 +37,19 @@ export function Card({ title, children, tone = "plain" }: CardProps) {
+ 
+ const styles = StyleSheet.create({
+   card: {
+-    borderRadius: radius.md,
++    borderRadius: radius.lg,
+     padding: spacing.lg,
+     borderWidth: 1,
+-    borderColor: colors.pale,
+-    shadowColor: colors.ink,
+-    shadowOpacity: 0.05,
+-    shadowRadius: 20,
+-    shadowOffset: { width: 0, height: 10 },
+-    elevation: 2,
++    borderColor: colors.grayLight,
++    ...shadow.card,
++  },
++  outlined: {
++    borderWidth: 1.5,
++    borderColor: colors.ink,
+   },
+   title: {
+-    fontWeight: "800",
+-    fontSize: 16,
++    fontWeight: "900",
++    fontSize: 17,
+     marginBottom: spacing.sm,
+     color: colors.ink,
+   },
+diff --git a/src/components/Chip.tsx b/src/components/Chip.tsx
+index b7f3d7da26a9a0b5f59230098f48123d4f077b76..c1d208b2dae6352906189bcf2f100686ebeb0070 100644
+--- a/src/components/Chip.tsx
++++ b/src/components/Chip.tsx
+@@ -1,47 +1,116 @@
+-import { Pressable, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ interface ChipProps {
+   label: string;
+   selected?: boolean;
+   onPress: () => void;
++  icon?: string;
++  compact?: boolean;
+ }
+ 
+-export function Chip({ label, selected = false, onPress }: ChipProps) {
++const iconByLabel: Record<string, string> = {
++  Tutoring: "📚",
++  Organizing: "✓",
++  Design: "✎",
++  Tech: "⌘",
++  Driving: "🚗",
++  Cooking: "🍳",
++  Cleanup: "🧹",
++  "Just time": "◷",
++  Kids: "☀",
++  Hunger: "🍎",
++  Seniors: "♥",
++  Animals: "🐾",
++  Environment: "♧",
++  Community: "●",
++  Faith: "✦",
++  Education: "✎",
++  "Mental health": "☁",
++};
++
++export function Chip({ label, selected = false, onPress, icon, compact = false }: ChipProps) {
++  const displayedIcon = icon ?? iconByLabel[label];
++
+   return (
+     <Pressable
+-      style={[styles.chip, selected ? styles.selected : styles.unselected]}
++      accessibilityRole="checkbox"
++      accessibilityState={{ checked: selected }}
+       onPress={onPress}
++      style={({ pressed }) => [
++        styles.chip,
++        compact && styles.compact,
++        selected ? styles.selected : styles.unselected,
++        pressed && styles.pressed,
++      ]}
+     >
+-      <Text style={[styles.label, selected && styles.selectedLabel]}>
+-        {label}
+-      </Text>
++      {displayedIcon ? (
++        <View style={[styles.iconBubble, selected && styles.iconBubbleSelected]}>
++          <Text style={styles.icon}>{displayedIcon}</Text>
++        </View>
++      ) : null}
++      <Text style={[styles.label, compact && styles.compactLabel]}>{label}</Text>
++      {selected ? <Text style={styles.check}>✓</Text> : null}
+     </Pressable>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+   chip: {
++    minHeight: 46,
+     borderRadius: radius.pill,
+-    paddingHorizontal: spacing.md,
+-    paddingVertical: spacing.sm,
+-    marginRight: spacing.sm,
+-    marginBottom: spacing.sm,
++    paddingHorizontal: spacing.sm,
++    paddingVertical: 7,
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.xs,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++  },
++  compact: {
++    minHeight: 34,
++    paddingVertical: 4,
++    paddingHorizontal: spacing.xs,
+     borderWidth: 1,
+-    borderColor: colors.pale,
++    gap: 5,
+   },
+   selected: {
+-    backgroundColor: colors.belle,
+-    borderColor: colors.belle,
++    backgroundColor: colors.sun,
+   },
+   unselected: {
+     backgroundColor: colors.white,
+   },
++  iconBubble: {
++    width: 28,
++    height: 28,
++    borderRadius: radius.pill,
++    alignItems: "center",
++    justifyContent: "center",
++    backgroundColor: colors.pale,
++  },
++  iconBubbleSelected: {
++    backgroundColor: colors.white,
++  },
++  icon: {
++    color: colors.ink,
++    fontSize: 13,
++    fontWeight: "900",
++  },
+   label: {
+     color: colors.ink,
+-    fontWeight: "700",
++    fontSize: 14,
++    fontWeight: "800",
++  },
++  compactLabel: {
++    fontSize: 12,
++  },
++  check: {
++    color: colors.deep,
++    fontSize: 13,
++    fontWeight: "900",
+   },
+-  selectedLabel: {
+-    color: colors.white,
++  pressed: {
++    opacity: 0.72,
++    transform: [{ scale: 0.98 }],
+   },
+ });
+diff --git a/src/components/FormField.tsx b/src/components/FormField.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..56efc074a39b66bc85d7f937ebe73848304b5633
+--- /dev/null
++++ b/src/components/FormField.tsx
+@@ -0,0 +1,63 @@
++import { StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
++import { colors, radius, spacing } from "@/theme/tokens";
++
++interface FormFieldProps extends TextInputProps {
++  label: string;
++  icon?: string;
++  helper?: string;
++}
++
++export function FormField({ label, icon, helper, style, ...props }: FormFieldProps) {
++  return (
++    <View style={styles.wrapper}>
++      <Text style={styles.label}>{label}</Text>
++      <View style={styles.inputShell}>
++        {icon ? <Text style={styles.icon}>{icon}</Text> : null}
++        <TextInput
++          placeholderTextColor={colors.gray}
++          {...props}
++          style={[styles.input, style]}
++        />
++      </View>
++      {helper ? <Text style={styles.helper}>{helper}</Text> : null}
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  wrapper: {
++    gap: 7,
++  },
++  label: {
++    color: colors.ink,
++    fontSize: 13,
++    fontWeight: "900",
++  },
++  inputShell: {
++    minHeight: 56,
++    backgroundColor: colors.white,
++    borderWidth: 1.5,
++    borderColor: colors.grayLight,
++    borderRadius: radius.md,
++    paddingHorizontal: spacing.md,
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.sm,
++  },
++  icon: {
++    color: colors.ink,
++    fontSize: 17,
++  },
++  input: {
++    flex: 1,
++    minHeight: 54,
++    color: colors.ink,
++    fontSize: 16,
++    fontWeight: "700",
++  },
++  helper: {
++    color: colors.gray,
++    fontSize: 11,
++    fontWeight: "600",
++  },
++});
+diff --git a/src/components/Mascot.tsx b/src/components/Mascot.tsx
+index 65c907f7c229de2ebaf1064642fcaafa66e54c9c..f7690cccca5affddd814a14e7fa7e5ac3040cfe1 100644
+--- a/src/components/Mascot.tsx
++++ b/src/components/Mascot.tsx
+@@ -1,5 +1,6 @@
+-import { View, StyleSheet } from "react-native";
+-import { colors, radius } from "@/theme/tokens";
++import { StyleSheet, View } from "react-native";
++import Svg, { Circle, Ellipse, G, Line, Path, Rect } from "react-native-svg";
++import { colors } from "@/theme/tokens";
+ 
+ interface MascotProps {
+   pose:
+@@ -11,26 +12,133 @@ interface MascotProps {
+   size?: number;
+ }
+ 
++interface CharacterProps {
++  color: string;
++  accent: string;
++  x?: number;
++  y?: number;
++  scale?: number;
++  wave?: boolean;
++  sign?: boolean;
++  flag?: boolean;
++}
++
++function Character({
++  color,
++  accent,
++  x = 0,
++  y = 0,
++  scale = 1,
++  wave = false,
++  sign = false,
++  flag = false,
++}: CharacterProps) {
++  return (
++    <G transform={`translate(${x} ${y}) scale(${scale})`}>
++      <Path
++        d="M58 13c12-8 25-1 27 10 13-4 25 6 21 19 13 4 18 19 8 29 9 11 3 27-11 28-2 14-17 22-29 14-9 10-27 8-33-5-14 3-26-9-22-22C6 77 9 60 20 53 13 41 21 27 34 27c2-13 13-20 24-14Z"
++        fill={color}
++        stroke={colors.ink}
++        strokeWidth="2.2"
++        strokeLinejoin="round"
++      />
++      <Path
++        d={wave ? "M18 66C4 56 2 44 8 38" : "M22 75C10 78 7 88 13 95"}
++        fill="none"
++        stroke={colors.ink}
++        strokeWidth="3"
++        strokeLinecap="round"
++      />
++      <Path
++        d={wave ? "M103 65c15-13 20-24 15-34" : "M101 77c13 0 18 10 13 19"}
++        fill="none"
++        stroke={colors.ink}
++        strokeWidth="3"
++        strokeLinecap="round"
++      />
++      <Circle cx="49" cy="56" r="10" fill={colors.white} stroke={colors.ink} strokeWidth="1.8" />
++      <Circle cx="78" cy="56" r="10" fill={colors.white} stroke={colors.ink} strokeWidth="1.8" />
++      <Circle cx="52" cy="59" r="4.2" fill={colors.ink} />
++      <Circle cx="75" cy="59" r="4.2" fill={colors.ink} />
++      <Path
++        d="M48 76c9 10 25 10 34-1"
++        fill="none"
++        stroke={colors.ink}
++        strokeWidth="3"
++        strokeLinecap="round"
++      />
++      <Circle cx="64" cy="78" r="2.5" fill={accent} />
++      <Line x1="42" y1="103" x2="37" y2="113" stroke={colors.ink} strokeWidth="3" strokeLinecap="round" />
++      <Line x1="83" y1="104" x2="89" y2="113" stroke={colors.ink} strokeWidth="3" strokeLinecap="round" />
++      {sign ? (
++        <G>
++          <Rect x="27" y="80" width="73" height="31" rx="8" fill={colors.deep} stroke={colors.ink} strokeWidth="2" />
++          <Path d="M43 95h40" stroke={colors.white} strokeWidth="3" strokeLinecap="round" />
++          <Circle cx="91" cy="95" r="4" fill={colors.action} />
++        </G>
++      ) : null}
++      {flag ? (
++        <G>
++          <Line x1="104" y1="43" x2="104" y2="92" stroke={colors.ink} strokeWidth="3" strokeLinecap="round" />
++          <Path d="M105 44l29 8-29 14Z" fill={colors.deep} stroke={colors.ink} strokeWidth="2" strokeLinejoin="round" />
++          <Path d="M115 54c3-5 10-2 9 3-1 4-5 6-9 9-4-3-8-5-9-9-1-5 6-8 9-3Z" fill={colors.action} />
++        </G>
++      ) : null}
++    </G>
++  );
++}
++
+ export function Mascot({ pose, size = 120 }: MascotProps) {
+-  const background = pose.startsWith("dooey") ? colors.dooey : colors.belle;
++  const together = pose.startsWith("together");
++  const width = together ? size * 1.7 : size;
++
+   return (
+-    <View
+-      style={[
+-        styles.mascot,
+-        {
+-          width: size,
+-          height: size,
+-          borderRadius: size / 2,
+-          backgroundColor: background,
+-        },
+-      ]}
+-    />
++    <View style={[styles.wrapper, { width, height: size }]} pointerEvents="none">
++      <Svg width="100%" height="100%" viewBox={together ? "0 0 230 130" : "0 0 145 130"}>
++        {together ? (
++          <>
++            <Ellipse cx="115" cy="121" rx="91" ry="7" fill={colors.ink} opacity={0.08} />
++            <Character
++              color={colors.belle}
++              accent={colors.growDeep}
++              x={2}
++              y={12}
++              scale={0.9}
++              wave={pose === "together-wave"}
++              sign={pose === "together-flag"}
++            />
++            <Character
++              color={colors.dooey}
++              accent={colors.sun}
++              x={103}
++              y={0}
++              scale={1}
++              wave
++              flag={pose === "together-flag"}
++            />
++          </>
++        ) : (
++          <>
++            <Ellipse cx="72" cy="121" rx="52" ry="6" fill={colors.ink} opacity={0.08} />
++            <Character
++              color={pose.startsWith("dooey") ? colors.dooey : colors.belle}
++              accent={pose.startsWith("dooey") ? colors.sun : colors.growDeep}
++              x={8}
++              y={2}
++              wave={pose === "dooey-wave"}
++              flag={pose === "dooey-flag"}
++              sign={pose === "belle-sign"}
++            />
++          </>
++        )}
++      </Svg>
++    </View>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+-  mascot: {
+-    borderWidth: 3,
+-    borderColor: colors.ink,
++  wrapper: {
++    alignItems: "center",
++    justifyContent: "center",
+   },
+ });
+diff --git a/src/components/OnboardingProgress.tsx b/src/components/OnboardingProgress.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a518ae02341a62e5cc32ae503fcbd6437165e6a
+--- /dev/null
++++ b/src/components/OnboardingProgress.tsx
+@@ -0,0 +1,54 @@
++import { StyleSheet, Text, View } from "react-native";
++import { colors, radius, spacing } from "@/theme/tokens";
++
++interface OnboardingProgressProps {
++  step: number;
++  total?: number;
++  label?: string;
++}
++
++export function OnboardingProgress({ step, total = 5, label = "Set up your match" }: OnboardingProgressProps) {
++  return (
++    <View style={styles.wrapper}>
++      <View style={styles.copyRow}>
++        <Text style={styles.label}>{label}</Text>
++        <Text style={styles.count}>{step} of {total}</Text>
++      </View>
++      <View style={styles.track}>
++        <View style={[styles.fill, { width: `${Math.min(100, (step / total) * 100)}%` }]} />
++      </View>
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  wrapper: {
++    gap: 6,
++  },
++  copyRow: {
++    flexDirection: "row",
++    justifyContent: "space-between",
++    alignItems: "center",
++  },
++  label: {
++    color: colors.inkSoft,
++    fontSize: 11,
++    fontWeight: "800",
++  },
++  count: {
++    color: colors.ink,
++    fontSize: 11,
++    fontWeight: "900",
++  },
++  track: {
++    height: 7,
++    borderRadius: radius.pill,
++    backgroundColor: colors.pale,
++    overflow: "hidden",
++  },
++  fill: {
++    height: "100%",
++    borderRadius: radius.pill,
++    backgroundColor: colors.belle,
++  },
++});
+diff --git a/src/components/OpportunityCard.tsx b/src/components/OpportunityCard.tsx
+index 60bca0b837b65fd7aabf6f0bd701ffeb1f6a8185..edfcf82ad93699a88671c7368981527993fcc878 100644
+--- a/src/components/OpportunityCard.tsx
++++ b/src/components/OpportunityCard.tsx
+@@ -1,101 +1,227 @@
+-import { Pressable, View, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { Opportunity } from "@/types";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { colors, radius, shadow, spacing } from "@/theme/tokens";
+ 
+ interface Props {
+   opportunity: Opportunity;
+   onPress: () => void;
+   best?: boolean;
++  selected?: boolean;
++  voteCount?: number;
++  progress?: number;
+ }
+ 
+-export function OpportunityCard({ opportunity, onPress, best }: Props) {
++const iconByOpportunity: Record<string, string> = {
++  "pack-food": "🛍",
++  "tutor-student": "📖",
++  "sort-donations": "📦",
++  "encouragement-notes": "✉",
++  "care-kits": "🎁",
++  "walk-dog": "🐾",
++  "beach-cleanup": "♻",
++  "garden-day": "🌱",
++  "food-bank-shift": "🥫",
++  "drive-senior": "🚗",
++  "meal-kit-delivery": "🍱",
++  "design-poster": "✎",
++};
++
++const cardTone = {
++  dooey: colors.pink,
++  belle: colors.lavenderSoft,
++  sun: "#FFF5C7",
++  grow: colors.deepSoft,
++  pink: "#FFE6EF",
++};
++
++function formatDuration(minutes: number) {
++  if (minutes < 60) return `${minutes} min`;
++  if (minutes === 60) return "1 hour";
++  if (minutes % 60 === 0) return `${minutes / 60} hours`;
++  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
++}
++
++export function OpportunityCard({
++  opportunity,
++  onPress,
++  best = false,
++  selected = false,
++  voteCount,
++  progress,
++}: Props) {
++  const backgroundColor = cardTone[opportunity.color];
++
+   return (
+-    <Pressable style={styles.card} onPress={onPress}>
+-      {best ? <Text style={styles.badge}>Best match</Text> : null}
+-      <View style={styles.row}>
+-        <View
+-          style={[
+-            styles.icon,
+-            { backgroundColor: colors[opportunity.color] ?? colors.dooey },
+-          ]}
+-        />
++    <Pressable
++      accessibilityRole="button"
++      onPress={onPress}
++      style={({ pressed }) => [
++        styles.card,
++        { backgroundColor },
++        (best || selected) && styles.highlighted,
++        pressed && styles.pressed,
++      ]}
++    >
++      <View style={styles.topRow}>
++        <View style={styles.iconWrap}>
++          <Text style={styles.icon}>{iconByOpportunity[opportunity.id] ?? "♥"}</Text>
++        </View>
+         <View style={styles.info}>
+-          <Text style={styles.title}>{opportunity.title}</Text>
++          <View style={styles.titleRow}>
++            <Text style={styles.title} numberOfLines={2}>{opportunity.title}</Text>
++            {best ? <Text style={styles.bestBadge}>Best match</Text> : null}
++          </View>
+           <Text style={styles.subtitle}>{opportunity.organization}</Text>
+         </View>
++        <View style={[styles.selection, selected && styles.selectionActive]}>
++          {selected ? <Text style={styles.selectionCheck}>✓</Text> : <Text style={styles.heart}>♡</Text>}
++        </View>
+       </View>
++
+       <View style={styles.metaRow}>
+-        <Text style={styles.meta}>{opportunity.durationMinutes} min</Text>
+-        <Text style={styles.meta}>{opportunity.skill}</Text>
+-        <Text style={styles.meta}>{opportunity.cause}</Text>
++        <Text style={styles.meta}>◷ {formatDuration(opportunity.durationMinutes)}</Text>
++        <Text style={styles.meta}>● {opportunity.skill === "Just time" ? "Anyone can" : opportunity.skill}</Text>
++        <Text style={styles.meta}>♥ {opportunity.cause}</Text>
++        <Text style={styles.meta}>{opportunity.remote ? "⌂ Remote" : "⌖ In person"}</Text>
+       </View>
++
++      {typeof progress === "number" ? (
++        <View style={styles.voteArea}>
++          <View style={styles.progressTrack}>
++            <View style={[styles.progressFill, { width: `${Math.max(4, Math.min(100, progress))}%` }]} />
++          </View>
++          <Text style={styles.voteCount}>{voteCount ?? 0} {(voteCount ?? 0) === 1 ? "vote" : "votes"}</Text>
++        </View>
++      ) : null}
+     </Pressable>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+   card: {
+-    backgroundColor: colors.white,
+-    borderRadius: radius.md,
+-    padding: spacing.lg,
+-    borderWidth: 1,
+-    borderColor: colors.pale,
+-    marginBottom: spacing.md,
+-    shadowColor: colors.ink,
+-    shadowOpacity: 0.05,
+-    shadowRadius: 18,
+-    shadowOffset: { width: 0, height: 10 },
+-    elevation: 3,
+-  },
+-  badge: {
+-    alignSelf: "flex-start",
+-    backgroundColor: colors.sun,
+-    paddingHorizontal: spacing.sm,
+-    paddingVertical: 4,
+-    borderRadius: radius.pill,
+-    marginBottom: spacing.sm,
+-    fontWeight: "700",
+-    color: colors.ink,
++    borderRadius: radius.lg,
++    padding: spacing.md,
++    borderWidth: 1.5,
++    borderColor: colors.grayLight,
++    gap: spacing.md,
++    ...shadow.card,
++  },
++  highlighted: {
++    borderColor: colors.ink,
++    borderWidth: 2,
++  },
++  pressed: {
++    opacity: 0.78,
++    transform: [{ scale: 0.992 }],
+   },
+-  row: {
++  topRow: {
+     flexDirection: "row",
+     alignItems: "center",
+-    gap: spacing.md,
++    gap: spacing.sm,
+   },
+-  icon: {
+-    width: 50,
+-    height: 50,
+-    borderRadius: 16,
++  iconWrap: {
++    width: 58,
++    height: 58,
++    borderRadius: radius.md,
++    backgroundColor: colors.white,
+     borderWidth: 1,
+-    borderColor: colors.ink,
++    borderColor: colors.grayLight,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++  icon: {
++    fontSize: 27,
+   },
+   info: {
+     flex: 1,
++    minWidth: 0,
++  },
++  titleRow: {
++    gap: 4,
+   },
+   title: {
+-    fontWeight: "800",
+-    fontSize: 16,
+     color: colors.ink,
++    fontWeight: "900",
++    fontSize: 17,
++    lineHeight: 20,
+   },
+   subtitle: {
+-    color: colors.gray,
+-    marginTop: 4,
++    color: colors.inkSoft,
++    fontWeight: "700",
++    fontSize: 12,
++    marginTop: 3,
++  },
++  bestBadge: {
++    alignSelf: "flex-start",
++    backgroundColor: colors.sun,
++    color: colors.ink,
++    borderRadius: radius.pill,
++    overflow: "hidden",
++    paddingHorizontal: 7,
++    paddingVertical: 2,
++    fontSize: 9,
++    fontWeight: "900",
++  },
++  selection: {
++    width: 30,
++    height: 30,
++    borderRadius: radius.pill,
++    backgroundColor: colors.white,
++    alignItems: "center",
++    justifyContent: "center",
++    borderWidth: 1,
++    borderColor: colors.grayLight,
++  },
++  selectionActive: {
++    backgroundColor: colors.ink,
++    borderColor: colors.ink,
++  },
++  selectionCheck: {
++    color: colors.white,
++    fontWeight: "900",
++  },
++  heart: {
++    color: colors.ink,
++    fontSize: 18,
++    lineHeight: 19,
+   },
+   metaRow: {
+     flexDirection: "row",
+     flexWrap: "wrap",
+-    gap: spacing.sm,
+-    marginTop: spacing.md,
++    gap: 6,
+   },
+   meta: {
+     color: colors.ink,
+-    fontWeight: "700",
+-    borderWidth: 1,
+-    borderColor: colors.pale,
+-    backgroundColor: colors.pale,
++    backgroundColor: "rgba(255,255,255,0.72)",
+     borderRadius: radius.pill,
+-    paddingHorizontal: spacing.sm,
++    overflow: "hidden",
++    paddingHorizontal: 8,
+     paddingVertical: 4,
+-    fontSize: 12,
++    fontSize: 10,
++    fontWeight: "800",
++  },
++  voteArea: {
++    flexDirection: "row",
++    alignItems: "center",
++    gap: spacing.sm,
++  },
++  progressTrack: {
++    flex: 1,
++    height: 9,
++    borderRadius: radius.pill,
++    backgroundColor: "rgba(255,255,255,0.85)",
++    overflow: "hidden",
++    borderWidth: 1,
++    borderColor: colors.ink,
++  },
++  progressFill: {
++    height: "100%",
++    borderRadius: radius.pill,
++    backgroundColor: colors.belleDeep,
++  },
++  voteCount: {
++    color: colors.ink,
++    fontSize: 11,
++    fontWeight: "900",
+   },
+ });
+diff --git a/src/components/OutlineButton.tsx b/src/components/OutlineButton.tsx
+index 51defbec274c4dcfdfec6a0c444f1d09a7a3f124..91ea025f71e4f83a7b4555a1523c0618ad31131f 100644
+--- a/src/components/OutlineButton.tsx
++++ b/src/components/OutlineButton.tsx
+@@ -1,33 +1,75 @@
+ import { ReactNode } from "react";
+-import { Pressable, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ interface OutlineButtonProps {
+   children: ReactNode;
+   onPress: () => void;
++  icon?: string;
++  disabled?: boolean;
+ }
+ 
+-export function OutlineButton({ children, onPress }: OutlineButtonProps) {
++export function OutlineButton({ children, onPress, icon, disabled = false }: OutlineButtonProps) {
+   return (
+-    <Pressable style={styles.button} onPress={onPress}>
++    <Pressable
++      accessibilityRole="button"
++      disabled={disabled}
++      onPress={onPress}
++      style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled]}
++    >
++      {icon ? (
++        <View style={styles.iconBubble}>
++          <Text style={styles.icon}>{icon}</Text>
++        </View>
++      ) : null}
+       <Text style={styles.label}>{children}</Text>
++      <Text style={styles.chevron}>›</Text>
+     </Pressable>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+   button: {
+-    borderWidth: 1,
+-    borderColor: colors.belle,
++    minHeight: 54,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
+     borderRadius: radius.pill,
+-    paddingVertical: spacing.md,
+-    paddingHorizontal: spacing.lg,
++    paddingVertical: spacing.sm,
++    paddingHorizontal: spacing.md,
+     alignItems: "center",
++    flexDirection: "row",
+     backgroundColor: colors.white,
++    gap: spacing.sm,
++  },
++  iconBubble: {
++    width: 30,
++    height: 30,
++    borderRadius: radius.pill,
++    backgroundColor: colors.pale,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++  icon: {
++    fontSize: 15,
+   },
+   label: {
+-    color: colors.belle,
+-    fontWeight: "700",
+-    fontSize: 16,
++    flex: 1,
++    color: colors.ink,
++    fontWeight: "800",
++    fontSize: 15,
++    textAlign: "center",
++  },
++  chevron: {
++    color: colors.ink,
++    fontWeight: "900",
++    fontSize: 24,
++    lineHeight: 26,
++  },
++  pressed: {
++    backgroundColor: colors.pale,
++    transform: [{ scale: 0.995 }],
++  },
++  disabled: {
++    opacity: 0.45,
+   },
+ });
+diff --git a/src/components/PreferenceCard.tsx b/src/components/PreferenceCard.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f0d393e148c93def3af98264bd1ada4787a6186
+--- /dev/null
++++ b/src/components/PreferenceCard.tsx
+@@ -0,0 +1,101 @@
++import { Pressable, StyleSheet, Text, View } from "react-native";
++import { colors, radius, spacing } from "@/theme/tokens";
++
++interface PreferenceCardProps {
++  title: string;
++  items: string[];
++  tone: "purple" | "green";
++  icon: string;
++  onPress: () => void;
++}
++
++export function PreferenceCard({ title, items, tone, icon, onPress }: PreferenceCardProps) {
++  const backgroundColor = tone === "purple" ? colors.lavenderSoft : colors.deepSoft;
++  const accentColor = tone === "purple" ? colors.belleDeep : colors.deep;
++
++  return (
++    <Pressable
++      accessibilityRole="button"
++      onPress={onPress}
++      style={({ pressed }) => [styles.card, { backgroundColor }, pressed && styles.pressed]}
++    >
++      <View style={styles.header}>
++        <View style={[styles.iconBubble, { backgroundColor: accentColor }]}>
++          <Text style={styles.icon}>{icon}</Text>
++        </View>
++        <Text style={styles.edit}>Edit</Text>
++      </View>
++      <Text style={styles.title}>{title}</Text>
++      <View style={styles.items}>
++        {(items.length ? items.slice(0, 3) : ["Add preferences"]).map((item) => (
++          <View key={item} style={styles.itemRow}>
++            <View style={[styles.dot, { backgroundColor: accentColor }]} />
++            <Text style={styles.item} numberOfLines={1}>{item}</Text>
++          </View>
++        ))}
++      </View>
++    </Pressable>
++  );
++}
++
++const styles = StyleSheet.create({
++  card: {
++    flex: 1,
++    minHeight: 154,
++    borderRadius: radius.lg,
++    borderWidth: 1.3,
++    borderColor: colors.grayLight,
++    padding: spacing.md,
++    gap: spacing.sm,
++  },
++  pressed: {
++    opacity: 0.72,
++    transform: [{ scale: 0.99 }],
++  },
++  header: {
++    flexDirection: "row",
++    justifyContent: "space-between",
++    alignItems: "center",
++  },
++  iconBubble: {
++    width: 32,
++    height: 32,
++    borderRadius: radius.pill,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++  icon: {
++    color: colors.white,
++    fontWeight: "900",
++    fontSize: 14,
++  },
++  edit: {
++    color: colors.inkSoft,
++    fontWeight: "800",
++    fontSize: 10,
++  },
++  title: {
++    color: colors.ink,
++    fontWeight: "900",
++    fontSize: 15,
++  },
++  items: {
++    gap: 5,
++  },
++  itemRow: {
++    flexDirection: "row",
++    alignItems: "center",
++    gap: 6,
++  },
++  dot: {
++    width: 6,
++    height: 6,
++    borderRadius: 3,
++  },
++  item: {
++    flex: 1,
++    color: colors.inkSoft,
++    fontSize: 10,
++    fontWeight: "700",
++  },
++});
+diff --git a/src/components/PrimaryButton.tsx b/src/components/PrimaryButton.tsx
+index 6e20ab3178d7bbecd71a20c66658a57a903cdea9..5edd4ed7bd3ec84e04c11e224cef388d860f7423 100644
+--- a/src/components/PrimaryButton.tsx
++++ b/src/components/PrimaryButton.tsx
+@@ -1,47 +1,106 @@
+ import { ReactNode } from "react";
+-import { Pressable, Text, StyleSheet } from "react-native";
+-import { colors, radius, spacing } from "@/theme/tokens";
++import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
++import { colors, radius, shadow, spacing } from "@/theme/tokens";
+ 
+ interface PrimaryButtonProps {
+   children: ReactNode;
+   onPress: () => void;
+   small?: boolean;
++  disabled?: boolean;
++  loading?: boolean;
++  icon?: string;
+ }
+ 
+ export function PrimaryButton({
+   children,
+   onPress,
+-  small,
++  small = false,
++  disabled = false,
++  loading = false,
++  icon = "→",
+ }: PrimaryButtonProps) {
+   return (
+-    <Pressable style={[styles.button, small && styles.small]} onPress={onPress}>
+-      <Text style={[styles.label, small && styles.smallLabel]}>{children}</Text>
++    <Pressable
++      accessibilityRole="button"
++      disabled={disabled || loading}
++      onPress={onPress}
++      style={({ pressed }) => [
++        styles.button,
++        small && styles.small,
++        pressed && !disabled && styles.pressed,
++        disabled && styles.disabled,
++      ]}
++    >
++      {loading ? (
++        <ActivityIndicator color={colors.ink} />
++      ) : (
++        <>
++          <Text style={[styles.label, small && styles.smallLabel]}>{children}</Text>
++          <View style={[styles.arrow, small && styles.smallArrow]}>
++            <Text style={styles.arrowText}>{icon}</Text>
++          </View>
++        </>
++      )}
+     </Pressable>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+   button: {
+-    backgroundColor: colors.dooey,
++    minHeight: 58,
++    backgroundColor: colors.action,
+     borderRadius: radius.pill,
+-    paddingVertical: spacing.md,
+-    paddingHorizontal: spacing.lg,
++    borderWidth: 2,
++    borderColor: colors.ink,
++    paddingLeft: spacing.lg,
++    paddingRight: spacing.xs,
++    paddingVertical: spacing.xs,
++    flexDirection: "row",
+     alignItems: "center",
+-    shadowColor: colors.ink,
+-    shadowOpacity: 0.08,
+-    shadowRadius: 10,
+-    shadowOffset: { width: 0, height: 6 },
+-    elevation: 4,
++    justifyContent: "center",
++    gap: spacing.sm,
++    ...shadow.button,
+   },
+   small: {
+-    paddingVertical: spacing.sm,
++    minHeight: 46,
++    paddingLeft: spacing.md,
+   },
+   label: {
+-    color: colors.white,
+-    fontWeight: "800",
+-    fontSize: 16,
++    flex: 1,
++    color: colors.ink,
++    fontWeight: "900",
++    fontSize: 17,
++    textAlign: "center",
++    marginLeft: 34,
+   },
+   smallLabel: {
+     fontSize: 14,
++    marginLeft: 28,
++  },
++  arrow: {
++    width: 42,
++    height: 42,
++    borderRadius: radius.pill,
++    backgroundColor: colors.ink,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++  smallArrow: {
++    width: 32,
++    height: 32,
++  },
++  arrowText: {
++    color: colors.white,
++    fontSize: 20,
++    lineHeight: 22,
++    fontWeight: "900",
++  },
++  pressed: {
++    backgroundColor: colors.actionPressed,
++    transform: [{ translateY: 1 }, { scale: 0.995 }],
++    shadowOpacity: 0.05,
++  },
++  disabled: {
++    opacity: 0.48,
+   },
+ });
+diff --git a/src/components/ScreenHeader.tsx b/src/components/ScreenHeader.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fae026b3151fde4d471137b119a97e3e3fdd611
+--- /dev/null
++++ b/src/components/ScreenHeader.tsx
+@@ -0,0 +1,94 @@
++import { Pressable, StyleSheet, Text, View } from "react-native";
++import { useRouter } from "expo-router";
++import { Wordmark } from "@/components/Wordmark";
++import { colors, radius, spacing } from "@/theme/tokens";
++
++interface ScreenHeaderProps {
++  back?: boolean;
++  onBack?: () => void;
++  rightLabel?: string;
++  onRightPress?: () => void;
++}
++
++export function ScreenHeader({ back = true, onBack, rightLabel, onRightPress }: ScreenHeaderProps) {
++  const router = useRouter();
++
++  return (
++    <View style={styles.header}>
++      <View style={styles.side}>
++        {back ? (
++          <Pressable
++            accessibilityRole="button"
++            accessibilityLabel="Go back"
++            hitSlop={10}
++            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
++            onPress={onBack ?? (() => router.back())}
++          >
++            <Text style={styles.backIcon}>‹</Text>
++          </Pressable>
++        ) : null}
++      </View>
++      <Wordmark size="small" centered />
++      <View style={[styles.side, styles.rightSide]}>
++        {rightLabel ? (
++          <Pressable
++            accessibilityRole="button"
++            hitSlop={10}
++            style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
++            onPress={onRightPress}
++          >
++            <Text style={styles.rightLabel}>{rightLabel}</Text>
++          </Pressable>
++        ) : null}
++      </View>
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  header: {
++    minHeight: 44,
++    flexDirection: "row",
++    alignItems: "center",
++    justifyContent: "space-between",
++    marginBottom: spacing.xs,
++  },
++  side: {
++    width: 72,
++    alignItems: "flex-start",
++  },
++  rightSide: {
++    alignItems: "flex-end",
++  },
++  iconButton: {
++    width: 40,
++    height: 40,
++    borderRadius: radius.pill,
++    alignItems: "center",
++    justifyContent: "center",
++    backgroundColor: colors.white,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++  },
++  backIcon: {
++    color: colors.ink,
++    fontSize: 32,
++    lineHeight: 34,
++    fontWeight: "500",
++    marginTop: -2,
++  },
++  textButton: {
++    minHeight: 40,
++    justifyContent: "center",
++    paddingHorizontal: spacing.xs,
++  },
++  rightLabel: {
++    color: colors.ink,
++    fontWeight: "800",
++    fontSize: 14,
++  },
++  pressed: {
++    opacity: 0.65,
++    transform: [{ scale: 0.98 }],
++  },
++});
+diff --git a/src/components/SectionTitle.tsx b/src/components/SectionTitle.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7254580d1900a550918ea890f10f6a695611d35
+--- /dev/null
++++ b/src/components/SectionTitle.tsx
+@@ -0,0 +1,44 @@
++import { StyleSheet, Text, View } from "react-native";
++import { colors, spacing, typography } from "@/theme/tokens";
++
++interface SectionTitleProps {
++  title: string;
++  eyebrow?: string;
++  subtitle?: string;
++  centered?: boolean;
++}
++
++export function SectionTitle({ title, eyebrow, subtitle, centered = false }: SectionTitleProps) {
++  return (
++    <View style={[styles.container, centered && styles.centered]}>
++      {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
++      <Text style={[styles.title, centered && styles.centeredText]}>{title}</Text>
++      {subtitle ? <Text style={[styles.subtitle, centered && styles.centeredText]}>{subtitle}</Text> : null}
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  container: {
++    gap: spacing.xs,
++  },
++  centered: {
++    alignItems: "center",
++  },
++  centeredText: {
++    textAlign: "center",
++  },
++  eyebrow: {
++    ...typography.caption,
++    color: colors.deep,
++    textTransform: "uppercase",
++    letterSpacing: 1.1,
++  },
++  title: {
++    ...typography.title,
++  },
++  subtitle: {
++    ...typography.body,
++    maxWidth: 410,
++  },
++});
+diff --git a/src/components/SegmentedToggle.tsx b/src/components/SegmentedToggle.tsx
+index e899b9ed9cbf6a74425d4953a44db5bc0bc39dae..f11c7ba932abf67a5b90fed06106d131be350a61 100644
+--- a/src/components/SegmentedToggle.tsx
++++ b/src/components/SegmentedToggle.tsx
+@@ -1,33 +1,31 @@
+-import { View, Pressable, Text, StyleSheet } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ interface SegmentedToggleProps {
+-  options: { label: string; value: string }[];
++  options: { label: string; value: string; icon?: string }[];
+   value: string;
+   onChange: (value: string) => void;
+ }
+ 
+-export function SegmentedToggle({
+-  options,
+-  value,
+-  onChange,
+-}: SegmentedToggleProps) {
++export function SegmentedToggle({ options, value, onChange }: SegmentedToggleProps) {
+   return (
+-    <View style={styles.container}>
++    <View style={styles.container} accessibilityRole="tablist">
+       {options.map((option) => {
+         const selected = option.value === value;
+         return (
+           <Pressable
+             key={option.value}
+-            style={[
++            accessibilityRole="tab"
++            accessibilityState={{ selected }}
++            style={({ pressed }) => [
+               styles.option,
+-              selected ? styles.selected : styles.unselected,
++              selected && styles.selected,
++              pressed && styles.pressed,
+             ]}
+             onPress={() => onChange(option.value)}
+           >
+-            <Text style={[styles.label, selected && styles.selectedLabel]}>
+-              {option.label}
+-            </Text>
++            <Text style={styles.icon}>{option.icon ?? (option.value === "solo" ? "●" : "●●")}</Text>
++            <Text style={styles.label}>{option.label}</Text>
+           </Pressable>
+         );
+       })}
+@@ -38,28 +36,35 @@ export function SegmentedToggle({
+ const styles = StyleSheet.create({
+   container: {
+     flexDirection: "row",
+-    backgroundColor: colors.pale,
++    backgroundColor: colors.white,
+     borderRadius: radius.pill,
+-    overflow: "hidden",
+-    borderWidth: 1,
+-    borderColor: colors.lavender,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++    padding: 3,
+   },
+   option: {
+     flex: 1,
+-    paddingVertical: spacing.sm,
++    minHeight: 42,
++    borderRadius: radius.pill,
+     alignItems: "center",
++    justifyContent: "center",
++    flexDirection: "row",
++    gap: spacing.xs,
+   },
+   selected: {
+-    backgroundColor: colors.ink,
+-  },
+-  unselected: {
+-    backgroundColor: "transparent",
++    backgroundColor: colors.action,
+   },
+   label: {
+-    fontWeight: "700",
++    fontWeight: "900",
++    color: colors.ink,
++    fontSize: 14,
++  },
++  icon: {
+     color: colors.ink,
++    fontSize: 11,
++    fontWeight: "900",
+   },
+-  selectedLabel: {
+-    color: colors.white,
++  pressed: {
++    opacity: 0.7,
+   },
+ });
+diff --git a/src/components/StatCard.tsx b/src/components/StatCard.tsx
+index c551219d82850cf6979b0dc11c5c11d8d9fc5ed2..2ad0fdefc9059be6121c01cb95e7d1b34866b2d5 100644
+--- a/src/components/StatCard.tsx
++++ b/src/components/StatCard.tsx
+@@ -1,14 +1,24 @@
+-import { View, Text, StyleSheet } from "react-native";
++import { StyleSheet, Text, View } from "react-native";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ interface StatCardProps {
+   label: string;
+   value: string;
++  icon?: string;
++  tone?: "pink" | "purple" | "green" | "sun";
+ }
+ 
+-export function StatCard({ label, value }: StatCardProps) {
++const tones = {
++  pink: colors.pink,
++  purple: colors.lavenderSoft,
++  green: colors.deepSoft,
++  sun: "#FFF5C7",
++};
++
++export function StatCard({ label, value, icon = "✦", tone = "purple" }: StatCardProps) {
+   return (
+-    <View style={styles.card}>
++    <View style={[styles.card, { backgroundColor: tones[tone] }]}>
++      <View style={styles.iconBubble}><Text style={styles.icon}>{icon}</Text></View>
+       <Text style={styles.value}>{value}</Text>
+       <Text style={styles.label}>{label}</Text>
+     </View>
+@@ -17,27 +27,36 @@ export function StatCard({ label, value }: StatCardProps) {
+ 
+ const styles = StyleSheet.create({
+   card: {
+-    backgroundColor: colors.white,
+-    borderRadius: radius.md,
+-    borderWidth: 1,
+-    borderColor: colors.pale,
+-    padding: spacing.lg,
++    borderRadius: radius.lg,
++    borderWidth: 1.2,
++    borderColor: colors.grayLight,
++    padding: spacing.md,
+     flex: 1,
+-    marginRight: spacing.sm,
+-    shadowColor: colors.ink,
+-    shadowOpacity: 0.05,
+-    shadowRadius: 12,
+-    shadowOffset: { width: 0, height: 6 },
+-    elevation: 2,
++    minHeight: 128,
++    justifyContent: "space-between",
++  },
++  iconBubble: {
++    width: 32,
++    height: 32,
++    borderRadius: radius.pill,
++    backgroundColor: colors.white,
++    alignItems: "center",
++    justifyContent: "center",
++  },
++  icon: {
++    color: colors.ink,
++    fontWeight: "900",
+   },
+   value: {
+-    fontSize: 28,
++    fontSize: 30,
++    lineHeight: 32,
+     fontWeight: "900",
+     color: colors.ink,
++    letterSpacing: -1,
+   },
+   label: {
+-    marginTop: spacing.sm,
+-    color: colors.gray,
+-    fontWeight: "700",
++    color: colors.inkSoft,
++    fontWeight: "800",
++    fontSize: 12,
+   },
+ });
+diff --git a/src/components/TimeSelector.tsx b/src/components/TimeSelector.tsx
+index 1a81c4ffb2eabb0100fef0a4a7df75d1d2e29c8f..acf11bb3f525d805b74f489eb7ee2424358dee02 100644
+--- a/src/components/TimeSelector.tsx
++++ b/src/components/TimeSelector.tsx
+@@ -1,60 +1,105 @@
+-import { View, Text, StyleSheet, Pressable } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ interface TimeSelectorProps {
+   selection: number;
+   onSelect: (value: number) => void;
++  showLabel?: boolean;
+ }
+ 
+-const options = [15, 30, 60, 120];
++const options = [
++  { value: 15, top: "15", bottom: "min" },
++  { value: 30, top: "30", bottom: "min" },
++  { value: 60, top: "1", bottom: "hour" },
++  { value: 240, top: "Half", bottom: "day" },
++  { value: 90, top: "Custom", bottom: "time" },
++];
+ 
+-export function TimeSelector({ selection, onSelect }: TimeSelectorProps) {
++export function TimeSelector({ selection, onSelect, showLabel = true }: TimeSelectorProps) {
+   return (
+-    <View style={styles.container}>
+-      {options.map((value) => {
+-        const selected = selection === value;
+-        return (
+-          <Pressable
+-            key={value}
+-            style={[styles.option, selected && styles.selected]}
+-            onPress={() => onSelect(value)}
+-          >
+-            <Text style={[styles.label, selected && styles.selectedLabel]}>
+-              {value === 120 ? "2 hrs" : `${value} min`}
+-            </Text>
+-          </Pressable>
+-        );
+-      })}
+-      <Pressable style={styles.option} onPress={() => onSelect(240)}>
+-        <Text style={styles.label}>Half day</Text>
+-      </Pressable>
++    <View style={styles.wrapper}>
++      {showLabel ? <Text style={styles.heading}>How much time do you have?</Text> : null}
++      <View style={styles.container}>
++        <View style={styles.track} />
++        {options.map((option) => {
++          const selected = selection === option.value;
++          return (
++            <Pressable
++              key={option.value}
++              accessibilityRole="radio"
++              accessibilityState={{ selected }}
++              onPress={() => onSelect(option.value)}
++              style={({ pressed }) => [
++                styles.option,
++                selected && styles.selected,
++                pressed && styles.pressed,
++              ]}
++            >
++              <Text style={[styles.topLabel, option.value === 90 && styles.customLabel]}>{option.top}</Text>
++              <Text style={styles.bottomLabel}>{option.bottom}</Text>
++            </Pressable>
++          );
++        })}
++      </View>
+     </View>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
++  wrapper: {
++    gap: spacing.sm,
++  },
++  heading: {
++    color: colors.ink,
++    fontWeight: "900",
++    fontSize: 15,
++  },
+   container: {
++    position: "relative",
+     flexDirection: "row",
+-    flexWrap: "wrap",
+-    gap: spacing.sm,
++    justifyContent: "space-between",
++    alignItems: "center",
++  },
++  track: {
++    position: "absolute",
++    left: 26,
++    right: 26,
++    top: 29,
++    height: 2,
++    backgroundColor: colors.grayLight,
+   },
+   option: {
+-    backgroundColor: colors.white,
+-    borderWidth: 1,
+-    borderColor: colors.pale,
++    width: 58,
++    height: 58,
+     borderRadius: radius.pill,
+-    paddingVertical: spacing.sm,
+-    paddingHorizontal: spacing.lg,
++    borderWidth: 1.5,
++    borderColor: colors.grayLight,
++    backgroundColor: colors.white,
++    alignItems: "center",
++    justifyContent: "center",
+   },
+   selected: {
+-    backgroundColor: colors.belle,
+-    borderColor: colors.belle,
++    backgroundColor: colors.action,
++    borderColor: colors.ink,
++    borderWidth: 2,
++    transform: [{ scale: 1.06 }],
+   },
+-  label: {
+-    fontWeight: "700",
++  pressed: {
++    opacity: 0.7,
++  },
++  topLabel: {
+     color: colors.ink,
++    fontSize: 15,
++    lineHeight: 16,
++    fontWeight: "900",
++  },
++  customLabel: {
++    fontSize: 10,
+   },
+-  selectedLabel: {
+-    color: colors.white,
++  bottomLabel: {
++    color: colors.inkSoft,
++    fontSize: 9,
++    lineHeight: 11,
++    fontWeight: "800",
+   },
+ });
+diff --git a/src/components/TimingSelector.tsx b/src/components/TimingSelector.tsx
+index 9db2fb4b7a67ef3e61fab26fbab1d7627697d8f9..b80369a1c23fe28b314ab2bce3269fa75f8cf2cc 100644
+--- a/src/components/TimingSelector.tsx
++++ b/src/components/TimingSelector.tsx
+@@ -1,60 +1,145 @@
+-import { View, StyleSheet, Pressable, Text } from "react-native";
++import { Pressable, StyleSheet, Text, View } from "react-native";
+ import { colors, radius, spacing } from "@/theme/tokens";
+ 
+ interface TimingSelectorProps<T extends string> {
+   options: readonly T[];
+   selected: T;
+   onSelect: (value: T) => void;
++  title?: string;
+ }
+ 
++const labels: Record<string, { title: string; description: string; icon: string; tone: string }> = {
++  "right-now": { title: "Right now", description: "Find something for today", icon: "ϟ", tone: colors.pink },
++  today: { title: "Today", description: "See today’s open spots", icon: "☀", tone: "#FFF2C4" },
++  "this-week": { title: "This week", description: "Plan something this week", icon: "▦", tone: colors.lavenderSoft },
++  "next-week": { title: "Next week", description: "Plan ahead together", icon: "▦", tone: colors.deepSoft },
++  "next-month": { title: "Next month", description: "Something bigger", icon: "▦", tone: colors.pink },
++  custom: { title: "Custom", description: "Choose dates or times", icon: "☷", tone: "#FFF4D7" },
++};
++
+ export function TimingSelector<T extends string>({
+   options,
+   selected,
+   onSelect,
++  title = "When do you want to help?",
+ }: TimingSelectorProps<T>) {
+   return (
+-    <View style={styles.container}>
+-      {options.map((option) => {
+-        const active = option === selected;
+-        return (
+-          <Pressable
+-            key={option}
+-            onPress={() => onSelect(option)}
+-            style={[styles.chip, active && styles.active]}
+-          >
+-            <Text style={[styles.label, active && styles.activeLabel]}>
+-              {option.replace("-", " ")}
+-            </Text>
+-          </Pressable>
+-        );
+-      })}
++    <View style={styles.wrapper}>
++      <Text style={styles.heading}>{title}</Text>
++      <View style={styles.container}>
++        {options.map((option) => {
++          const active = option === selected;
++          const content = labels[option] ?? {
++            title: option.replace(/-/g, " "),
++            description: "Choose this timing",
++            icon: "○",
++            tone: colors.white,
++          };
++          return (
++            <Pressable
++              key={option}
++              accessibilityRole="radio"
++              accessibilityState={{ selected: active }}
++              onPress={() => onSelect(option)}
++              style={({ pressed }) => [
++                styles.card,
++                { backgroundColor: content.tone },
++                active && styles.active,
++                pressed && styles.pressed,
++              ]}
++            >
++              <View style={styles.iconBubble}>
++                <Text style={styles.icon}>{content.icon}</Text>
++              </View>
++              <View style={styles.copy}>
++                <Text style={styles.title}>{content.title}</Text>
++                <Text style={styles.description}>{content.description}</Text>
++              </View>
++              <View style={[styles.radio, active && styles.radioActive]}>
++                {active ? <View style={styles.radioDot} /> : null}
++              </View>
++            </Pressable>
++          );
++        })}
++      </View>
+     </View>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
++  wrapper: {
++    gap: spacing.sm,
++  },
++  heading: {
++    color: colors.ink,
++    fontWeight: "900",
++    fontSize: 18,
++  },
+   container: {
++    gap: spacing.xs,
++  },
++  card: {
++    minHeight: 66,
++    borderRadius: radius.md,
++    borderWidth: 1.3,
++    borderColor: colors.grayLight,
++    paddingHorizontal: spacing.md,
++    paddingVertical: spacing.sm,
+     flexDirection: "row",
+-    flexWrap: "wrap",
++    alignItems: "center",
+     gap: spacing.sm,
+   },
+-  chip: {
+-    borderWidth: 1,
++  active: {
+     borderColor: colors.ink,
+-    borderRadius: radius.pill,
+-    paddingVertical: spacing.sm,
+-    paddingHorizontal: spacing.lg,
+-    marginBottom: spacing.sm,
++    borderWidth: 2,
++  },
++  pressed: {
++    opacity: 0.75,
++  },
++  iconBubble: {
++    width: 38,
++    height: 38,
++    borderRadius: radius.sm,
+     backgroundColor: colors.white,
++    alignItems: "center",
++    justifyContent: "center",
+   },
+-  active: {
+-    backgroundColor: colors.belle,
++  icon: {
++    color: colors.ink,
++    fontSize: 18,
++    fontWeight: "900",
+   },
+-  label: {
++  copy: {
++    flex: 1,
++  },
++  title: {
+     color: colors.ink,
+-    fontWeight: "700",
++    fontWeight: "900",
++    fontSize: 14,
++  },
++  description: {
++    color: colors.inkSoft,
++    fontWeight: "600",
++    fontSize: 11,
++    marginTop: 2,
+   },
+-  activeLabel: {
+-    color: colors.white,
++  radio: {
++    width: 20,
++    height: 20,
++    borderRadius: radius.pill,
++    borderWidth: 1.5,
++    borderColor: colors.ink,
++    alignItems: "center",
++    justifyContent: "center",
++    backgroundColor: colors.white,
++  },
++  radioActive: {
++    backgroundColor: colors.ink,
++  },
++  radioDot: {
++    width: 6,
++    height: 6,
++    borderRadius: 3,
++    backgroundColor: colors.white,
+   },
+ });
+diff --git a/src/components/Wordmark.tsx b/src/components/Wordmark.tsx
+index eaf89bbd3719f553299f8963a9c086f85415054c..b0b2378fea0943b32d065dfaf0a7244ea14d5616 100644
+--- a/src/components/Wordmark.tsx
++++ b/src/components/Wordmark.tsx
+@@ -1,28 +1,51 @@
+-import { Text, StyleSheet } from "react-native";
+-import { colors, fonts, spacing } from "@/theme/tokens";
++import { Text, View, StyleSheet } from "react-native";
++import { colors } from "@/theme/tokens";
+ 
+ interface WordmarkProps {
+   color?: string;
++  size?: "small" | "medium" | "large";
++  centered?: boolean;
+ }
+ 
+-export function Wordmark({ color = colors.ink }: WordmarkProps) {
++const sizes = {
++  small: 20,
++  medium: 28,
++  large: 38,
++};
++
++export function Wordmark({
++  color = colors.ink,
++  size = "medium",
++  centered = false,
++}: WordmarkProps) {
++  const fontSize = sizes[size];
++
+   return (
+-    <Text
+-      style={[styles.wordmark, { color }]}
+-      accessible
+-      accessibilityRole="image"
+-    >
+-      DOABLE
+-    </Text>
++    <View style={[styles.container, centered && styles.centered]} accessible accessibilityRole="image">
++      <Text style={[styles.wordmark, { color, fontSize, lineHeight: fontSize + 3 }]}>DOABLE</Text>
++      <View style={[styles.spark, { backgroundColor: colors.action }]} />
++    </View>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
++  container: {
++    alignSelf: "flex-start",
++    position: "relative",
++  },
++  centered: {
++    alignSelf: "center",
++  },
+   wordmark: {
+-    fontSize: 42,
+     fontWeight: "900",
+-    letterSpacing: 2,
+-    textTransform: "uppercase",
+-    fontFamily: fonts.display,
++    letterSpacing: -1.6,
++  },
++  spark: {
++    position: "absolute",
++    width: 6,
++    height: 6,
++    borderRadius: 3,
++    right: -3,
++    top: 1,
+   },
+ });
+diff --git a/src/context/AppContext.tsx b/src/context/AppContext.tsx
+index c9d7285ff690fba091fd6d32a768d91ed7c17a75..9f005df5f82de32990975b9cbea18932f783383f 100644
+--- a/src/context/AppContext.tsx
++++ b/src/context/AppContext.tsx
+@@ -47,7 +47,7 @@ const initialState: AppState = {
+ 
+ const AppContext = createContext<AppContextValue | null>(null);
+ 
+-const voteSequence = ["pack-food", "sort-donations", "beach-cleanup"];
++const voteSequence = ["pack-food", "sort-donations", "beach-cleanup", "pack-food"];
+ 
+ export function AppProvider({ children }: { children: React.ReactNode }) {
+   const [state, setState] = useState<AppState>(initialState);
+diff --git a/src/global.css b/src/global.css
+index ffc38ab189575c7324e93170d2aae9d31f65b1fb..2298af2379f2012dabc49a151b5f6aca0bc97848 100644
+--- a/src/global.css
++++ b/src/global.css
+@@ -1,24 +1,17 @@
+ :root {
+-  --font-display:
+-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
+-    Segoe UI Symbol, Noto Color Emoji;
+-  --font-mono:
+-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
+-  --font-serif: Georgia, 'Times New Roman', serif;
+-  --color-canvas: #F8F3E7;
+-  --color-ink: #1A1A1A;
+-  --color-dooey: #E9652B;
+-  --color-belle: #AC8DE2;
+-  --color-action: #EF97B8;
+-  --color-grow: #C6DCB0;
+-  --color-deep: #2C6B3E;
+-  --color-sun: #F7E9A8;
+-  --color-white: #FFFFFF;
+-  --color-gray: #9B9B9B;
+-  --color-pale: #FBF2E6;
+-  --color-lavender: #EDD4FF;
+-  --color-pink: #FFD8E0;
++  --font-display: Nunito, "Arial Rounded MT Bold", Inter, ui-sans-serif, system-ui, sans-serif;
++  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++  --color-canvas: #fff8ef;
++  --color-canvas-alt: #f5ecff;
++  --color-ink: #17221d;
++  --color-ink-soft: #4e5a54;
++  --color-dooey: #f47b2a;
++  --color-belle: #b69bea;
++  --color-action: #f69ac1;
++  --color-grow: #b9d8bd;
++  --color-deep: #286443;
++  --color-sun: #f6d86c;
++  --color-white: #ffffff;
+ }
+ 
+ html,
+@@ -29,6 +22,7 @@ body,
+ 
+ html {
+   box-sizing: border-box;
++  background: var(--color-canvas);
+ }
+ 
+ *,
+@@ -40,9 +34,12 @@ html {
+ body {
+   margin: 0;
+   min-height: 100vh;
+-  background: var(--color-canvas);
++  background:
++    radial-gradient(circle at 15% 10%, rgba(182, 155, 234, 0.12), transparent 24rem),
++    radial-gradient(circle at 90% 85%, rgba(244, 123, 42, 0.1), transparent 28rem),
++    var(--color-canvas);
+   color: var(--color-ink);
+-  font-family: var(--font-display);
++  font-family: var(--font-body);
+   -webkit-font-smoothing: antialiased;
+   text-rendering: optimizeLegibility;
+ }
+@@ -55,5 +52,5 @@ select {
+ }
+ 
+ ::selection {
+-  background: rgba(233, 101, 43, 0.15);
++  background: rgba(246, 154, 193, 0.35);
+ }
+diff --git a/src/theme/tokens.ts b/src/theme/tokens.ts
+index d2112f0fcda2b2b385584e17416e00622df66734..2ec88d51c72912cb76d968106f9bbca070daea13 100644
+--- a/src/theme/tokens.ts
++++ b/src/theme/tokens.ts
+@@ -1,34 +1,50 @@
+ export const colors = {
+-  canvas: "#F8F3E7",
+-  ink: "#1A1A1A",
+-  dooey: "#E9652B",
+-  belle: "#AC8DE2",
+-  action: "#EF97B8",
+-  grow: "#C6DCB0",
+-  deep: "#2C6B3E",
+-  sun: "#F7E9A8",
++  canvas: "#FFF8EF",
++  canvasAlt: "#F5ECFF",
++  ink: "#17221D",
++  inkSoft: "#4E5A54",
++  dooey: "#F47B2A",
++  dooeySoft: "#FFE3CE",
++  belle: "#B69BEA",
++  belleDeep: "#7356B5",
++  action: "#F69AC1",
++  actionPressed: "#EA83AE",
++  grow: "#B9D8BD",
++  growDeep: "#4E8A61",
++  deep: "#286443",
++  deepSoft: "#DDEEE3",
++  sun: "#F6D86C",
+   white: "#FFFFFF",
+-  gray: "#9B9B9B",
+-  pale: "#FBF2E6",
+-  lavender: "#EDD4FF",
+-  pink: "#FFD8E0",
++  gray: "#7B847F",
++  grayLight: "#E7E1D8",
++  pale: "#F1EAE0",
++  lavender: "#E4D6FA",
++  lavenderSoft: "#F2EBFF",
++  pink: "#FFD7E7",
++  blush: "#FFF0F6",
++  red: "#B9475E",
++  black: "#101713",
++  transparent: "transparent",
+ };
+ 
+ export const radius = {
+-  xs: 8,
++  xs: 10,
+   sm: 14,
+   md: 20,
+   lg: 28,
++  xl: 36,
+   pill: 999,
+ };
+ 
+ export const spacing = {
++  xxs: 4,
+   xs: 8,
+   sm: 12,
+   md: 16,
+   lg: 24,
+   xl: 32,
+   xxl: 44,
++  xxxl: 56,
+ };
+ 
+ export const fonts = {
+@@ -36,3 +52,62 @@ export const fonts = {
+   body: "System",
+   mono: "Courier",
+ };
++
++export const typography = {
++  hero: {
++    fontSize: 40,
++    lineHeight: 42,
++    fontWeight: "900" as const,
++    letterSpacing: -1.6,
++    color: colors.ink,
++  },
++  title: {
++    fontSize: 32,
++    lineHeight: 35,
++    fontWeight: "900" as const,
++    letterSpacing: -1.1,
++    color: colors.ink,
++  },
++  heading: {
++    fontSize: 22,
++    lineHeight: 27,
++    fontWeight: "900" as const,
++    letterSpacing: -0.45,
++    color: colors.ink,
++  },
++  body: {
++    fontSize: 16,
++    lineHeight: 23,
++    fontWeight: "500" as const,
++    color: colors.inkSoft,
++  },
++  label: {
++    fontSize: 14,
++    lineHeight: 18,
++    fontWeight: "800" as const,
++    color: colors.ink,
++  },
++  caption: {
++    fontSize: 12,
++    lineHeight: 16,
++    fontWeight: "700" as const,
++    color: colors.gray,
++  },
++};
++
++export const shadow = {
++  card: {
++    shadowColor: colors.ink,
++    shadowOpacity: 0.08,
++    shadowRadius: 18,
++    shadowOffset: { width: 0, height: 8 },
++    elevation: 4,
++  },
++  button: {
++    shadowColor: colors.ink,
++    shadowOpacity: 0.12,
++    shadowRadius: 10,
++    shadowOffset: { width: 0, height: 5 },
++    elevation: 4,
++  },
++};

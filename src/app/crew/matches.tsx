@@ -1,45 +1,79 @@
-import { View, Text, StyleSheet } from "react-native";
+import { useMemo } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
+import { Mascot } from "@/components/Mascot";
 import { OpportunityCard } from "@/components/OpportunityCard";
+import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
-import { colors, spacing } from "@/theme/tokens";
+import { colors, radius, spacing, typography } from "@/theme/tokens";
 
 export default function CrewMatchesScreen() {
   const router = useRouter();
-  const { skills, causes, timeAmount, setSelectedOpportunity, startPoll } =
-    useAppContext();
-  const matches = getMatches("crew", skills, causes, timeAmount);
+  const { skills, causes, timeAmount, activeCrew, setSelectedOpportunity, startPoll } = useAppContext();
+  const matches = useMemo(() => getMatches("crew", skills, causes, timeAmount), [skills, causes, timeAmount]);
 
   return (
-    <AppScreen>
-      <Text style={styles.title}>Top 3 matches for your crew</Text>
-      {matches.map((item) => (
-        <OpportunityCard
-          key={item.id}
-          opportunity={item}
-          onPress={() => setSelectedOpportunity(item)}
-        />
-      ))}
+    <AppScreen contentStyle={styles.screen}>
+      <ScreenHeader />
+      <View style={styles.headingRow}>
+        <View style={styles.headingCopy}>
+          <Text style={styles.eyebrow}>Built for {activeCrew?.members.length ?? 1} people</Text>
+          <Text style={styles.title}>Top 3 matches for your crew</Text>
+          <Text style={styles.subtitle}>These fit your shared time, causes, and opportunity capacity.</Text>
+        </View>
+        <Mascot pose="together-wave" size={95} />
+      </View>
+
+      <View style={styles.criteriaBar}>
+        <Text style={styles.criteriaIcon}>✦</Text>
+        <Text style={styles.criteriaText}>Balanced for crew size, shared availability, and skills.</Text>
+      </View>
+
+      <View style={styles.cards}>
+        {matches.map((item, index) => (
+          <OpportunityCard
+            key={item.id}
+            opportunity={item}
+            best={index === 0}
+            onPress={() => setSelectedOpportunity(item)}
+          />
+        ))}
+      </View>
+
+      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
       <PrimaryButton
         onPress={() => {
+          if (matches[0]) setSelectedOpportunity(matches[0]);
           startPoll();
           router.push({ pathname: "/crew/poll-sent" } as any);
         }}
       >
-        Send Crew poll
+        Send crew poll
       </PrimaryButton>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 32,
-    fontWeight: "900",
-    color: colors.ink,
-    marginBottom: spacing.lg,
+  screen: { gap: spacing.lg },
+  headingRow: { minHeight: 145, flexDirection: "row", alignItems: "flex-end" },
+  headingCopy: { flex: 1, gap: spacing.xs },
+  eyebrow: { color: colors.belleDeep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
+  title: { ...typography.title },
+  subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
+  criteriaBar: {
+    backgroundColor: colors.lavenderSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
   },
+  criteriaIcon: { color: colors.belleDeep, fontSize: 18, fontWeight: "900" },
+  criteriaText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
+  cards: { gap: spacing.sm },
 });

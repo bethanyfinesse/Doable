@@ -1,24 +1,34 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
+import { Mascot } from "@/components/Mascot";
+import { OnboardingProgress } from "@/components/OnboardingProgress";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, spacing } from "@/theme/tokens";
+import { colors, radius, shadow, spacing } from "@/theme/tokens";
 
 const options = [
   {
-    label: "Just Me",
-    value: "solo" as const,
-    description: "Pick a quick volunteer match for yourself.",
+    label: "Just me",
+    icon: "●",
+    description: "Find a quick match and book it instantly.",
+    tone: colors.pink,
+    action: "solo" as const,
   },
   {
-    label: "Start a Crew",
-    value: "crew" as const,
-    description: "Build a group and vote together.",
+    label: "Start a crew",
+    icon: "●●",
+    description: "Invite friends, vote, and help together.",
+    tone: colors.lavenderSoft,
+    action: "create" as const,
   },
   {
-    label: "Join a Crew",
-    value: "crew" as const,
-    description: "Join an existing crew with a code.",
+    label: "Join a crew",
+    icon: "＋",
+    description: "Use an invite link or crew code.",
+    tone: colors.deepSoft,
+    action: "join" as const,
   },
 ];
 
@@ -26,73 +36,95 @@ export default function ModeScreen() {
   const router = useRouter();
   const { setMode } = useAppContext();
 
+  const select = (action: (typeof options)[number]["action"]) => {
+    if (action === "solo") {
+      setMode("solo");
+      router.push({ pathname: "/onboarding/calendar" } as any);
+      return;
+    }
+    setMode("crew");
+    router.push({ pathname: action === "create" ? "/onboarding/create-crew" : "/onboarding/join-crew" } as any);
+  };
+
   return (
-    <AppScreen>
-      <Text style={styles.title}>How would you like to help?</Text>
-      <View style={styles.cards}>
-        <Pressable
-          style={styles.card}
-          onPress={() => {
-            setMode("solo");
-            router.push({ pathname: "/onboarding/calendar" } as any);
-          }}
-        >
-          <Text style={styles.cardTitle}>Just Me</Text>
-          <Text style={styles.cardBody}>
-            Choose a solo opportunity and book it fast.
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.card}
-          onPress={() => {
-            setMode("crew");
-            router.push({ pathname: "/onboarding/create-crew" } as any);
-          }}
-        >
-          <Text style={styles.cardTitle}>Start a Crew</Text>
-          <Text style={styles.cardBody}>
-            Invite friends and find a shared match.
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.card}
-          onPress={() => {
-            setMode("crew");
-            router.push({ pathname: "/onboarding/join-crew" } as any);
-          }}
-        >
-          <Text style={styles.cardTitle}>Join a Crew</Text>
-          <Text style={styles.cardBody}>
-            Enter a code and connect with a crew.
-          </Text>
-        </Pressable>
+    <AppScreen contentStyle={styles.screen}>
+      <ScreenHeader />
+      <OnboardingProgress step={3} />
+      <View style={styles.hero}>
+        <SectionTitle title="Solo or crew?" subtitle="Help your way today. You can switch modes from Home anytime." />
+        <Mascot pose="together-wave" size={105} />
       </View>
+      <View style={styles.options}>
+        {options.map((option) => (
+          <Pressable
+            key={option.label}
+            onPress={() => select(option.action)}
+            style={({ pressed }) => [styles.card, { backgroundColor: option.tone }, pressed && styles.pressed]}
+          >
+            <View style={styles.iconBubble}><Text style={styles.icon}>{option.icon}</Text></View>
+            <View style={styles.cardCopy}>
+              <Text style={styles.cardTitle}>{option.label}</Text>
+              <Text style={styles.cardBody}>{option.description}</Text>
+            </View>
+            <View style={styles.arrow}><Text style={styles.arrowText}>→</Text></View>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={styles.note}>Crew members can vote from a notification. No group chat scheduling required.</Text>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 32,
-    fontWeight: "900",
-    color: colors.ink,
+  screen: { gap: spacing.lg },
+  hero: {
+    minHeight: 140,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: spacing.xs,
   },
-  cards: {
-    gap: spacing.md,
-  },
+  options: { gap: spacing.sm },
   card: {
-    backgroundColor: colors.white,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    minHeight: 112,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
     borderColor: colors.ink,
-    padding: spacing.lg,
+    padding: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    ...shadow.card,
   },
-  cardTitle: {
-    fontSize: 20,
-    fontWeight: "800",
-    marginBottom: spacing.sm,
+  pressed: { opacity: 0.76, transform: [{ scale: 0.99 }] },
+  iconBubble: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.grayLight,
   },
-  cardBody: {
-    color: colors.gray,
+  icon: { color: colors.ink, fontSize: 17, fontWeight: "900" },
+  cardCopy: { flex: 1, gap: 4 },
+  cardTitle: { color: colors.ink, fontSize: 18, fontWeight: "900" },
+  cardBody: { color: colors.inkSoft, fontSize: 13, lineHeight: 18, fontWeight: "600" },
+  arrow: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.pill,
+    backgroundColor: colors.ink,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  arrowText: { color: colors.white, fontWeight: "900", fontSize: 18 },
+  note: {
+    color: colors.inkSoft,
+    fontSize: 11,
+    lineHeight: 16,
+    textAlign: "center",
+    fontWeight: "700",
+    paddingHorizontal: spacing.lg,
   },
 });
