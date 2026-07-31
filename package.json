@@ -1,5 +1,5 @@
 {
-  "name": "hackathon-404",
+  "name": "doable",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
@@ -12,8 +12,8 @@
     "expo-image": "~57.0.1",
     "expo-linking": "~57.0.4",
     "expo-router": "~57.0.9",
-    "expo-splash-screen": "~57.0.5",
-    "expo-status-bar": "~57.0.1",
+    "expo-splash-screen": "~0.18.1",
+    "expo-status-bar": "~1.4.4",
     "expo-symbols": "~57.0.1",
     "expo-system-ui": "~57.0.2",
     "expo-web-browser": "~57.0.2",
@@ -25,7 +25,12 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-web": "~0.21.0",
-    "react-native-worklets": "0.10.1"
+    "react-native-worklets": "0.10.1",
+    "zustand": "^4.4.1",
+    "@react-native-async-storage/async-storage": "^1.22.3",
+    "expo-notifications": "~0.18.1",
+    "@expo-google-fonts/nunito": "^0.3.0",
+    "react-native-svg": "^15.15.5"
   },
   "devDependencies": {
     "@types/react": "~19.2.2",

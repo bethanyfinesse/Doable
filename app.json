@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "hackathon-404",
-    "slug": "hackathon-404",
+    "name": "Doable",
+    "slug": "doable",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "hackathon404",
-    "userInterfaceStyle": "automatic",
+    "scheme": "doable",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.anonymous.hackathon-404"
