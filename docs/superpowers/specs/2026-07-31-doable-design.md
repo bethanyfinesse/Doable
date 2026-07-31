@@ -237,6 +237,7 @@ impossible.
 | `…12_48_03_pm_720.png` | `together-wave.png` | Dooey + Belle waving | 11B Poll Sent, 14B Crew Confirmation |
 | `…12_54_25_pm__7__720.png` | `together-flag.png` | Dooey + Belle with flag | 13B Winner celebration |
 | `…12_54_23_pm__1__720-1.png` | `dooey-wave-alt.png` | Dooey waving, shading variant | Profile, Settings |
+| `ChatGPT Image Jul 31, 2026, 01_26_56 PM.png` | `doable-wordmark.png` | DOABLE lockup | Every screen header, Welcome |
 
 `dooey-tagline.png` and `belle-sign.png` are the exact assets already composited into
 the Welcome mockup, so screen 1 will match the design pixel for pixel.
@@ -250,9 +251,20 @@ in the whole set but carry dark strokes the mockups do not use. **Style consiste
 chosen over storytelling.** If Style A versions of the stopwatch and Belle-with-crew
 concepts are generated later, they drop into the registry with no code change.
 
-Still outstanding: the **DOABLE wordmark** lockup. Until it arrives, the header renders
-the wordmark as Nunito Black text with letterspacing, which is close to the mockup and
-swaps out cleanly.
+### Wordmark
+
+Source is 1536×1024 with the mark occupying a 994×186 bounding box — **aspect ratio
+5.34:1**, which the `Wordmark` component hard-codes so it can be sized by width alone.
+
+Two properties matter. First, the **"A" contains a smiling face** knocked out as
+transparent cutouts — eyes and a grin. Setting the wordmark as rendered type instead of
+this image would silently drop that detail, so the header must use the asset.
+
+Second, every opaque pixel is pure `#000000` over transparency, making the file a clean
+alpha mask. React Native's `Image` `tintColor` can therefore recolor it to any brand
+value from this single file, covering dark-background and accent treatments with no
+additional export. Default usage is untinted black on `canvas`, matching every
+appearance in the mockups.
 
 ### Voice
 
@@ -461,11 +473,11 @@ Held back deliberately. Each would be a separate spec.
 
 ## 14. Open items
 
-1. **DOABLE wordmark asset** — pending from Figma. Nunito Black text stands in.
-2. **Exact Figma color tokens** — the eight hexes above are read from screenshots.
+1. **Exact Figma color tokens** — the eight hexes above are read from screenshots.
    One-file correction when the real values are available.
-3. **Font confirmation** — Nunito is the default; Plus Jakarta Sans ExtraBold is the
-   documented alternate. Decide after seeing it rendered on a device.
+2. **Font confirmation** — Nunito is the default; Plus Jakarta Sans ExtraBold is the
+   documented alternate. Decide after seeing it rendered on a device. Note this affects
+   body and headline type only; the wordmark is an image and is unaffected.
 
 None block implementation.
 
