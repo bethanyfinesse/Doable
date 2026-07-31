@@ -2,12 +2,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { usePathname, useRouter } from "expo-router";
 import { useAppContext } from "@/context/AppContext";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 const navItems = [
-  { label: "Home", icon: "⌂", path: "/home" },
-  { label: "My Impact", icon: "♡", path: "/impact" },
-  { label: "My Crew", icon: "●●", path: "/crew" },
-  { label: "Profile", icon: "○", path: "/profile" },
+  { label: "Home", icon: "home", path: "/home" },
+  { label: "My Impact", icon: "impact", path: "/impact" },
+  { label: "My Crew", icon: "crew", path: "/crew" },
+  { label: "Profile", icon: "profile", path: "/profile" },
 ] as const;
 
 export function BottomNav() {
@@ -39,7 +40,7 @@ export function BottomNav() {
           onPress={() => router.replace({ pathname: "/home" } as any)}
           style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
         >
-          <Text style={styles.actionIcon}>＋</Text>
+          <Icon name="plus" size={26} strokeWidth={2} />
         </Pressable>
         {navItems.slice(2).map((item) => {
           const active = item.label === "My Crew" ? pathname.startsWith("/crew") : pathname === item.path;
@@ -59,7 +60,7 @@ function NavButton({
   onPress,
 }: {
   label: string;
-  icon: string;
+  icon: IconName;
   active: boolean;
   onPress: () => void;
 }) {
@@ -70,7 +71,7 @@ function NavButton({
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <Text style={[styles.icon, active && styles.activeIcon]}>{icon}</Text>
+      <Icon name={icon} size={19} color={active ? colors.growDeep : colors.gray} strokeWidth={active ? 2.2 : 1.8} />
       <Text style={[styles.label, active && styles.activeLabel]} numberOfLines={1}>{label}</Text>
       {active ? <View style={styles.activeDot} /> : null}
     </Pressable>
@@ -102,16 +103,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 2,
   },
-  icon: {
-    color: colors.gray,
-    fontSize: 18,
-    lineHeight: 20,
-    fontWeight: "900",
-  },
-  activeIcon: {
-    color: colors.deep,
-    fontFamily: fonts.display,
-  },
   label: {
     fontFamily: fonts.bold,
     color: colors.gray,
@@ -123,10 +114,10 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   activeDot: {
-    width: 4,
-    height: 4,
+    width: 18,
+    height: 3,
     borderRadius: 2,
-    backgroundColor: colors.action,
+    backgroundColor: colors.growDeep,
   },
   actionButton: {
     width: 54,
@@ -138,12 +129,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginHorizontal: 2,
-  },
-  actionIcon: {
-    color: colors.ink,
-    fontSize: 28,
-    lineHeight: 30,
-    fontWeight: "500",
   },
   pressed: {
     opacity: 0.65,

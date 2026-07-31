@@ -10,6 +10,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function NotificationsScreen() {
         <Mascot pose="dooey-wave" size={100} />
       </View>
       <Card tone="pink" outlined style={styles.card}>
-        <View style={styles.bell}><Text style={styles.bellText}>♢</Text></View>
+        <View style={styles.bell}><Icon name="notification" size={25} strokeWidth={2} /></View>
         <Text style={styles.cardTitle}>Only useful reminders</Text>
         <Text style={styles.cardBody}>We’ll use notifications for booking reminders, schedule changes, and crew polls - never guilt or streak pressure.</Text>
         <View style={styles.example}><Text style={styles.exampleLabel}>EXAMPLE</Text><Text style={styles.exampleText}>Your crew poll closes in 2 hours. Two votes are still open.</Text></View>

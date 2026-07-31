@@ -11,6 +11,7 @@ import { StatePanel } from "@/components/StatePanel";
 import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 export default function CrewMatchesScreen() {
   const router = useRouter();
@@ -31,15 +32,14 @@ export default function CrewMatchesScreen() {
       <ScreenHeader />
       <View style={styles.headingRow}>
         <View style={styles.headingCopy}>
-          <Text style={styles.eyebrow}>Built for {activeCrew?.members.length ?? 1} people</Text>
-          <Text style={styles.title}>Top 3 matches for your crew</Text>
-          <Text style={styles.subtitle}>These fit your shared time, causes, and opportunity capacity.</Text>
+          <Text style={styles.title}><Text style={styles.highlight}>Top 3</Text>{`\n`}matches</Text>
+          <Text style={styles.subtitle}>Picked for {activeCrew?.name ?? "your crew"} and shared availability.</Text>
         </View>
         <Mascot pose="together-wave" size={95} />
       </View>
 
       <View style={styles.criteriaBar}>
-        <Text style={styles.criteriaIcon}>✦</Text>
+        <Icon name="sparkle" size={20} color={colors.belleDeep} strokeWidth={2.1} />
         <Text style={styles.criteriaText}>Balanced for crew size, shared availability, and skills.</Text>
       </View>
 
@@ -72,10 +72,11 @@ export default function CrewMatchesScreen() {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.lg },
-  headingRow: { minHeight: 145, flexDirection: "row", alignItems: "flex-end" },
+  headingRow: { minHeight: 140, flexDirection: "row", alignItems: "flex-end", overflow: "hidden" },
   headingCopy: { flex: 1, gap: spacing.xs },
   eyebrow: { color: colors.belleDeep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
-  title: { ...typography.title },
+  title: { ...typography.title, fontSize: 42, lineHeight: 40 },
+  highlight: { backgroundColor: colors.action },
   subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
   criteriaBar: {
     backgroundColor: colors.lavenderSoft,
@@ -85,7 +86,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
   },
-  criteriaIcon: { color: colors.belleDeep, fontSize: 18, fontWeight: "900" },
   criteriaText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
   cards: { gap: spacing.sm },
 });

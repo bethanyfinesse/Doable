@@ -39,11 +39,10 @@ export default function SoloMatchesScreen() {
       <ScreenHeader />
       <View style={styles.headingRow}>
         <View style={styles.headingCopy}>
-          <Text style={styles.eyebrow}>Made for your time</Text>
-          <Text style={styles.title}>Top 3 matches for you</Text>
-          <Text style={styles.subtitle}>Based on your time, skills, and what you care about.</Text>
+          <Text style={styles.title}><Text style={styles.highlight}>Top 3</Text>{`\n`}matches</Text>
+          <Text style={styles.subtitle}>Hand-picked opportunities{`\n`}just for you.</Text>
         </View>
-        <Mascot pose="dooey-running" size={92} />
+        <Mascot pose="together-wave" size={108} />
       </View>
 
       <View style={styles.cards}>
@@ -63,7 +62,7 @@ export default function SoloMatchesScreen() {
         ))}
       </View>
 
-      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
+      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>View more matches</OutlineButton>
       <PrimaryButton onPress={viewDetails}>View details</PrimaryButton>
     </AppScreen>
   );
@@ -71,10 +70,11 @@ export default function SoloMatchesScreen() {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.lg },
-  headingRow: { minHeight: 130, flexDirection: "row", alignItems: "flex-end" },
+  headingRow: { minHeight: 130, flexDirection: "row", alignItems: "flex-end", overflow: "hidden" },
   headingCopy: { flex: 1, gap: spacing.xs },
   eyebrow: { color: colors.deep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
-  title: { ...typography.title },
+  title: { ...typography.title, fontSize: 42, lineHeight: 40 },
+  highlight: { backgroundColor: colors.action },
   subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
   cards: { gap: spacing.sm },
 });

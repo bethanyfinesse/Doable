@@ -8,16 +8,17 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
 import { getOpportunityById } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 const detailRows = [
-  { key: "location", icon: "⌖", label: "Where" },
-  { key: "who", icon: "●", label: "Who it helps" },
-  { key: "duration", icon: "◷", label: "Duration" },
-  { key: "instructions", icon: "☷", label: "What you’ll do" },
-  { key: "dateTime", icon: "▦", label: "When" },
-  { key: "accessibility", icon: "◇", label: "Accessibility" },
-  { key: "bring", icon: "＋", label: "What to bring" },
-  { key: "contact", icon: "?", label: "Help and contact" },
+  { key: "location", icon: "location" as IconName, label: "Where" },
+  { key: "who", icon: "user" as IconName, label: "Who it helps" },
+  { key: "duration", icon: "duration" as IconName, label: "Duration" },
+  { key: "instructions", icon: "custom-date" as IconName, label: "What you’ll do" },
+  { key: "dateTime", icon: "calendar" as IconName, label: "When" },
+  { key: "accessibility", icon: "accessibility" as IconName, label: "Accessibility" },
+  { key: "bring", icon: "plus" as IconName, label: "What to bring" },
+  { key: "contact", icon: "info" as IconName, label: "Help and contact" },
 ] as const;
 
 export default function OpportunityDetailsScreen() {
@@ -57,7 +58,7 @@ export default function OpportunityDetailsScreen() {
         <View style={styles.rows}>
           {detailRows.map((row) => (
             <View key={row.key} style={styles.detailRow}>
-              <View style={styles.detailIcon}><Text style={styles.detailIconText}>{row.icon}</Text></View>
+              <View style={styles.detailIcon}><Icon name={row.icon} size={18} color={colors.belleDeep} /></View>
               <View style={styles.detailCopy}>
                 <Text style={styles.detailLabel}>{row.label}</Text>
                 <Text style={styles.detailValue}>{values[row.key]}</Text>
@@ -68,7 +69,7 @@ export default function OpportunityDetailsScreen() {
       </Card>
 
       <View style={styles.reassurance}>
-        <Text style={styles.reassuranceIcon}>✓</Text>
+        <Icon name="check" size={18} color={colors.deep} strokeWidth={2.3} />
         <Text style={styles.reassuranceText}>Instant booking. You can update your plans from your profile.</Text>
       </View>
 
@@ -112,7 +113,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  detailIconText: { color: colors.belleDeep, fontWeight: "900" },
   detailCopy: { flex: 1 },
   detailLabel: { color: colors.gray, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
   detailValue: { color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: "700", marginTop: 2 },
@@ -124,7 +124,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
   },
-  reassuranceIcon: { color: colors.deep, fontSize: 18, fontWeight: "900" },
   reassuranceText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
   policyCard: { gap: spacing.xs },
   policyTitle: { color: colors.ink, fontSize: 15, fontWeight: "900" },

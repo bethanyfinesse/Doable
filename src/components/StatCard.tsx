@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface StatCardProps {
   label: string;
   value: string;
-  icon?: string;
+  icon?: IconName;
   tone?: "pink" | "purple" | "green" | "sun";
 }
 
@@ -15,10 +16,10 @@ const tones = {
   sun: "#FFF5C7",
 };
 
-export function StatCard({ label, value, icon = "✦", tone = "purple" }: StatCardProps) {
+export function StatCard({ label, value, icon = "sparkle", tone = "purple" }: StatCardProps) {
   return (
     <View style={[styles.card, { backgroundColor: tones[tone] }]}>
-      <View style={styles.iconBubble}><Text style={styles.icon}>{icon}</Text></View>
+      <View style={styles.iconBubble}><Icon name={icon} size={18} strokeWidth={2} /></View>
       <Text style={styles.value}>{value}</Text>
       <Text style={styles.label}>{label}</Text>
     </View>
@@ -42,10 +43,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
-  },
-  icon: {
-    color: colors.ink,
-    fontWeight: "900",
   },
   value: {
     fontFamily: fonts.display,

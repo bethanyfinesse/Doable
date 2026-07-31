@@ -8,6 +8,7 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 export default function CrewConfirmationScreen() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function CrewConfirmationScreen() {
     <AppScreen contentStyle={styles.screen}>
       <ScreenHeader />
       <View style={styles.hero}>
-        <View style={styles.check}><Text style={styles.checkText}>✓</Text></View>
+        <View style={styles.check}><Icon name="check" size={22} color={colors.white} strokeWidth={2.4} /></View>
         <View style={styles.heroCopy}>
           <Text style={styles.eyebrow}>It’s confirmed</Text>
           <Text style={styles.title}>Added to everyone’s calendar</Text>
@@ -42,15 +43,15 @@ export default function CrewConfirmationScreen() {
       <OpportunityCard opportunity={selectedOpportunity} selected onPress={() => {}} />
 
       <View style={styles.detailsCard}>
-        <DetailRow icon="⌖" label="Where" value={selectedOpportunity.remote ? "Remote" : selectedOpportunity.location} />
-        <DetailRow icon="●●" label="Crew" value={`${activeCrew?.members.length ?? 1} people`} />
-        <DetailRow icon="▦" label="When" value="This week · Calendar hold sent" />
+        <DetailRow icon="location" label="Where" value={selectedOpportunity.remote ? "Remote" : selectedOpportunity.location} />
+        <DetailRow icon="group" label="Crew" value={`${activeCrew?.members.length ?? 1} people`} />
+        <DetailRow icon="calendar" label="When" value="This week · Calendar hold sent" />
       </View>
 
       <View style={styles.calendarStatus}>
-        <Text style={styles.calendarStatusIcon}>▦</Text>
+        <Icon name="calendar" size={18} color={colors.deep} />
         <Text style={styles.calendarStatusText}>Everyone received the calendar hold.</Text>
-        <Text style={styles.calendarStatusCheck}>✓</Text>
+        <Icon name="check" size={18} color={colors.deep} strokeWidth={2.3} />
       </View>
 
       <PrimaryButton onPress={() => finish("/home")}>Back home</PrimaryButton>
@@ -59,10 +60,10 @@ export default function CrewConfirmationScreen() {
   );
 }
 
-function DetailRow({ icon, label, value }: { icon: string; label: string; value: string }) {
+function DetailRow({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
     <View style={styles.detailRow}>
-      <View style={styles.detailIcon}><Text style={styles.detailIconText}>{icon}</Text></View>
+      <View style={styles.detailIcon}><Icon name={icon} size={18} color={colors.belleDeep} /></View>
       <View style={styles.detailCopy}>
         <Text style={styles.detailLabel}>{label}</Text>
         <Text style={styles.detailValue}>{value}</Text>

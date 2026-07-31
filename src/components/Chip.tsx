@@ -1,32 +1,20 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface ChipProps {
   label: string;
   selected?: boolean;
   onPress: () => void;
-  icon?: string;
+  icon?: IconName;
   compact?: boolean;
 }
 
-const iconByLabel: Record<string, string> = {
-  Tutoring: "📚",
-  Organizing: "✓",
-  Design: "✎",
-  Tech: "⌘",
-  Driving: "🚗",
-  Cooking: "🍳",
-  Cleanup: "🧹",
-  "Just time": "◷",
-  Kids: "☀",
-  Hunger: "🍎",
-  Seniors: "♥",
-  Animals: "🐾",
-  Environment: "♧",
-  Community: "●",
-  Faith: "✦",
-  Education: "✎",
-  "Mental health": "☁",
+const iconByLabel: Record<string, IconName> = {
+  Tutoring: "tutoring", Organizing: "organizing", Design: "design", Tech: "tech",
+  Driving: "driving", Cooking: "cooking", Cleanup: "cleanup", "Just time": "just-time",
+  Kids: "kids", Hunger: "hunger", Seniors: "seniors", Animals: "animals",
+  Environment: "environment", Community: "community", Faith: "faith", Education: "education", "Mental health": "mental-health",
 };
 
 export function Chip({ label, selected = false, onPress, icon, compact = false }: ChipProps) {
@@ -46,11 +34,11 @@ export function Chip({ label, selected = false, onPress, icon, compact = false }
     >
       {displayedIcon ? (
         <View style={[styles.iconBubble, selected && styles.iconBubbleSelected]}>
-          <Text style={styles.icon}>{displayedIcon}</Text>
+          <Icon name={displayedIcon} size={compact ? 15 : 17} strokeWidth={1.8} />
         </View>
       ) : null}
       <Text style={[styles.label, compact && styles.compactLabel]}>{label}</Text>
-      {selected ? <Text style={styles.check}>✓</Text> : null}
+      {selected ? <Icon name="check" size={14} color={colors.deep} strokeWidth={2.4} /> : null}
     </Pressable>
   );
 }
@@ -91,11 +79,6 @@ const styles = StyleSheet.create({
   iconBubbleSelected: {
     backgroundColor: colors.white,
   },
-  icon: {
-    color: colors.ink,
-    fontSize: 13,
-    fontWeight: "900",
-  },
   label: {
     fontFamily: fonts.strong,
     color: colors.ink,
@@ -104,12 +87,6 @@ const styles = StyleSheet.create({
   },
   compactLabel: {
     fontSize: 12,
-  },
-  check: {
-    fontFamily: fonts.display,
-    color: colors.deep,
-    fontSize: 13,
-    fontWeight: "900",
   },
   pressed: {
     opacity: 0.72,

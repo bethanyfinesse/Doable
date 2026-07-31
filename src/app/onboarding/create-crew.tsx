@@ -36,7 +36,7 @@ export default function CreateCrewScreen() {
         <Mascot pose="together-flag" size={102} />
       </View>
       <View style={styles.card}>
-        <FormField label="Crew name" icon="●●" value={name} onChangeText={setName} placeholder="The Good Neighbors" />
+        <FormField label="Crew name" icon="group" value={name} onChangeText={setName} placeholder="The Good Neighbors" />
         <View style={styles.invitePreview}>
           <View style={styles.avatarStack}>
             {[colors.dooey, colors.belle, colors.deep, colors.sun].map((color, index) => (
@@ -48,8 +48,8 @@ export default function CreateCrewScreen() {
             <Text style={styles.previewBody}>Contacts and share links stay optional.</Text>
           </View>
         </View>
-        <OutlineButton icon="☏" onPress={() => setMessage("Contacts ready to invite.")}>Invite from contacts</OutlineButton>
-        <OutlineButton icon="↗" onPress={() => setMessage("Invite link copied.")}>Share invite link</OutlineButton>
+        <OutlineButton icon="contacts" onPress={() => setMessage("Contacts ready to invite.")}>Invite from contacts</OutlineButton>
+        <OutlineButton icon="share" onPress={() => setMessage("Invite link copied.")}>Share invite link</OutlineButton>
         {message ? <Text style={styles.message}>{message}</Text> : null}
       </View>
       <PrimaryButton onPress={continueToCalendar}>Create crew</PrimaryButton>

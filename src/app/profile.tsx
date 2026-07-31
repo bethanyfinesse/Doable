@@ -9,6 +9,7 @@ import { Wordmark } from "@/components/Wordmark";
 import { useAppContext } from "@/context/AppContext";
 import { getOpportunityById } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function ProfileScreen() {
           onPress={() => router.push({ pathname: "/settings" } as any)}
           style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
         >
-          <Text style={styles.settingsIcon}>⚙</Text>
+          <Icon name="settings" size={19} />
         </Pressable>
       </View>
 
@@ -45,8 +46,8 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.statsRow}>
-        <StatCard label="Total hours given" value={`${hours}`} icon="◷" tone="purple" />
-        <StatCard label="Tasks completed" value={`${tasks}`} icon="✓" tone="pink" />
+        <StatCard label="Total hours given" value={`${hours}`} icon="duration" tone="purple" />
+        <StatCard label="Tasks completed" value={`${tasks}`} icon="check" tone="pink" />
       </View>
 
       <View style={styles.impactBanner}>
@@ -55,7 +56,7 @@ export default function ProfileScreen() {
           <Text style={styles.impactTitle}>{tasks ? "Small time adds up." : "Your first ripple starts here."}</Text>
           <Text style={styles.impactBody}>{tasks ? "You’re building a steady habit of helping — one doable moment at a time." : "Book something that fits your day. We’ll keep track of every bit of good you do."}</Text>
         </View>
-        <Text style={styles.impactIcon}>✦</Text>
+        <Icon name="sparkle" size={52} color={colors.sun} strokeWidth={1.7} />
       </View>
 
       <View style={styles.sectionHeader}>
@@ -104,13 +105,13 @@ export default function ProfileScreen() {
         onPress={() => router.push({ pathname: activeCrew ? "/home" : "/onboarding/create-crew" } as any)}
         style={({ pressed }) => [styles.crewCard, pressed && styles.pressed]}
       >
-        <View style={styles.crewIcon}><Text style={styles.crewIconText}>●●</Text></View>
+        <View style={styles.crewIcon}><Icon name="group" size={23} /></View>
         <View style={styles.crewCopy}>
           <Text style={styles.crewLabel}>Crew activity</Text>
           <Text style={styles.crewName}>{activeCrew?.name ?? "Start your first crew"}</Text>
           <Text style={styles.crewMeta}>{activeCrew ? `${activeCrew.members.length} members · 2 shared tasks` : "Invite friends and make plans without the group chat."}</Text>
         </View>
-        <Text style={styles.chevron}>›</Text>
+        <Icon name="chevron-right" size={20} />
       </Pressable>
     </AppScreen>
   );

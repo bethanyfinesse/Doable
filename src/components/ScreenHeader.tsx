@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Wordmark } from "@/components/Wordmark";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 interface ScreenHeaderProps {
   back?: boolean;
@@ -24,7 +25,7 @@ export function ScreenHeader({ back = true, onBack, rightLabel, onRightPress }: 
             style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
             onPress={onBack ?? (() => router.back())}
           >
-            <Text style={styles.backIcon}>‹</Text>
+            <Icon name="arrow-left" size={23} strokeWidth={2.2} />
           </Pressable>
         ) : null}
       </View>
@@ -63,19 +64,8 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
-    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-  },
-  backIcon: {
-    color: colors.ink,
-    fontSize: 32,
-    lineHeight: 34,
-    fontWeight: "500",
-    marginTop: -2,
   },
   textButton: {
     minHeight: 40,

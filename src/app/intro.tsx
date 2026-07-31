@@ -16,6 +16,7 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { Wordmark } from "@/components/Wordmark";
 import { useAppContext } from "@/context/AppContext";
 import { colors, fonts, radius, spacing, typography } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 const slides = [
   {
@@ -90,7 +91,7 @@ export default function IntroScreen() {
             onPress={() => activeIndex === 0 ? router.back() : goTo(activeIndex - 1)}
             style={styles.headerAction}
           >
-            <Text style={styles.headerActionText}>‹ Back</Text>
+            <View style={styles.backRow}><Icon name="arrow-left" size={17} /><Text style={styles.headerActionText}>Back</Text></View>
           </Pressable>
           <Wordmark size="small" centered />
           <Pressable accessibilityRole="button" onPress={finish} style={styles.headerAction}>
@@ -173,11 +174,11 @@ function SlideVisual({ slideKey, pose }: { slideKey: string; pose: MascotPose })
 }
 
 function MiniMatch({ tone, title, meta }: { tone: string; title: string; meta: string }) {
-  return <View style={[styles.miniMatch, { backgroundColor: tone }]}><View style={styles.miniIcon}><Text>♥</Text></View><View style={styles.miniCopy}><Text style={styles.miniTitle}>{title}</Text><Text style={styles.miniMeta}>{meta}</Text></View></View>;
+  return <View style={[styles.miniMatch, { backgroundColor: tone }]}><View style={styles.miniIcon}><Icon name="heart" size={18} color={colors.action} /></View><View style={styles.miniCopy}><Text style={styles.miniTitle}>{title}</Text><Text style={styles.miniMeta}>{meta}</Text></View></View>;
 }
 
 function ModeCard({ title, body, active = false }: { title: string; body: string; active?: boolean }) {
-  return <View style={[styles.modeCard, active && styles.modeCardActive]}><Text style={styles.modeTitle}>{title}</Text><Text style={styles.modeBody}>{body}</Text><Text style={styles.modeCheck}>{active ? "✓" : "○"}</Text></View>;
+  return <View style={[styles.modeCard, active && styles.modeCardActive]}><Text style={styles.modeTitle}>{title}</Text><Text style={styles.modeBody}>{body}</Text><Icon name={active ? "radio-selected" : "radio"} size={20} /></View>;
 }
 
 function ImpactStat({ value, label }: { value: string; label: string }) {
@@ -190,6 +191,7 @@ const styles = StyleSheet.create({
   header: { minHeight: 58, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerAction: { width: 88, minHeight: 44, justifyContent: "center" },
   headerActionText: { color: colors.ink, fontFamily: fonts.bold, fontSize: 13 },
+  backRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   skipText: { textAlign: "right", textDecorationLine: "underline" },
   slide: { flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   copy: { gap: spacing.sm },

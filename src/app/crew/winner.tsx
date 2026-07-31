@@ -10,6 +10,7 @@ import { StatePanel } from "@/components/StatePanel";
 import { useAppContext } from "@/context/AppContext";
 import { getOpportunityById } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 export default function CrewWinnerScreen() {
   const router = useRouter();
@@ -59,14 +60,14 @@ export default function CrewWinnerScreen() {
     <AppScreen contentStyle={styles.screen}>
       <ScreenHeader />
       <View style={styles.hero}>
-        <View style={styles.confettiRow}><Text style={styles.confetti}>✦</Text><Text style={styles.confetti}>●</Text><Text style={styles.confetti}>⌁</Text></View>
+        <View style={styles.confettiRow}><Icon name="sparkle" size={24} color={colors.action} /><Icon name="circle" size={15} color={colors.sun} /><Icon name="wave" size={24} color={colors.deep} /></View>
         <Text style={styles.eyebrow}>Poll complete</Text>
         <Text accessibilityRole="header" style={styles.title}>We have a winner!</Text>
         <Text style={styles.subtitle}>{activeCrew?.name ?? "Your crew"} picked the option with the most votes.</Text>
         <View style={styles.mascot}><Mascot pose="together-flag" size={140} /></View>
       </View>
       <OpportunityCard opportunity={winner} best selected voteCount={poll.votes[winner.id]} onPress={() => {}} />
-      <View style={styles.autoConfirm}><View style={styles.autoIcon}><Text style={styles.autoIconText}>✓</Text></View><View style={styles.autoCopy}><Text style={styles.autoTitle}>Ready for your crew</Text><Text style={styles.autoBody}>Review the details before the calendar hold is sent.</Text></View></View>
+      <View style={styles.autoConfirm}><View style={styles.autoIcon}><Icon name="check" size={18} color={colors.white} strokeWidth={2.3} /></View><View style={styles.autoCopy}><Text style={styles.autoTitle}>Ready for your crew</Text><Text style={styles.autoBody}>Review the details before the calendar hold is sent.</Text></View></View>
       <PrimaryButton onPress={() => { setSelectedOpportunity(winner); router.push({ pathname: "/crew/confirmation" } as never); }}>Review crew details</PrimaryButton>
     </AppScreen>
   );

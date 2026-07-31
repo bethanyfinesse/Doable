@@ -52,7 +52,7 @@ export default function SignupScreen() {
       <View style={styles.formCard}>
         <FormField
           label="Full name"
-          icon="○"
+          icon="user"
           value={name}
           onChangeText={setName}
           placeholder="Your name"
@@ -61,7 +61,7 @@ export default function SignupScreen() {
         />
         <FormField
           label="Email or phone"
-          icon="✉"
+          icon="mail"
           value={contact}
           onChangeText={setContact}
           placeholder="you@example.com"
@@ -80,8 +80,8 @@ export default function SignupScreen() {
       </View>
 
       <View style={styles.socialButtons}>
-        <OutlineButton icon="G" onPress={() => socialContinue("Google")}>Google</OutlineButton>
-        <OutlineButton icon="●" onPress={() => socialContinue("Apple")}>Apple</OutlineButton>
+        <OutlineButton icon="google" onPress={() => socialContinue("Google")}>Google</OutlineButton>
+        <OutlineButton icon="apple" onPress={() => socialContinue("Apple")}>Apple</OutlineButton>
       </View>
 
       <Pressable style={styles.login} onPress={() => socialContinue("Google")}>

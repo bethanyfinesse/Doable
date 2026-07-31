@@ -1,16 +1,18 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Mascot } from "@/components/Mascot";
+import { Icon, IconName } from "@/components/Icon";
 
 interface PreferenceCardProps {
   title: string;
   items: string[];
   tone: "purple" | "green";
-  icon: string;
+  icon: IconName;
   onPress: () => void;
 }
 
 export function PreferenceCard({ title, items, tone, icon, onPress }: PreferenceCardProps) {
-  const backgroundColor = tone === "purple" ? colors.lavenderSoft : colors.deepSoft;
+  const backgroundColor = tone === "purple" ? colors.belle : colors.grow;
   const accentColor = tone === "purple" ? colors.belleDeep : colors.deep;
 
   return (
@@ -21,7 +23,7 @@ export function PreferenceCard({ title, items, tone, icon, onPress }: Preference
     >
       <View style={styles.header}>
         <View style={[styles.iconBubble, { backgroundColor: accentColor }]}>
-          <Text style={styles.icon}>{icon}</Text>
+          <Icon name={icon} size={18} color={colors.white} strokeWidth={2.2} />
         </View>
         <Text style={styles.edit}>Edit</Text>
       </View>
@@ -34,6 +36,7 @@ export function PreferenceCard({ title, items, tone, icon, onPress }: Preference
           </View>
         ))}
       </View>
+      {tone === "purple" ? <View style={styles.mascot}><Mascot pose="belle-idle" size={62} /></View> : <View style={styles.flower}><Icon name="flower" size={52} /></View>}
     </Pressable>
   );
 }
@@ -43,10 +46,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 154,
     borderRadius: radius.lg,
-    borderWidth: 1.3,
-    borderColor: colors.grayLight,
+    borderWidth: 2,
+    borderColor: colors.ink,
     padding: spacing.md,
     gap: spacing.sm,
+    overflow: "hidden",
   },
   pressed: {
     opacity: 0.72,
@@ -64,11 +68,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  icon: {
-    color: colors.white,
-    fontWeight: "900",
-    fontSize: 14,
-  },
   edit: {
     fontFamily: fonts.bold,
     color: colors.inkSoft,
@@ -83,6 +82,7 @@ const styles = StyleSheet.create({
   },
   items: {
     gap: 5,
+    paddingLeft: 25,
   },
   itemRow: {
     flexDirection: "row",
@@ -101,4 +101,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "700",
   },
+  mascot: { position: "absolute", left: -12, bottom: -10 },
+  flower: { position: "absolute", right: -10, bottom: -10 },
 });

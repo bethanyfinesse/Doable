@@ -1,11 +1,12 @@
 import { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface OutlineButtonProps {
   children: ReactNode;
   onPress: () => void;
-  icon?: string;
+  icon?: IconName;
   disabled?: boolean;
 }
 
@@ -19,11 +20,11 @@ export function OutlineButton({ children, onPress, icon, disabled = false }: Out
     >
       {icon ? (
         <View style={styles.iconBubble}>
-          <Text style={styles.icon}>{icon}</Text>
+          <Icon name={icon} size={17} />
         </View>
       ) : null}
       <Text style={styles.label}>{children}</Text>
-      <Text style={styles.chevron}>›</Text>
+      <Icon name="chevron-right" size={20} strokeWidth={2.2} />
     </Pressable>
   );
 }
@@ -49,9 +50,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  icon: {
-    fontSize: 15,
-  },
   label: {
     flex: 1,
     fontFamily: fonts.strong,
@@ -59,13 +57,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontSize: 15,
     textAlign: "center",
-  },
-  chevron: {
-    color: colors.ink,
-    fontFamily: fonts.strong,
-    fontWeight: "900",
-    fontSize: 24,
-    lineHeight: 26,
   },
   pressed: {
     backgroundColor: colors.pale,

@@ -9,11 +9,12 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
 import { LocationPreference } from "@/types";
 import { colors, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
-const options: { value: LocationPreference; title: string; body: string; icon: string }[] = [
-  { value: "either", title: "Show me both", body: "Nearby and remote opportunities", icon: "⌖" },
-  { value: "nearby", title: "Nearby first", body: "Prioritize opportunities in my area", icon: "●" },
-  { value: "remote", title: "Remote first", body: "Help from wherever I am", icon: "⌂" },
+const options: { value: LocationPreference; title: string; body: string; icon: IconName }[] = [
+  { value: "either", title: "Show me both", body: "Nearby and remote opportunities", icon: "location" },
+  { value: "nearby", title: "Nearby first", body: "Prioritize opportunities in my area", icon: "location" },
+  { value: "remote", title: "Remote first", body: "Help from wherever I am", icon: "remote" },
 ];
 
 export default function LocationScreen() {
@@ -39,9 +40,9 @@ export default function LocationScreen() {
               onPress={() => setLocationPreference(option.value)}
               style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}
             >
-              <View style={styles.icon}><Text style={styles.iconText}>{option.icon}</Text></View>
+              <View style={styles.icon}><Icon name={option.icon} size={22} color={colors.deep} /></View>
               <View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.title}</Text><Text style={styles.optionBody}>{option.body}</Text></View>
-              <Text style={styles.radio}>{selected ? "●" : "○"}</Text>
+              <Icon name={selected ? "radio-selected" : "radio"} size={22} color={colors.deep} />
             </Pressable>
           );
         })}
@@ -60,10 +61,8 @@ const styles = StyleSheet.create({
   selected: { borderColor: colors.ink, backgroundColor: colors.deepSoft },
   pressed: { opacity: 0.72 },
   icon: { width: 42, height: 42, borderRadius: radius.sm, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
-  iconText: { color: colors.deep, fontSize: 18, fontWeight: "900" },
   optionCopy: { flex: 1 },
   optionTitle: { color: colors.ink, fontSize: 15, fontWeight: "900" },
   optionBody: { color: colors.inkSoft, fontSize: 11, marginTop: 3, fontWeight: "600" },
-  radio: { color: colors.deep, fontSize: 22 },
   action: { marginTop: "auto" },
 });

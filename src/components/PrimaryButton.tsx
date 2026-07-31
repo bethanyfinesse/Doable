@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, shadow, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface PrimaryButtonProps {
   children: ReactNode;
@@ -8,7 +9,7 @@ interface PrimaryButtonProps {
   small?: boolean;
   disabled?: boolean;
   loading?: boolean;
-  icon?: string;
+  icon?: IconName;
 }
 
 export function PrimaryButton({
@@ -17,7 +18,7 @@ export function PrimaryButton({
   small = false,
   disabled = false,
   loading = false,
-  icon = "→",
+  icon = "arrow-right",
 }: PrimaryButtonProps) {
   return (
     <Pressable
@@ -37,7 +38,7 @@ export function PrimaryButton({
         <>
           <Text style={[styles.label, small && styles.smallLabel]}>{children}</Text>
           <View style={[styles.arrow, small && styles.smallArrow]}>
-            <Text style={styles.arrowText}>{icon}</Text>
+            <Icon name={icon} size={small ? 19 : 22} strokeWidth={2.2} />
           </View>
         </>
       )}
@@ -89,13 +90,6 @@ const styles = StyleSheet.create({
   smallArrow: {
     width: 24,
     height: 24,
-  },
-  arrowText: {
-    color: colors.ink,
-    fontFamily: fonts.strong,
-    fontSize: 24,
-    lineHeight: 22,
-    fontWeight: "900",
   },
   pressed: {
     backgroundColor: colors.actionPressed,

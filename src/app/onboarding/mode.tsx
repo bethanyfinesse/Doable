@@ -7,25 +7,26 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, shadow, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 const options = [
   {
     label: "Just me",
-    icon: "●",
+    icon: "user" as IconName,
     description: "Find a quick match and book it instantly.",
     tone: colors.pink,
     action: "solo" as const,
   },
   {
     label: "Start a crew",
-    icon: "●●",
+    icon: "group" as IconName,
     description: "Invite friends, vote, and help together.",
     tone: colors.lavenderSoft,
     action: "create" as const,
   },
   {
     label: "Join a crew",
-    icon: "＋",
+    icon: "plus" as IconName,
     description: "Use an invite link or crew code.",
     tone: colors.deepSoft,
     action: "join" as const,
@@ -61,12 +62,12 @@ export default function ModeScreen() {
             onPress={() => select(option.action)}
             style={({ pressed }) => [styles.card, { backgroundColor: option.tone }, pressed && styles.pressed]}
           >
-            <View style={styles.iconBubble}><Text style={styles.icon}>{option.icon}</Text></View>
+            <View style={styles.iconBubble}><Icon name={option.icon} size={24} strokeWidth={2.1} /></View>
             <View style={styles.cardCopy}>
               <Text style={styles.cardTitle}>{option.label}</Text>
               <Text style={styles.cardBody}>{option.description}</Text>
             </View>
-            <View style={styles.arrow}><Text style={styles.arrowText}>→</Text></View>
+            <View style={styles.arrow}><Icon name="arrow-right" size={19} color={colors.white} strokeWidth={2.2} /></View>
           </Pressable>
         ))}
       </View>
@@ -106,7 +107,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.grayLight,
   },
-  icon: { color: colors.ink, fontSize: 17, fontWeight: "900" },
   cardCopy: { flex: 1, gap: 4 },
   cardTitle: { color: colors.ink, fontSize: 18, fontWeight: "900" },
   cardBody: { color: colors.inkSoft, fontSize: 13, lineHeight: 18, fontWeight: "600" },
@@ -118,7 +118,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  arrowText: { color: colors.white, fontWeight: "900", fontSize: 18 },
   note: {
     color: colors.inkSoft,
     fontSize: 11,

@@ -10,6 +10,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 export default function JoinCrewScreen() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function JoinCrewScreen() {
         <Mascot pose="belle-community" size={98} />
       </View>
       <View style={styles.card}>
-        <View style={styles.codeIcon}><Text style={styles.codeIconText}>#</Text></View>
+        <View style={styles.codeIcon}><Icon name="code" size={34} color={colors.belleDeep} strokeWidth={2} /></View>
         <FormField
           label="Invite code or link"
           value={code}

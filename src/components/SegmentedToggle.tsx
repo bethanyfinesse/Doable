@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface SegmentedToggleProps {
-  options: { label: string; value: string; icon?: string }[];
+  options: { label: string; value: string; icon?: IconName }[];
   value: string;
   onChange: (value: string) => void;
 }
@@ -24,7 +25,7 @@ export function SegmentedToggle({ options, value, onChange }: SegmentedTogglePro
             ]}
             onPress={() => onChange(option.value)}
           >
-            <Text style={styles.icon}>{option.icon ?? (option.value === "solo" ? "●" : "●●")}</Text>
+            <Icon name={option.icon ?? (option.value === "solo" ? "user" : "group")} size={17} strokeWidth={2.1} />
             <Text style={styles.label}>{option.label}</Text>
           </Pressable>
         );
@@ -59,12 +60,6 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     color: colors.ink,
     fontSize: 14,
-  },
-  icon: {
-    fontFamily: fonts.strong,
-    color: colors.ink,
-    fontSize: 11,
-    fontWeight: "900",
   },
   pressed: {
     opacity: 0.7,

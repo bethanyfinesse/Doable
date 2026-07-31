@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Opportunity } from "@/types";
 import { colors, fonts, radius, shadow, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface Props {
   opportunity: Opportunity;
@@ -13,19 +14,19 @@ interface Props {
   onToggleSaved?: () => void;
 }
 
-const iconByOpportunity: Record<string, string> = {
-  "pack-food": "🛍",
-  "tutor-student": "📖",
-  "sort-donations": "📦",
-  "encouragement-notes": "✉",
-  "care-kits": "🎁",
-  "walk-dog": "🐾",
-  "beach-cleanup": "♻",
-  "garden-day": "🌱",
-  "food-bank-shift": "🥫",
-  "drive-senior": "🚗",
-  "meal-kit-delivery": "🍱",
-  "design-poster": "✎",
+const iconByOpportunity: Record<string, IconName> = {
+  "pack-food": "food-bag",
+  "tutor-student": "book",
+  "sort-donations": "donation-box",
+  "encouragement-notes": "note",
+  "care-kits": "gift",
+  "walk-dog": "dog",
+  "beach-cleanup": "recycle",
+  "garden-day": "plant",
+  "food-bank-shift": "food-can",
+  "drive-senior": "driving",
+  "meal-kit-delivery": "meal",
+  "design-poster": "design",
 };
 
 const cardTone = {
@@ -53,7 +54,7 @@ export function OpportunityCard({
   saved = false,
   onToggleSaved,
 }: Props) {
-  const backgroundColor = cardTone[opportunity.color];
+  const backgroundColor = opportunity.id === "pack-food" ? colors.action : opportunity.id === "tutor-student" ? colors.belle : opportunity.id === "sort-donations" ? colors.deepSoft : cardTone[opportunity.color];
 
   return (
     <Pressable
@@ -68,7 +69,7 @@ export function OpportunityCard({
     >
       <View style={styles.topRow}>
         <View style={styles.iconWrap}>
-          <Text style={styles.icon}>{iconByOpportunity[opportunity.id] ?? "♥"}</Text>
+          <Icon name={iconByOpportunity[opportunity.id] ?? "heart"} size={38} strokeWidth={1.5} />
         </View>
         <View style={styles.info}>
           <View style={styles.titleRow}>
@@ -88,15 +89,15 @@ export function OpportunityCard({
           }}
           style={[styles.selection, selected && styles.selectionActive]}
         >
-          {selected ? <Text style={styles.selectionCheck}>✓</Text> : <Text style={styles.heart}>{saved ? "♥" : "♡"}</Text>}
+          <Icon name={selected ? "check" : "heart"} size={17} color={selected ? colors.white : colors.ink} strokeWidth={saved ? 2.8 : 1.7} />
         </Pressable>
       </View>
 
       <View style={styles.metaRow}>
-        <Text style={styles.meta}>◷ {formatDuration(opportunity.durationMinutes)}</Text>
-        <Text style={styles.meta}>● {opportunity.skill === "Just time" ? "Anyone can" : opportunity.skill}</Text>
-        <Text style={styles.meta}>♥ {opportunity.cause}</Text>
-        <Text style={styles.meta}>{opportunity.remote ? "⌂ Remote" : "⌖ In person"}</Text>
+        <Meta icon="duration" text={formatDuration(opportunity.durationMinutes)} />
+        <Meta icon="user" text={opportunity.skill === "Just time" ? "Anyone can" : opportunity.skill} />
+        <Meta icon="heart" text={opportunity.cause} />
+        <Meta icon={opportunity.remote ? "remote" : "location"} text={opportunity.remote ? "Remote" : "In person"} />
       </View>
 
       {typeof progress === "number" ? (
@@ -111,13 +112,17 @@ export function OpportunityCard({
   );
 }
 
+function Meta({ icon, text }: { icon: IconName; text: string }) {
+  return <View style={styles.meta}><Icon name={icon} size={12} strokeWidth={1.9} /><Text style={styles.metaText}>{text}</Text></View>;
+}
+
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    padding: spacing.md,
+    padding: spacing.sm,
     borderWidth: 2,
     borderColor: colors.ink,
-    gap: spacing.md,
+    gap: spacing.sm,
     ...shadow.card,
   },
   highlighted: {
@@ -134,17 +139,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   iconWrap: {
-    width: 58,
-    height: 58,
+    width: 62,
+    height: 62,
     borderRadius: radius.md,
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.ink,
     alignItems: "center",
     justifyContent: "center",
-  },
-  icon: {
-    fontSize: 27,
   },
   info: {
     flex: 1,
@@ -193,29 +195,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
     borderColor: colors.ink,
   },
-  selectionCheck: {
-    fontFamily: fonts.strong,
-    color: colors.white,
-    fontWeight: "900",
-  },
-  heart: {
-    color: colors.ink,
-    fontSize: 18,
-    lineHeight: 19,
-  },
   metaRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 6,
   },
   meta: {
-    fontFamily: fonts.bold,
-    color: colors.ink,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
     backgroundColor: "rgba(255,255,255,0.72)",
     borderRadius: radius.pill,
     overflow: "hidden",
     paddingHorizontal: 8,
     paddingVertical: 4,
+  },
+  metaText: {
+    fontFamily: fonts.bold,
+    color: colors.ink,
     fontSize: 10,
     fontWeight: "800",
   },

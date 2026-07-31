@@ -1,9 +1,10 @@
 import { StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface FormFieldProps extends TextInputProps {
   label: string;
-  icon?: string;
+  icon?: IconName;
   helper?: string;
 }
 
@@ -12,7 +13,7 @@ export function FormField({ label, icon, helper, style, ...props }: FormFieldPro
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.inputShell}>
-        {icon ? <Text style={styles.icon}>{icon}</Text> : null}
+        {icon ? <Icon name={icon} size={19} strokeWidth={2} /> : null}
         <TextInput
           placeholderTextColor={colors.gray}
           {...props}
@@ -44,10 +45,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-  },
-  icon: {
-    color: colors.ink,
-    fontSize: 17,
   },
   input: {
     fontFamily: fonts.body,

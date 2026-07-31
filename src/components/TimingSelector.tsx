@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 interface TimingSelectorProps<T extends string> {
   options: readonly T[];
@@ -8,13 +9,13 @@ interface TimingSelectorProps<T extends string> {
   title?: string;
 }
 
-const labels: Record<string, { title: string; description: string; icon: string; tone: string }> = {
-  "right-now": { title: "Right now", description: "Find something for today", icon: "ϟ", tone: colors.pink },
-  today: { title: "Today", description: "See today’s open spots", icon: "☀", tone: "#FFF2C4" },
-  "this-week": { title: "This week", description: "Plan something this week", icon: "▦", tone: colors.lavenderSoft },
-  "next-week": { title: "Next week", description: "Plan ahead together", icon: "▦", tone: colors.deepSoft },
-  "next-month": { title: "Next month", description: "Something bigger", icon: "▦", tone: colors.pink },
-  custom: { title: "Custom", description: "Choose dates or times", icon: "☷", tone: "#FFF4D7" },
+const labels: Record<string, { title: string; description: string; icon: IconName; tone: string }> = {
+  "right-now": { title: "Right now", description: "Find something for today", icon: "lightning", tone: colors.action },
+  today: { title: "Today", description: "See today’s open spots", icon: "sun", tone: colors.canvas },
+  "this-week": { title: "This week", description: "Plan something this week", icon: "calendar", tone: colors.canvas },
+  "next-week": { title: "Next week", description: "Plan ahead together", icon: "calendar", tone: colors.deepSoft },
+  "next-month": { title: "Next month", description: "Something bigger", icon: "calendar", tone: colors.action },
+  custom: { title: "Custom", description: "Choose dates or times", icon: "custom-date", tone: colors.canvas },
 };
 
 export function TimingSelector<T extends string>({
@@ -32,7 +33,7 @@ export function TimingSelector<T extends string>({
           const content = labels[option] ?? {
             title: option.replace(/-/g, " "),
             description: "Choose this timing",
-            icon: "○",
+            icon: "clock" as IconName,
             tone: colors.white,
           };
           return (
@@ -49,15 +50,9 @@ export function TimingSelector<T extends string>({
               ]}
             >
               <View style={styles.iconBubble}>
-                <Text style={styles.icon}>{content.icon}</Text>
+                <Icon name={content.icon} size={21} strokeWidth={2} />
               </View>
-              <View style={styles.copy}>
-                <Text style={styles.title}>{content.title}</Text>
-                <Text style={styles.description}>{content.description}</Text>
-              </View>
-              <View style={[styles.radio, active && styles.radioActive]}>
-                {active ? <View style={styles.radioDot} /> : null}
-              </View>
+              <Text style={styles.title}>{content.title}</Text>
             </Pressable>
           );
         })}
@@ -77,18 +72,20 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   container: {
-    gap: spacing.xs,
+    flexDirection: "row",
+    gap: 6,
   },
   card: {
-    minHeight: 66,
-    borderRadius: radius.md,
-    borderWidth: 1.3,
-    borderColor: colors.grayLight,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    flexDirection: "row",
+    flex: 1,
+    minHeight: 78,
+    borderRadius: radius.sm,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
+    paddingHorizontal: 4,
+    paddingVertical: spacing.xs,
     alignItems: "center",
-    gap: spacing.sm,
+    justifyContent: "center",
+    gap: 5,
   },
   active: {
     borderColor: colors.ink,
@@ -98,51 +95,18 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   iconBubble: {
-    width: 38,
-    height: 38,
+    width: 30,
+    height: 30,
     borderRadius: radius.sm,
     backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
-  icon: {
-    color: colors.ink,
-    fontSize: 18,
-    fontWeight: "900",
-  },
-  copy: {
-    flex: 1,
-  },
   title: {
     fontFamily: fonts.strong,
     color: colors.ink,
     fontWeight: "900",
-    fontSize: 14,
-  },
-  description: {
-    fontFamily: fonts.bold,
-    color: colors.inkSoft,
-    fontWeight: "600",
-    fontSize: 11,
-    marginTop: 2,
-  },
-  radio: {
-    width: 20,
-    height: 20,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.white,
-  },
-  radioActive: {
-    backgroundColor: colors.ink,
-  },
-  radioDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.white,
+    fontSize: 10,
+    textAlign: "center",
   },
 });

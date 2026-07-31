@@ -9,6 +9,7 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { Icon, IconName } from "@/components/Icon";
 
 export default function SoloConfirmScreen() {
   const router = useRouter();
@@ -60,7 +61,7 @@ export default function SoloConfirmScreen() {
 
       <View style={styles.optionsCard}>
         <ToggleRow
-          icon="▦"
+          icon="calendar"
           title="Add to calendar"
           subtitle="Get a reminder on your next free day."
           value={calendar}
@@ -68,7 +69,7 @@ export default function SoloConfirmScreen() {
         />
         <View style={styles.divider} />
         <ToggleRow
-          icon="♢"
+          icon="notification"
           title="Send me a reminder"
           subtitle="We’ll nudge you before it starts."
           value={reminder}
@@ -92,7 +93,7 @@ function ToggleRow({
   value,
   onValueChange,
 }: {
-  icon: string;
+  icon: IconName;
   title: string;
   subtitle: string;
   value: boolean;
@@ -100,7 +101,7 @@ function ToggleRow({
 }) {
   return (
     <View style={styles.toggleRow}>
-      <View style={styles.toggleIcon}><Text style={styles.toggleIconText}>{icon}</Text></View>
+      <View style={styles.toggleIcon}><Icon name={icon} size={20} color={colors.deep} /></View>
       <View style={styles.toggleCopy}>
         <Text style={styles.toggleTitle}>{title}</Text>
         <Text style={styles.toggleSubtitle}>{subtitle}</Text>

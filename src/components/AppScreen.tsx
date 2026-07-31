@@ -45,8 +45,8 @@ export function AppScreen({
   );
 
   const screen = (
-    <SafeAreaView style={[styles.container, { backgroundColor }]} edges={["top", "left", "right"]}>
-      <View style={styles.shell}>{main}</View>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <View style={[styles.shell, { backgroundColor }]}>{main}</View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
   );
@@ -71,12 +71,14 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    backgroundColor: colors.canvasAlt,
   },
   shell: {
     flex: 1,
     width: "100%",
-    maxWidth: 520,
+    maxWidth: 430,
     alignSelf: "center",
+    overflow: "hidden",
   },
   body: {
     flexGrow: 1,
@@ -91,7 +93,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     width: "100%",
-    maxWidth: 520,
+    maxWidth: 430,
     alignSelf: "center",
     backgroundColor: colors.canvas,
   },
