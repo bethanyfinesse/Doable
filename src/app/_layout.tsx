@@ -9,6 +9,7 @@ import { useFonts } from "expo-font";
 import { Text, TextInput } from "react-native";
 import { AppProvider } from "@/context/AppContext";
 import { colors, fonts } from "@/theme/tokens";
+import "@/global.css";
 
 type ComponentWithDefaults = {
   defaultProps?: { style?: object | object[] };
@@ -39,7 +40,7 @@ export default function RootLayout() {
 
   return (
     <AppProvider>
-      <StatusBar style="dark" backgroundColor={colors.canvas} />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerShown: false,

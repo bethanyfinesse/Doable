@@ -6,7 +6,7 @@ import { OnboardingProgress } from "@/components/OnboardingProgress";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, radius, spacing, typography } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
 
 export default function OnboardingCompleteScreen() {
@@ -47,9 +47,9 @@ const styles = StyleSheet.create({
   hero: { alignItems: "center", gap: spacing.sm },
   title: { ...typography.title, textAlign: "center" },
   subtitle: { ...typography.body, textAlign: "center", maxWidth: 360 },
-  summary: { backgroundColor: colors.sun, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.md, gap: spacing.xs },
-  row: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.pale },
-  check: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.deepSoft, alignItems: "center", justifyContent: "center" },
+  summary: { backgroundColor: colors.sun, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
+  row: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: border.hairline, borderTopColor: colors.pale },
+  check: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.deepSoft, alignItems: "center", justifyContent: "center" },
   rowCopy: { flex: 1 },
   label: { color: colors.gray, fontSize: 9, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.6 },
   value: { color: colors.ink, fontSize: 13, fontWeight: "800", marginTop: 3 },

@@ -30,7 +30,7 @@ export function StatePanel({ title, body, pose = "belle-heart", actionLabel, onA
 }
 
 const styles = StyleSheet.create({
-  panel: { borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.lg, alignItems: "center", gap: spacing.sm },
+  panel: { borderRadius: radius.lg, padding: spacing.xl, alignItems: "center", gap: spacing.sm },
   title: { ...typography.heading, textAlign: "center" },
   body: { ...typography.body, textAlign: "center", fontSize: 13, lineHeight: 18 },
 });

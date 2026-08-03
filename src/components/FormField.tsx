@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { border, colors, control, fonts, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 interface FormFieldProps extends TextInputProps {
@@ -8,14 +9,18 @@ interface FormFieldProps extends TextInputProps {
   helper?: string;
 }
 
-export function FormField({ label, icon, helper, style, ...props }: FormFieldProps) {
+export function FormField({ label, icon, helper, style, onFocus, onBlur, editable = true, ...props }: FormFieldProps) {
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, !editable && styles.disabled]}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.inputShell}>
+      <View style={[styles.inputShell, focused && styles.inputShellFocused]}>
         {icon ? <Icon name={icon} size={19} strokeWidth={2} /> : null}
         <TextInput
           placeholderTextColor={colors.gray}
+          editable={editable}
+          onFocus={(event) => { setFocused(true); onFocus?.(event); }}
+          onBlur={(event) => { setFocused(false); onBlur?.(event); }}
           {...props}
           style={[styles.input, style]}
         />
@@ -36,9 +41,9 @@ const styles = StyleSheet.create({
     fontWeight: "900",
   },
   inputShell: {
-    minHeight: 56,
+    minHeight: control.buttonHeight,
     backgroundColor: colors.white,
-    borderWidth: 1.5,
+    borderWidth: border.default,
     borderColor: colors.grayLight,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
@@ -46,10 +51,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
   },
+  inputShellFocused: {
+    borderColor: colors.belleDeep,
+    borderWidth: border.selected,
+  },
   input: {
     fontFamily: fonts.body,
     flex: 1,
-    minHeight: 54,
+    minHeight: control.buttonHeight - 2,
     color: colors.ink,
     fontSize: 16,
     fontWeight: "700",
@@ -59,5 +68,8 @@ const styles = StyleSheet.create({
     color: colors.gray,
     fontSize: 11,
     fontWeight: "600",
+  },
+  disabled: {
+    opacity: interaction.disabledOpacity,
   },
 });

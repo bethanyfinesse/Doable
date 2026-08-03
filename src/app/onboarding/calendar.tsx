@@ -68,8 +68,6 @@ const styles = StyleSheet.create({
   calendarCard: {
     backgroundColor: colors.deepSoft,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
     padding: spacing.lg,
     gap: spacing.lg,
   },
@@ -86,7 +84,7 @@ const styles = StyleSheet.create({
   calendarBody: { color: colors.inkSoft, fontSize: 12, lineHeight: 17, fontWeight: "600", maxWidth: 240, marginTop: 3 },
   points: { gap: spacing.sm },
   pointRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  pointIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  pointIcon: { width: 30, height: 30, borderRadius: radius.pill, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   pointLabel: { color: colors.ink, fontWeight: "800", fontSize: 13 },
   actions: { marginTop: "auto", gap: spacing.sm },
   security: { color: colors.gray, fontSize: 10, fontWeight: "700", textAlign: "center" },

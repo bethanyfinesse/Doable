@@ -37,9 +37,7 @@ export function MatchReason({ reasons, tone = "sun", title = "Why it fits" }: Ma
 const styles = StyleSheet.create({
   container: {
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-    padding: spacing.sm,
+    padding: spacing.md,
     gap: spacing.xs,
   },
   heading: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -49,10 +47,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(255,255,255,0.62)",
-    borderRadius: radius.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingRight: spacing.sm,
+    paddingVertical: 3,
   },
   text: { fontFamily: fonts.bold, color: colors.ink, fontSize: 10, fontWeight: "800" },
 });

@@ -1,30 +1,35 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Icon } from "@/components/Icon";
 import { Mascot } from "@/components/Mascot";
 import { MatchFlowHeader } from "@/components/MatchFlowHeader";
-import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useAppContext } from "@/context/AppContext";
-import { colors, fonts, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing, typography } from "@/theme/tokens";
 import { Mode } from "@/types";
+import { TextButton } from "@/components/TextButton";
 
 export default function MatchModeScreen() {
   const router = useRouter();
   const { mode, setMode, activeCrew } = useAppContext();
+  const { height, width } = useWindowDimensions();
+  const compact = width < 360 || height < 740;
   const choose = (value: Mode) => setMode(value);
   const continueSolo = () => { setMode("solo"); router.push("/match/time" as never); };
 
   return (
-    <AppScreen scroll={false} contentStyle={styles.screen}>
+    <AppScreen
+      contentStyle={styles.screen}
+      footer={mode !== "crew" || activeCrew ? <PrimaryButton onPress={() => router.push("/match/time" as never)}>Continue</PrimaryButton> : undefined}
+    >
       <MatchFlowHeader step={1} />
       <View style={styles.hero}>
         <View style={styles.copy}>
-          <Text accessibilityRole="header" style={styles.title}>How do you{`\n`}want to help?</Text>
+          <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]}>How do you{`\n`}want to help?</Text>
           <Text style={styles.body}>Choose the context for this search.</Text>
         </View>
-        <Mascot pose={mode === "solo" ? "dooey-wave" : "together-wave"} size={118} />
+        <Mascot pose={mode === "solo" ? "dooey-wave" : "together-wave"} size={compact ? 98 : 112} />
       </View>
 
       <View accessibilityRole="radiogroup" style={styles.options}>
@@ -35,13 +40,11 @@ export default function MatchModeScreen() {
       {mode === "crew" && !activeCrew ? (
         <View style={styles.missingCrew}>
           <Text style={styles.missingTitle}>You need a crew for this search.</Text>
-          <OutlineButton icon="group" onPress={() => router.push({ pathname: "/onboarding/create-crew", params: { returnTo: "/match/time" } } as never)}>Start a Crew</OutlineButton>
-          <OutlineButton icon="code" onPress={() => router.push({ pathname: "/onboarding/join-crew", params: { returnTo: "/match/time" } } as never)}>Join a Crew</OutlineButton>
-          <Pressable onPress={continueSolo} style={styles.textAction}><Text style={styles.textActionLabel}>Continue with Just Me</Text></Pressable>
+          <PrimaryButton small icon="group" onPress={() => router.push({ pathname: "/onboarding/create-crew", params: { returnTo: "/match/time" } } as never)}>Start a Crew</PrimaryButton>
+          <TextButton onPress={() => router.push({ pathname: "/onboarding/join-crew", params: { returnTo: "/match/time" } } as never)}>Join with a code</TextButton>
+          <TextButton onPress={continueSolo}>Continue with Just Me</TextButton>
         </View>
-      ) : (
-        <View style={styles.action}><PrimaryButton onPress={() => router.push("/match/time" as never)}>Continue</PrimaryButton></View>
-      )}
+      ) : null}
     </AppScreen>
   );
 }
@@ -57,22 +60,20 @@ function ModeOption({ title, body, icon, tone, selected, onPress }: { title: str
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.lg, paddingBottom: spacing.lg },
-  hero: { minHeight: 165, flexDirection: "row", alignItems: "flex-end", overflow: "hidden" },
+  screen: { gap: spacing.lg, paddingBottom: spacing.sm },
+  hero: { minHeight: 144, flexDirection: "row", alignItems: "flex-end", paddingTop: spacing.xs },
   copy: { flex: 1, gap: spacing.xs, zIndex: 1 },
   title: { ...typography.title, fontSize: 38, lineHeight: 38 },
+  compactTitle: { fontSize: 34, lineHeight: 35 },
   body: { ...typography.body, fontSize: 13 },
   options: { gap: spacing.sm },
-  option: { minHeight: 104, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.ink, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  selected: { borderWidth: 3, transform: [{ scale: 1.01 }] },
-  pressed: { opacity: 0.75 },
+  option: { minHeight: 104, borderRadius: radius.lg, borderWidth: border.default, borderColor: colors.ink, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  selected: { borderWidth: border.selected, transform: [{ scale: 1.01 }] },
+  pressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
   icon: { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.canvas, alignItems: "center", justifyContent: "center" },
   optionCopy: { flex: 1, gap: 3 },
   optionTitle: { fontFamily: fonts.strong, color: colors.ink, fontSize: 18, fontWeight: "900" },
   optionBody: { fontFamily: fonts.bold, color: colors.inkSoft, fontSize: 11, lineHeight: 15, fontWeight: "700" },
-  action: { marginTop: "auto" },
-  missingCrew: { marginTop: "auto", gap: spacing.xs, backgroundColor: colors.deepSoft, borderWidth: 1.5, borderColor: colors.ink, borderRadius: radius.lg, padding: spacing.sm },
+  missingCrew: { marginTop: "auto", gap: spacing.xs, backgroundColor: colors.deepSoft, borderRadius: radius.lg, padding: spacing.lg },
   missingTitle: { fontFamily: fonts.strong, color: colors.ink, fontSize: 13, textAlign: "center", marginBottom: 2 },
-  textAction: { minHeight: 40, alignItems: "center", justifyContent: "center" },
-  textActionLabel: { fontFamily: fonts.strong, color: colors.ink, fontSize: 12, textDecorationLine: "underline" },
 });

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 interface ChipProps {
@@ -52,18 +52,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
-    borderWidth: 1.5,
+    borderWidth: border.default,
     borderColor: colors.ink,
   },
   compact: {
     minHeight: 34,
     paddingVertical: 4,
     paddingHorizontal: spacing.xs,
-    borderWidth: 1,
+    borderWidth: border.default,
     gap: 5,
   },
   selected: {
     backgroundColor: colors.sun,
+    borderWidth: border.selected,
   },
   unselected: {
     backgroundColor: colors.white,
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   pressed: {
-    opacity: 0.72,
-    transform: [{ scale: 0.98 }],
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
 });

@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Opportunity } from "@/types";
-import { colors, fonts, radius, shadow, spacing } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
+import { formatDuration } from "@/utils/formatters";
 
 interface Props {
   opportunity: Opportunity;
@@ -38,13 +39,6 @@ const cardTone = {
   pink: "#FFE6EF",
 };
 
-function formatDuration(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  if (minutes === 60) return "1 hour";
-  if (minutes % 60 === 0) return `${minutes / 60} hours`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-}
-
 export function OpportunityCard({
   opportunity,
   onPress,
@@ -67,34 +61,42 @@ export function OpportunityCard({
       style={({ pressed }) => [
         styles.card,
         { backgroundColor },
-        (best || selected) && styles.highlighted,
+        !onPress && styles.staticCard,
+        best && styles.featured,
+        selected && styles.highlighted,
         pressed && styles.pressed,
       ]}
     >
       <View style={styles.topRow}>
-        <View style={styles.iconWrap}>
+        <View style={[styles.iconWrap, best && styles.featuredIcon]}>
           <Icon name={iconByOpportunity[opportunity.id] ?? "heart"} size={38} strokeWidth={1.5} />
         </View>
         <View style={styles.info}>
           <View style={styles.titleRow}>
-            <Text style={styles.title} numberOfLines={2}>{opportunity.title}</Text>
+            <Text style={[styles.title, best && styles.featuredTitle]} numberOfLines={2}>{opportunity.title}</Text>
             {best ? <Text style={styles.bestBadge}>Best match</Text> : null}
           </View>
           <Text style={styles.subtitle}>{opportunity.organization}</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={saved ? `Remove ${opportunity.title} from saved opportunities` : `Save ${opportunity.title}`}
-          disabled={!onToggleSaved || selected}
-          hitSlop={8}
-          onPress={(event) => {
-            event.stopPropagation();
-            onToggleSaved?.();
-          }}
-          style={[styles.selection, selected && styles.selectionActive]}
-        >
-          <Icon name={selected ? "check" : "heart"} size={17} color={selected ? colors.white : colors.ink} strokeWidth={saved ? 2.8 : 1.7} />
-        </Pressable>
+        {selected ? (
+          <View accessibilityLabel="Selected" style={[styles.selection, styles.selectionActive]}>
+            <Icon name="check" size={17} color={colors.white} strokeWidth={2.4} />
+          </View>
+        ) : onToggleSaved ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={saved ? `Remove ${opportunity.title} from saved opportunities` : `Save ${opportunity.title}`}
+            accessibilityState={{ selected: saved }}
+            hitSlop={8}
+            onPress={(event) => {
+              event.stopPropagation();
+              onToggleSaved();
+            }}
+            style={({ pressed }) => [styles.selection, saved && styles.saved, pressed && styles.selectionPressed]}
+          >
+            <Icon name="heart" size={17} color={saved ? colors.actionPressed : colors.ink} strokeWidth={saved ? 2.8 : 1.7} />
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.metaRow}>
@@ -131,18 +133,22 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
     padding: spacing.sm,
-    borderWidth: 2,
-    borderColor: colors.ink,
+    borderWidth: 0,
     gap: spacing.sm,
-    ...shadow.card,
+  },
+  featured: {
+    padding: spacing.md,
+    marginBottom: spacing.xxs,
+    minHeight: 174,
   },
   highlighted: {
     borderColor: colors.ink,
-    borderWidth: 2,
+    borderWidth: border.selected,
   },
+  staticCard: { ...Platform.select({ web: { boxShadow: "none" }, default: { elevation: 0, shadowOpacity: 0 } }) },
   pressed: {
-    opacity: 0.78,
-    transform: [{ scale: 0.992 }],
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
   topRow: {
     flexDirection: "row",
@@ -154,10 +160,13 @@ const styles = StyleSheet.create({
     height: 62,
     borderRadius: radius.md,
     backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
+    borderWidth: 0,
     alignItems: "center",
     justifyContent: "center",
+  },
+  featuredIcon: {
+    width: 74,
+    height: 74,
   },
   info: {
     flex: 1,
@@ -172,6 +181,10 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     fontSize: 17,
     lineHeight: 20,
+  },
+  featuredTitle: {
+    fontSize: 21,
+    lineHeight: 24,
   },
   subtitle: {
     fontFamily: fonts.bold,
@@ -199,13 +212,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: border.hairline,
     borderColor: colors.grayLight,
   },
   selectionActive: {
     backgroundColor: colors.ink,
     borderColor: colors.ink,
   },
+  saved: { borderWidth: border.selected, borderColor: colors.ink, backgroundColor: colors.blush },
+  selectionPressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
   metaRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -215,11 +230,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    backgroundColor: "rgba(255,255,255,0.72)",
-    borderRadius: radius.pill,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingRight: 7,
+    paddingVertical: 2,
   },
   metaText: {
     fontFamily: fonts.bold,
@@ -231,7 +243,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderTopWidth: 1,
+    borderTopWidth: border.hairline,
     borderTopColor: "rgba(19,35,27,0.25)",
     paddingTop: spacing.xs,
   },
@@ -254,7 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: "rgba(255,255,255,0.85)",
     overflow: "hidden",
-    borderWidth: 1,
+    borderWidth: border.hairline,
     borderColor: colors.ink,
   },
   progressFill: {

@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
-import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, radius, spacing, typography } from "@/theme/tokens";
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -35,7 +35,7 @@ export function ConfirmDialog({ visible, title, body, confirmLabel, onConfirm, o
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(16,23,19,0.45)", alignItems: "center", justifyContent: "center", padding: spacing.lg },
-  dialog: { width: "100%", maxWidth: 420, backgroundColor: colors.canvas, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.ink, padding: spacing.lg, gap: spacing.md },
+  dialog: { width: "100%", maxWidth: 420, backgroundColor: colors.canvas, borderRadius: radius.lg, borderWidth: border.selected, borderColor: colors.ink, padding: spacing.lg, gap: spacing.md },
   title: { ...typography.heading },
   body: { ...typography.body, fontSize: 14, lineHeight: 20 },
   actions: { gap: spacing.sm },

@@ -51,10 +51,10 @@ export default function SoloSuccessScreen() {
 const styles = StyleSheet.create({
   screen: { gap: spacing.lg, justifyContent: "center" },
   successHero: { alignItems: "center", gap: spacing.sm, position: "relative", paddingTop: spacing.lg },
-  check: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.deep, alignItems: "center", justifyContent: "center" },
+  check: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.deep, alignItems: "center", justifyContent: "center" },
   title: { ...typography.title, textAlign: "center", fontSize: 29, lineHeight: 32 },
   subtitle: { ...typography.body, textAlign: "center", fontSize: 13 },
-  mascot: { marginTop: spacing.xs, height: 125 },
+  mascot: { marginTop: spacing.xs, minHeight: 132 },
   calendarPill: {
     borderRadius: radius.md,
     backgroundColor: colors.deepSoft,
@@ -62,8 +62,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.grow,
   },
   calendarIcon: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   calendarCopy: { flex: 1 },

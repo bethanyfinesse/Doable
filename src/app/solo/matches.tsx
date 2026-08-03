@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Mascot } from "@/components/Mascot";
@@ -12,6 +12,8 @@ import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
 import { colors, spacing, typography } from "@/theme/tokens";
 import { ContextStrip } from "@/components/ContextStrip";
+import { TextButton } from "@/components/TextButton";
+import { formatDuration, formatTiming } from "@/utils/formatters";
 
 export default function SoloMatchesScreen() {
   const router = useRouter();
@@ -32,7 +34,7 @@ export default function SoloMatchesScreen() {
         <ScreenHeader />
         <StatePanel title="No exact matches yet" body="Your selections are saved. Try giving us a little more time or a different window." pose="dooey-stopwatch" tone="green" actionLabel="Change time" onAction={() => router.replace("/match/time" as never)} secondaryLabel="Change timing" onSecondary={() => router.replace("/match/timing" as never)} />
         <OutlineButton onPress={() => { setTimeAmount(240); router.replace("/solo/matches" as never); }}>See broader matches</OutlineButton>
-        <Pressable onPress={() => router.replace("/home" as never)} style={styles.homeAction}><Text style={styles.homeActionText}>Return Home</Text></Pressable>
+        <TextButton onPress={() => router.replace("/home" as never)}>Return home</TextButton>
       </AppScreen>
     );
   }
@@ -50,8 +52,8 @@ export default function SoloMatchesScreen() {
 
       <ContextStrip
         items={[
-          { icon: "duration", label: `${timeAmount} min` },
-          { icon: "clock", label: timing.replace(/-/g, " ") },
+          { icon: "duration", label: formatDuration(timeAmount) },
+          { icon: "clock", label: formatTiming(timing) },
           { icon: "user", label: "Just me" },
         ]}
         onEdit={() => router.push("/match/mode" as never)}
@@ -83,13 +85,11 @@ export default function SoloMatchesScreen() {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.lg },
-  headingRow: { minHeight: 130, flexDirection: "row", alignItems: "flex-end", overflow: "hidden" },
+  headingRow: { minHeight: 130, flexDirection: "row", alignItems: "flex-end" },
   headingCopy: { flex: 1, gap: spacing.xs },
   eyebrow: { color: colors.deep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
   title: { ...typography.title, fontSize: 42, lineHeight: 40 },
   highlight: { backgroundColor: colors.action },
   subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
   cards: { gap: spacing.sm },
-  homeAction: { minHeight: 42, alignItems: "center", justifyContent: "center" },
-  homeActionText: { color: colors.ink, fontSize: 12, fontWeight: "900", textDecorationLine: "underline" },
 });

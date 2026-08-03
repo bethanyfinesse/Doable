@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Mascot } from "@/components/Mascot";
@@ -13,6 +13,8 @@ import { getMatches } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
 import { ContextStrip } from "@/components/ContextStrip";
+import { TextButton } from "@/components/TextButton";
+import { formatDuration, formatTiming } from "@/utils/formatters";
 
 export default function CrewMatchesScreen() {
   const router = useRouter();
@@ -25,7 +27,7 @@ export default function CrewMatchesScreen() {
         <ScreenHeader />
         <StatePanel title="No crew-size matches yet" body="Your selections are saved. Try another time window or adjust this search." pose="together-flag" tone="purple" actionLabel="Change time" onAction={() => router.replace("/match/time" as never)} secondaryLabel="Change timing" onSecondary={() => router.replace("/match/timing" as never)} />
         <OutlineButton onPress={() => { setTimeAmount(240); router.replace("/crew/matches" as never); }}>See broader matches</OutlineButton>
-        <Pressable onPress={() => router.replace("/home" as never)} style={styles.homeAction}><Text style={styles.homeActionText}>Return Home</Text></Pressable>
+        <TextButton onPress={() => router.replace("/home" as never)}>Return home</TextButton>
       </AppScreen>
     );
   }
@@ -43,8 +45,8 @@ export default function CrewMatchesScreen() {
 
       <ContextStrip
         items={[
-          { icon: "duration", label: `${timeAmount} min` },
-          { icon: "calendar", label: timing.replace(/-/g, " ") },
+          { icon: "duration", label: formatDuration(timeAmount) },
+          { icon: "calendar", label: formatTiming(timing) },
           { icon: "group", label: `${activeCrew?.members.length ?? 1} people` },
         ]}
         onEdit={() => router.push("/match/mode" as never)}
@@ -88,7 +90,7 @@ export default function CrewMatchesScreen() {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.lg },
-  headingRow: { minHeight: 140, flexDirection: "row", alignItems: "flex-end", overflow: "hidden" },
+  headingRow: { minHeight: 140, flexDirection: "row", alignItems: "flex-end" },
   headingCopy: { flex: 1, gap: spacing.xs },
   eyebrow: { color: colors.belleDeep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
   title: { ...typography.title, fontSize: 42, lineHeight: 40 },
@@ -104,6 +106,4 @@ const styles = StyleSheet.create({
   },
   criteriaText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
   cards: { gap: spacing.sm },
-  homeAction: { minHeight: 42, alignItems: "center", justifyContent: "center" },
-  homeActionText: { color: colors.ink, fontSize: 12, fontWeight: "900", textDecorationLine: "underline" },
 });

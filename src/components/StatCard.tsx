@@ -29,8 +29,7 @@ export function StatCard({ label, value, icon = "sparkle", tone = "purple" }: St
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    borderWidth: 1.2,
-    borderColor: colors.grayLight,
+    borderWidth: 0,
     padding: spacing.md,
     flex: 1,
     minHeight: 128,

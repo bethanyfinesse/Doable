@@ -8,7 +8,7 @@ import { OpportunityCard } from "@/components/OpportunityCard";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, radius, spacing, typography } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 import { StatePanel } from "@/components/StatePanel";
 
@@ -128,8 +128,6 @@ const styles = StyleSheet.create({
   optionsCard: {
     backgroundColor: colors.deepSoft,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.ink,
     padding: spacing.md,
   },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
@@ -138,6 +136,6 @@ const styles = StyleSheet.create({
   toggleCopy: { flex: 1 },
   toggleTitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
   toggleSubtitle: { color: colors.gray, fontSize: 10, lineHeight: 14, fontWeight: "600", marginTop: 2 },
-  divider: { height: 1, backgroundColor: colors.grayLight, marginVertical: spacing.xs },
+  divider: { height: border.hairline, backgroundColor: colors.grayLight, marginVertical: spacing.xs },
   note: { color: colors.gray, fontSize: 10, textAlign: "center", fontWeight: "700" },
 });

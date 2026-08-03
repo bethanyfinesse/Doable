@@ -3,12 +3,14 @@ import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { BottomNav } from "@/components/BottomNav";
 import { Icon, IconName } from "@/components/Icon";
+import { IconButton } from "@/components/IconButton";
 import { Mascot } from "@/components/Mascot";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { TextButton } from "@/components/TextButton";
 import { Wordmark } from "@/components/Wordmark";
 import { useAppContext } from "@/context/AppContext";
 import { getOpportunityById } from "@/data/mockData";
-import { colors, fonts, radius, spacing, typography } from "@/theme/tokens";
+import { colors, fonts, interaction, radius, spacing, typography } from "@/theme/tokens";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -58,12 +60,10 @@ export default function HomeScreen() {
         : null;
 
   return (
-    <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
+    <AppScreen footer={<BottomNav />} footerFlush contentStyle={styles.screen}>
       <View style={styles.topBar}>
         <Wordmark size="small" />
-        <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={() => router.push("/profile" as never)} style={({ pressed }) => [styles.profileButton, pressed && styles.pressed]}>
-          <Icon name="profile" size={20} strokeWidth={2.1} />
-        </Pressable>
+        <IconButton icon="profile" accessibilityLabel="Open profile" tone="pink" onPress={() => router.push("/profile" as never)} />
       </View>
 
       <View style={styles.hero}>
@@ -71,9 +71,9 @@ export default function HomeScreen() {
           {name ? <Text style={styles.eyebrow}>Hi, {name.split(" ")[0]}</Text> : null}
           <Text accessibilityRole="header" style={styles.title}>Ready to help?</Text>
           <Text style={styles.subtitle}>We’ll turn the time you have into something useful.</Text>
-          <View style={styles.heroAction}><PrimaryButton onPress={findMatch}>Find a match</PrimaryButton></View>
+          <View style={styles.heroAction}><PrimaryButton small onPress={findMatch}>Find a match</PrimaryButton></View>
         </View>
-        <View style={styles.mascot}><Mascot pose={mode === "solo" ? "dooey-wave" : "together-wave"} size={mode === "solo" ? 155 : 128} /></View>
+        <View style={styles.mascot}><Mascot pose={mode === "solo" ? "dooey-wave" : "together-wave"} size={mode === "solo" ? 128 : 108} /></View>
         <View style={styles.burst}><Icon name="burst" size={40} color={colors.action} strokeWidth={2.6} /></View>
       </View>
 
@@ -92,7 +92,7 @@ export default function HomeScreen() {
         <View style={[styles.statusCard, { backgroundColor: activeStatus.tone }]}>
           <View style={styles.statusIcon}><Icon name={activeStatus.icon} size={24} /></View>
           <View style={styles.statusCopy}><Text style={styles.statusTitle}>{activeStatus.title}</Text><Text style={styles.statusBody}>{activeStatus.body}</Text></View>
-          <Pressable accessibilityRole="button" onPress={() => router.push(activeStatus.route as never)} style={styles.statusAction}><Text style={styles.statusActionText}>{activeStatus.action}</Text><Icon name="chevron-right" size={16} /></Pressable>
+          <View style={styles.statusAction}><TextButton icon="chevron-right" onPress={() => router.push(activeStatus.route as never)}>{activeStatus.action}</TextButton></View>
         </View>
       ) : null}
 
@@ -107,7 +107,7 @@ export default function HomeScreen() {
           <View style={styles.modeIcon}><Icon name={mode === "solo" ? "user" : "group"} size={24} /></View>
           <Text style={styles.sectionEyebrow}>Helping as</Text>
           <Text style={styles.modeTitle}>{mode === "solo" ? "Just Me" : activeCrew?.name ?? "My Crew"}</Text>
-          <Pressable accessibilityRole="button" onPress={switchMode} style={styles.switchButton}><Text style={styles.switchText}>Switch</Text></Pressable>
+          <TextButton centered={false} onPress={switchMode}>Switch</TextButton>
         </View>
       </View>
     </AppScreen>
@@ -127,24 +127,23 @@ function formatTiming(timing: string) {
 const styles = StyleSheet.create({
   screen: { gap: spacing.md, paddingBottom: spacing.lg },
   topBar: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  profileButton: { width: 38, height: 38, borderRadius: radius.pill, backgroundColor: colors.action, borderWidth: 1.5, borderColor: colors.ink, alignItems: "center", justifyContent: "center" },
-  pressed: { opacity: 0.72, transform: [{ scale: 0.985 }] },
-  hero: { minHeight: 250, backgroundColor: colors.sun, borderRadius: 36, borderWidth: 2, borderColor: colors.ink, padding: spacing.lg, paddingBottom: spacing.md, overflow: "hidden", position: "relative", justifyContent: "flex-end" },
+  pressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
+  hero: { minHeight: 270, backgroundColor: colors.sun, borderRadius: radius.xl, padding: spacing.lg, position: "relative", justifyContent: "flex-end", overflow: "hidden" },
   heroCopy: { width: "100%", gap: spacing.xs, zIndex: 3 },
   eyebrow: { fontFamily: fonts.strong, color: colors.deep, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.6 },
-  title: { ...typography.title, width: "68%", fontSize: 39, lineHeight: 40 },
-  subtitle: { ...typography.body, width: "68%", color: colors.ink, fontSize: 12, lineHeight: 17, marginBottom: spacing.xs },
-  heroAction: { width: "100%", marginTop: spacing.xs },
-  mascot: { position: "absolute", right: -35, bottom: -18 },
+  title: { ...typography.title, width: "64%", fontSize: 44, lineHeight: 43 },
+  subtitle: { ...typography.body, width: "62%", color: colors.ink, fontSize: 12, lineHeight: 17, marginBottom: spacing.xs },
+  heroAction: { width: "62%", marginTop: spacing.xs },
+  mascot: { position: "absolute", right: 0, bottom: 24 },
   burst: { position: "absolute", right: 18, top: 18 },
-  quickRepeat: { minHeight: 76, backgroundColor: colors.action, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.ink, padding: spacing.sm, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  quickRepeat: { minHeight: 76, backgroundColor: colors.action, borderRadius: radius.lg, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
   quickIcon: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.canvas, alignItems: "center", justifyContent: "center" },
   quickCopy: { flex: 1, gap: 2 },
   sectionEyebrow: { fontFamily: fonts.bold, color: colors.inkSoft, fontSize: 9, textTransform: "uppercase", letterSpacing: 0.6, fontWeight: "900" },
   quickTitle: { fontFamily: fonts.strong, color: colors.ink, fontSize: 12, lineHeight: 16, fontWeight: "900" },
   quickAction: { alignItems: "center", gap: 2 },
   quickActionText: { fontFamily: fonts.bold, color: colors.ink, fontSize: 9, fontWeight: "900" },
-  statusCard: { minHeight: 86, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.sm, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  statusCard: { minHeight: 86, borderRadius: radius.lg, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
   statusIcon: { width: 42, height: 42, borderRadius: radius.sm, backgroundColor: colors.canvas, alignItems: "center", justifyContent: "center" },
   statusCopy: { flex: 1, gap: 2 },
   statusTitle: { fontFamily: fonts.strong, color: colors.ink, fontSize: 14, fontWeight: "900" },
@@ -152,16 +151,14 @@ const styles = StyleSheet.create({
   statusAction: { minHeight: 40, alignItems: "center", justifyContent: "center" },
   statusActionText: { fontFamily: fonts.strong, color: colors.ink, fontSize: 10, fontWeight: "900" },
   lowerRow: { flexDirection: "row", gap: spacing.sm },
-  impactPreview: { flex: 1.35, minHeight: 150, backgroundColor: colors.deep, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.ink, padding: spacing.md, justifyContent: "space-between" },
+  impactPreview: { flex: 1.35, minHeight: 150, backgroundColor: colors.deep, borderRadius: radius.lg, padding: spacing.md, justifyContent: "space-between" },
   impactHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   stats: { flexDirection: "row", gap: spacing.lg },
   stat: { fontFamily: fonts.display, color: colors.white, fontSize: 27, lineHeight: 30 },
   statLabel: { fontFamily: fonts.bold, color: colors.deepSoft, fontSize: 9, fontWeight: "800" },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   impactLink: { fontFamily: fonts.strong, color: colors.white, fontSize: 10, fontWeight: "900" },
-  modeContext: { flex: 1, minHeight: 150, backgroundColor: colors.lavenderSoft, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.ink, padding: spacing.md, alignItems: "flex-start", justifyContent: "space-between" },
+  modeContext: { flex: 1, minHeight: 150, backgroundColor: colors.lavenderSoft, borderRadius: radius.lg, padding: spacing.md, alignItems: "flex-start", justifyContent: "space-between" },
   modeIcon: { width: 42, height: 42, borderRadius: radius.sm, backgroundColor: colors.belle, alignItems: "center", justifyContent: "center" },
   modeTitle: { fontFamily: fonts.strong, color: colors.ink, fontSize: 13, lineHeight: 16, fontWeight: "900" },
-  switchButton: { minHeight: 30, justifyContent: "center" },
-  switchText: { fontFamily: fonts.strong, color: colors.ink, fontSize: 10, textDecorationLine: "underline" },
 });

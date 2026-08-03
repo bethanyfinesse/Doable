@@ -7,7 +7,7 @@ import { InlineAlert } from "@/components/InlineAlert";
 import { Mascot } from "@/components/Mascot";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, interaction, radius, spacing, typography } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 export default function SettingsScreen() {
@@ -24,7 +24,7 @@ export default function SettingsScreen() {
     locationPreference,
   } = useAppContext();
   const [expanded, setExpanded] = useState<"account" | "privacy" | "accessibility" | null>(null);
-  const [confirming, setConfirming] = useState<"logout" | "delete" | "reset" | null>(null);
+  const [confirming, setConfirming] = useState<"logout" | "delete" | null>(null);
 
   const clearAccount = () => {
     resetDemo();
@@ -72,23 +72,17 @@ export default function SettingsScreen() {
         <SettingRow icon="lock" label="Privacy" value="How Doable uses your information" onPress={() => setExpanded(expanded === "privacy" ? null : "privacy")} />
         {expanded === "privacy" ? <View style={styles.inlineInfo}><InlineAlert title="Your choices power matching">Doable uses your selections to rank opportunities. Calendar and location preferences can be disconnected anytime.</InlineAlert></View> : null}
         <SettingRow icon="arrow-right" label="Log out" value="Return to the welcome screen" onPress={() => setConfirming("logout")} />
-        <Pressable onPress={() => setConfirming("delete")} style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Delete account" onPress={() => setConfirming("delete")} style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}>
           <View style={[styles.iconBubble, styles.resetIconBubble]}><Icon name="close" size={18} color={colors.red} /></View>
           <Text style={styles.resetText}>Delete account</Text>
         </Pressable>
-        {__DEV__ ? (
-          <Pressable onPress={() => setConfirming("reset")} style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}>
-            <View style={[styles.iconBubble, styles.resetIconBubble]}><Icon name="reset" size={18} color={colors.red} /></View>
-            <Text style={styles.resetText}>Reset demo</Text>
-          </Pressable>
-        ) : null}
       </View>
 
       <ConfirmDialog
         visible={confirming !== null}
-        title={confirming === "delete" ? "Delete your account?" : confirming === "reset" ? "Reset the demo?" : "Log out?"}
-        body={confirming === "delete" ? "This removes your profile, preferences, crew, bookings, and impact from this device." : confirming === "reset" ? "This clears all demo progress and shows the first-launch experience again." : "Your local demo data will be cleared and you’ll return to the welcome screen."}
-        confirmLabel={confirming === "delete" ? "Delete account" : confirming === "reset" ? "Reset demo" : "Log out"}
+        title={confirming === "delete" ? "Delete your account?" : "Log out?"}
+        body={confirming === "delete" ? "This removes your profile, preferences, crew, bookings, and impact from this device." : "Your local demo data will be cleared and you’ll return to the welcome screen."}
+        confirmLabel={confirming === "delete" ? "Delete account" : "Log out"}
         destructive
         onCancel={() => setConfirming(null)}
         onConfirm={clearAccount}
@@ -132,10 +126,10 @@ const styles = StyleSheet.create({
   heroCopy: { flex: 1, gap: spacing.xs },
   title: { ...typography.title },
   subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
-  group: { backgroundColor: colors.pale, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, overflow: "hidden" },
+  group: { backgroundColor: colors.pale, borderRadius: radius.lg, overflow: "hidden" },
   groupTitle: { color: colors.gray, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xs },
-  row: { minHeight: 66, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.pale },
-  pressed: { opacity: 0.65 },
+  row: { minHeight: 66, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: border.hairline, borderTopColor: colors.grayLight },
+  pressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
   iconBubble: { width: 38, height: 38, borderRadius: radius.sm, backgroundColor: colors.lavenderSoft, alignItems: "center", justifyContent: "center" },
   icon: { color: colors.belleDeep, fontSize: 16, fontWeight: "900" },
   rowCopy: { flex: 1 },
@@ -143,7 +137,7 @@ const styles = StyleSheet.create({
   value: { color: colors.gray, fontSize: 10, fontWeight: "600", marginTop: 2 },
   chevron: { color: colors.ink, fontSize: 24, lineHeight: 25, fontWeight: "900" },
   toggleLabel: { flex: 1 },
-  resetRow: { minHeight: 66, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.pale },
+  resetRow: { minHeight: 66, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: border.hairline, borderTopColor: colors.grayLight },
   resetIconBubble: { backgroundColor: colors.blush },
   resetIcon: { color: colors.red, fontSize: 17, fontWeight: "900" },
   resetText: { color: colors.red, fontSize: 13, fontWeight: "900" },

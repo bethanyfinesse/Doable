@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
 
 interface TimeSelectorProps {
@@ -21,7 +21,7 @@ export function TimeSelector({ selection, onSelect, showLabel = true, onCustomPr
   return (
     <View style={styles.wrapper}>
       {showLabel ? <Text style={styles.heading}>How much time do you have?</Text> : null}
-      <View style={styles.container}>
+      <View accessibilityRole="radiogroup" style={styles.container}>
         <View style={styles.track} />
         {options.map((option) => {
           const selected = option.value === 90 ? ![15, 30, 60, 240].includes(selection) : selection === option.value;
@@ -61,8 +61,9 @@ const styles = StyleSheet.create({
   container: {
     position: "relative",
     flexDirection: "row",
-    gap: 3,
+    gap: 5,
     alignItems: "center",
+    justifyContent: "space-between",
   },
   track: {
     position: "absolute",
@@ -75,10 +76,10 @@ const styles = StyleSheet.create({
   option: {
     flex: 1,
     minWidth: 0,
-    maxWidth: 58,
+    maxWidth: 56,
     aspectRatio: 1,
     borderRadius: radius.pill,
-    borderWidth: 1.5,
+    borderWidth: border.default,
     borderColor: colors.grayLight,
     backgroundColor: colors.white,
     alignItems: "center",
@@ -87,12 +88,13 @@ const styles = StyleSheet.create({
   selected: {
     backgroundColor: colors.action,
     borderColor: colors.ink,
-    borderWidth: 2,
-    transform: [{ scale: 1.06 }],
+    borderWidth: border.selected,
+    transform: [{ scale: 1.05 }],
   },
-  check: { position: "absolute", top: 2, right: 2, width: 17, height: 17, borderRadius: 9, backgroundColor: colors.ink, alignItems: "center", justifyContent: "center" },
+  check: { position: "absolute", top: -3, right: -2, width: 18, height: 18, borderRadius: radius.pill, backgroundColor: colors.ink, borderWidth: border.default, borderColor: colors.white, alignItems: "center", justifyContent: "center" },
   pressed: {
-    opacity: 0.7,
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
   topLabel: {
     fontFamily: fonts.strong,
@@ -102,7 +104,7 @@ const styles = StyleSheet.create({
     fontWeight: "900",
   },
   customLabel: {
-    fontSize: 10,
+    fontSize: 9,
   },
   bottomLabel: {
     fontFamily: fonts.bold,

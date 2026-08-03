@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, shadow, spacing } from "@/theme/tokens";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { border, colors, control, fonts, interaction, radius, shadow, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 interface PrimaryButtonProps {
@@ -23,35 +23,30 @@ export function PrimaryButton({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
       disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         small && styles.small,
-        pressed && !disabled && styles.pressed,
-        disabled && styles.disabled,
+        pressed && !disabled && !loading && styles.pressed,
+        (disabled || loading) && styles.disabled,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color={colors.ink} />
-      ) : (
-        <>
-          <Text style={[styles.label, small && styles.smallLabel]}>{children}</Text>
-          <View style={[styles.arrow, small && styles.smallArrow]}>
-            <Icon name={icon} size={small ? 19 : 22} strokeWidth={2.2} />
-          </View>
-        </>
-      )}
+      <Text style={[styles.label, small && styles.smallLabel]}>{children}</Text>
+      <View style={[styles.arrow, small && styles.smallArrow]}>
+        {loading ? <ActivityIndicator color={colors.ink} size="small" /> : <Icon name={icon} size={small ? 19 : 22} strokeWidth={2.2} />}
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 58,
+    minHeight: control.buttonHeight,
     backgroundColor: colors.action,
     borderRadius: radius.pill,
-    borderWidth: 2,
+    borderWidth: border.selected,
     borderColor: colors.ink,
     paddingLeft: spacing.lg,
     paddingRight: spacing.md,
@@ -63,7 +58,7 @@ const styles = StyleSheet.create({
     ...shadow.button,
   },
   small: {
-    minHeight: 46,
+    minHeight: control.minTouch,
     paddingLeft: spacing.md,
   },
   label: {
@@ -94,9 +89,12 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: colors.actionPressed,
     transform: [{ translateY: 1 }, { scale: 0.995 }],
-    shadowOpacity: 0.05,
+    ...Platform.select({ web: { boxShadow: `0 2px 0 ${colors.ink}` }, default: { shadowOpacity: 0.05 } }),
   },
   disabled: {
-    opacity: 0.48,
+    backgroundColor: colors.grayLight,
+    opacity: interaction.disabledOpacity,
+    ...Platform.select({ web: { boxShadow: "none" }, default: { shadowOpacity: 0 } }),
+    transform: [{ translateY: 3 }],
   },
 });

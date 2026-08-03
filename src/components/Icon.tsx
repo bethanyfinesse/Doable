@@ -24,7 +24,7 @@ export interface IconProps {
 export function Icon({ name, size = 24, className, color = doablePalette.ink, strokeWidth = 1.8 }: IconProps) {
   const common = { fill: "none", stroke: color, strokeWidth, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" className={className} accessibilityElementsHidden>
+    <Svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
       <G {...common}>{renderIcon(name, color)}</G>
     </Svg>
   );
@@ -33,7 +33,7 @@ export function Icon({ name, size = 24, className, color = doablePalette.ink, st
 export function PollIndicator({ progress, color = doablePalette.yellow }: { progress: number; color?: string }) {
   const value = Math.max(4, Math.min(96, progress));
   return (
-    <Svg width="100%" height={14} viewBox="0 0 100 14" preserveAspectRatio="none" accessibilityElementsHidden>
+    <Svg width="100%" height={14} viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden>
       <Rect x="1" y="1" width="98" height="12" rx="6" fill={doablePalette.white} stroke={doablePalette.ink} strokeWidth="1.5" />
       <Rect x="2.5" y="2.5" width={value} height="9" rx="4.5" fill={color} />
     </Svg>

@@ -3,20 +3,21 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Mascot, MascotPose } from "@/components/Mascot";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { Wordmark } from "@/components/Wordmark";
 import { useAppContext } from "@/context/AppContext";
-import { colors, fonts, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing, typography } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
+import { TextButton } from "@/components/TextButton";
 
 const slides = [
   {
@@ -82,19 +83,23 @@ export default function IntroScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
       <View style={[styles.shell, { width: pageWidth }]}> 
         <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={activeIndex === 0 ? "Back to welcome" : "Previous introduction page"}
-            onPress={() => activeIndex === 0 ? router.back() : goTo(activeIndex - 1)}
-            style={styles.headerAction}
+            onPress={() => {
+              if (activeIndex > 0) goTo(activeIndex - 1);
+              else if (router.canGoBack()) router.back();
+              else router.replace("/welcome" as never);
+            }}
+            style={({ pressed }) => [styles.headerAction, pressed && styles.pressed]}
           >
             <View style={styles.backRow}><Icon name="arrow-left" size={17} /><Text style={styles.headerActionText}>Back</Text></View>
           </Pressable>
           <Wordmark size="small" centered />
-          <Pressable accessibilityRole="button" onPress={finish} style={styles.headerAction}>
+          <Pressable accessibilityRole="button" onPress={finish} style={({ pressed }) => [styles.headerAction, pressed && styles.pressed]}>
             <Text style={[styles.headerActionText, styles.skipText]}>Skip</Text>
           </Pressable>
         </View>
@@ -129,7 +134,7 @@ export default function IntroScreen() {
                 accessibilityLabel={`Introduction page ${index + 1} of ${slides.length}`}
                 accessibilityState={{ selected: index === activeIndex }}
                 onPress={() => goTo(index)}
-                style={styles.dotTarget}
+                style={({ pressed }) => [styles.dotTarget, pressed && styles.pressed]}
               >
                 <View style={[styles.dot, index === activeIndex && styles.activeDot]} />
               </Pressable>
@@ -139,9 +144,7 @@ export default function IntroScreen() {
             {activeIndex === slides.length - 1 ? (replaying ? "Back to Doable" : "Create my account") : "Continue"}
           </PrimaryButton>
           {activeIndex === slides.length - 1 && !replaying ? (
-            <Pressable accessibilityRole="button" onPress={finish} style={styles.loginAction}>
-              <Text style={styles.loginText}>Log in instead</Text>
-            </Pressable>
+            <TextButton onPress={finish}>Log in instead</TextButton>
           ) : null}
         </View>
       </View>
@@ -203,23 +206,22 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.xs },
   dots: { flexDirection: "row", justifyContent: "center" },
   dotTarget: { width: 32, height: 36, alignItems: "center", justifyContent: "center" },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.grayLight },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.grayLight },
   activeDot: { width: 22, backgroundColor: colors.ink },
-  loginAction: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  loginText: { color: colors.ink, fontFamily: fonts.bold, textDecorationLine: "underline", fontSize: 13 },
+  pressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
   timePills: { flexDirection: "row", gap: 6, flexWrap: "wrap", justifyContent: "center" },
-  timePill: { backgroundColor: colors.white, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.ink, paddingHorizontal: 13, paddingVertical: 9 },
-  timePillActive: { backgroundColor: colors.action },
+  timePill: { backgroundColor: colors.white, borderRadius: radius.pill, borderWidth: border.default, borderColor: colors.ink, paddingHorizontal: 13, paddingVertical: 9 },
+  timePillActive: { backgroundColor: colors.action, borderWidth: border.selected },
   timePillText: { color: colors.ink, fontFamily: fonts.strong, fontSize: 11 },
   matchStack: { width: "100%", gap: spacing.xs },
-  miniMatch: { minHeight: 64, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.sm, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  miniIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  miniMatch: { minHeight: 64, borderRadius: radius.md, padding: spacing.sm, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  miniIcon: { width: 38, height: 38, borderRadius: radius.pill, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   miniCopy: { flex: 1 },
   miniTitle: { color: colors.ink, fontFamily: fonts.strong, fontSize: 13 },
   miniMeta: { color: colors.inkSoft, fontFamily: fonts.bold, fontSize: 9, marginTop: 3 },
   modeRow: { flexDirection: "row", gap: spacing.sm, width: "100%" },
-  modeCard: { flex: 1, minHeight: 120, borderRadius: radius.lg, backgroundColor: colors.lavenderSoft, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.md, gap: 4 },
-  modeCardActive: { backgroundColor: colors.pink },
+  modeCard: { flex: 1, minHeight: 120, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: border.default, borderColor: colors.ink, padding: spacing.md, gap: spacing.xxs },
+  modeCardActive: { backgroundColor: colors.action, borderWidth: border.selected },
   modeTitle: { color: colors.ink, fontFamily: fonts.strong, fontSize: 16 },
   modeBody: { color: colors.inkSoft, fontSize: 11 },
   modeCheck: { color: colors.deep, fontFamily: fonts.strong, fontSize: 20, marginTop: "auto" },

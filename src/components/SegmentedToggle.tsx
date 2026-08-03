@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { border, colors, interaction, fonts, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 interface SegmentedToggleProps {
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     backgroundColor: colors.white,
     borderRadius: radius.pill,
-    borderWidth: 1.5,
+    borderWidth: border.default,
     borderColor: colors.ink,
     padding: 3,
   },
@@ -54,6 +54,8 @@ const styles = StyleSheet.create({
   },
   selected: {
     backgroundColor: colors.action,
+    borderWidth: border.selected,
+    borderColor: colors.ink,
   },
   label: {
     fontFamily: fonts.strong,
@@ -62,6 +64,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   pressed: {
-    opacity: 0.7,
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
 });

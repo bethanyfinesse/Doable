@@ -6,9 +6,10 @@ import { OpportunityCard } from "@/components/OpportunityCard";
 import { StatePanel } from "@/components/StatePanel";
 import { StatCard } from "@/components/StatCard";
 import { Wordmark } from "@/components/Wordmark";
+import { IconButton } from "@/components/IconButton";
 import { useAppContext } from "@/context/AppContext";
 import { getOpportunityById } from "@/data/mockData";
-import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing, typography } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
 
 export default function ProfileScreen() {
@@ -24,17 +25,10 @@ export default function ProfileScreen() {
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
-    <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
+    <AppScreen footer={<BottomNav />} footerFlush contentStyle={styles.screen}>
       <View style={styles.topBar}>
         <Wordmark size="small" />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open settings"
-          onPress={() => router.push({ pathname: "/settings" } as any)}
-          style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
-        >
-          <Icon name="settings" size={19} />
-        </Pressable>
+        <IconButton icon="settings" accessibilityLabel="Open settings" onPress={() => router.push({ pathname: "/settings" } as any)} />
       </View>
 
       <View style={styles.profileHeader}>
@@ -102,7 +96,7 @@ export default function ProfileScreen() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={activeCrew ? `Open ${activeCrew.name} crew options` : "Start your first crew"}
-        onPress={() => router.push({ pathname: activeCrew ? "/home" : "/onboarding/create-crew" } as any)}
+        onPress={() => router.push({ pathname: activeCrew ? "/crew" : "/onboarding/create-crew" } as any)}
         style={({ pressed }) => [styles.crewCard, pressed && styles.pressed]}
       >
         <View style={styles.crewIcon}><Icon name="group" size={23} /></View>
@@ -120,12 +114,10 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { gap: spacing.lg },
   topBar: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  settingsButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, borderWidth: 1.3, borderColor: colors.grayLight, alignItems: "center", justifyContent: "center" },
-  settingsIcon: { color: colors.ink, fontSize: 18 },
-  pressed: { opacity: 0.65, transform: [{ scale: 0.97 }] },
+  pressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
   profileHeader: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.lavender, borderWidth: 2, borderColor: colors.ink, alignItems: "center", justifyContent: "center" },
-  avatarText: { color: colors.ink, fontSize: 26, fontWeight: "900" },
+  avatar: { width: 64, height: 64, borderRadius: radius.pill, backgroundColor: colors.lavender, borderWidth: border.selected, borderColor: colors.ink, alignItems: "center", justifyContent: "center" },
+  avatarText: { color: colors.ink, fontFamily: fonts.strong, fontSize: 26, fontWeight: "900" },
   profileCopy: { flex: 1, gap: 3 },
   name: { ...typography.heading, fontSize: 23 },
   member: { color: colors.gray, fontSize: 11, fontWeight: "700" },
@@ -138,9 +130,9 @@ const styles = StyleSheet.create({
   impactIcon: { color: colors.sun, fontSize: 52, fontWeight: "900", marginLeft: spacing.md },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   sectionTitle: { color: colors.ink, fontSize: 19, fontWeight: "900" },
-  savedCount: { minWidth: 26, height: 26, borderRadius: 13, overflow: "hidden", backgroundColor: colors.pink, color: colors.ink, textAlign: "center", lineHeight: 26, fontSize: 11, fontWeight: "900" },
+  savedCount: { minWidth: 26, height: 26, borderRadius: radius.pill, overflow: "hidden", backgroundColor: colors.pink, color: colors.ink, textAlign: "center", lineHeight: 26, fontSize: 11, fontWeight: "900" },
   activityList: { gap: spacing.sm },
-  crewCard: { backgroundColor: colors.lavenderSoft, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.grayLight, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  crewCard: { backgroundColor: colors.lavenderSoft, borderRadius: radius.lg, padding: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.sm },
   crewIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.belle, alignItems: "center", justifyContent: "center" },
   crewIconText: { color: colors.ink, fontSize: 12, fontWeight: "900" },
   crewCopy: { flex: 1 },

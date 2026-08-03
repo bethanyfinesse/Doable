@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { StatePanel } from "@/components/StatePanel";
 import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
-import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, interaction, radius, spacing, typography } from "@/theme/tokens";
 import { Icon, PollIndicator } from "@/components/Icon";
 
 export default function CrewVotingScreen() {
@@ -45,7 +45,7 @@ export default function CrewVotingScreen() {
   }
 
   return (
-    <AppScreen footer={<BottomNav />} contentStyle={styles.screen}>
+    <AppScreen footer={<BottomNav />} footerFlush contentStyle={styles.screen}>
       <ScreenHeader />
       <View style={styles.headingRow}>
         <View style={styles.headingCopy}>
@@ -58,9 +58,10 @@ export default function CrewVotingScreen() {
       <View style={styles.cards}>
         {matches.map((item) => {
           const votes = poll?.votes[item.id] ?? 0;
+          const selected = selectedId === item.id;
           return (
-            <Pressable accessibilityRole="radio" accessibilityState={{ selected: selectedId === item.id, disabled: hasVoted }} key={item.id} onPress={() => { if (!hasVoted) setSelectedId(item.id); }} style={[styles.pollCard, selectedId === item.id && styles.pollSelected, { backgroundColor: indexTone(item.color) }]}>
-              <Icon name={selectedId === item.id ? "radio-selected" : "radio"} size={23} color={selectedId === item.id ? colors.belleDeep : colors.ink} />
+            <Pressable accessibilityRole="radio" accessibilityState={{ selected, disabled: hasVoted }} key={item.id} disabled={hasVoted} onPress={() => setSelectedId(item.id)} style={({ pressed }) => [styles.pollCard, selected && styles.pollSelected, hasVoted && styles.pollDisabled, pressed && styles.pollPressed]}>
+              <Icon name={selected ? "radio-selected" : "radio"} size={23} color={selected ? colors.ink : colors.gray} />
               <View style={styles.pollCopy}><Text style={styles.pollTitle}>{item.title}</Text><Text style={styles.pollOrg}>{item.organization}</Text><View style={styles.pollDetails}><Icon name="calendar" size={12} /><Text style={styles.pollSmall}>This week</Text><Icon name="duration" size={12} /><Text style={styles.pollSmall}>{Math.max(1, Math.round(item.durationMinutes / 60))}h</Text></View><PollIndicator progress={(votes / memberCount) * 100} color={item.color === "belle" ? colors.belle : item.color === "grow" ? colors.grow : colors.sun} /></View>
               <View style={styles.votes}><Text style={styles.voteText}>{votes} votes</Text></View>
             </Pressable>
@@ -68,7 +69,7 @@ export default function CrewVotingScreen() {
         })}
       </View>
 
-      <View style={styles.message}><Mascot pose="belle-sign" size={85} /><Text style={styles.messageText}>{hasVoted ? "Thanks for voting!" : "Once voting ends, the winning option will be added to everyone’s calendar."}</Text><Mascot pose="dooey-flag" size={88} /></View>
+      <View style={styles.message}><Text style={styles.messageText}>{hasVoted ? "Thanks for voting!" : "Once voting ends, the winning option will be added to everyone’s calendar."}</Text><Mascot pose="together-wave" size={94} /></View>
 
       <PrimaryButton
         disabled={!selectedId || hasVoted}
@@ -95,22 +96,20 @@ const styles = StyleSheet.create({
   statusTop: { flexDirection: "row", justifyContent: "space-between" },
   statusTitle: { color: colors.ink, fontSize: 13, fontWeight: "900" },
   statusCount: { color: colors.belleDeep, fontSize: 13, fontWeight: "900" },
-  statusTrack: { height: 9, borderRadius: radius.pill, backgroundColor: colors.white, overflow: "hidden", borderWidth: 1, borderColor: colors.grayLight },
+  statusTrack: { height: 9, borderRadius: radius.pill, backgroundColor: colors.white, overflow: "hidden", borderWidth: border.hairline, borderColor: colors.grayLight },
   statusFill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.belleDeep },
   cards: { gap: spacing.sm },
-  pollCard: { minHeight: 91, borderRadius: radius.md, borderWidth: 2, borderColor: colors.ink, padding: 10, flexDirection: "row", alignItems: "center", gap: 9 },
-  pollSelected: { borderColor: colors.belleDeep },
+  pollCard: { minHeight: 91, borderRadius: radius.md, borderWidth: border.default, borderColor: colors.ink, backgroundColor: colors.white, padding: spacing.sm, flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  pollSelected: { borderWidth: border.selected, backgroundColor: colors.action },
+  pollDisabled: { opacity: interaction.disabledOpacity },
+  pollPressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
   pollCopy: { flex: 1, gap: 2 },
   pollTitle: { color: colors.ink, fontSize: 15, fontWeight: "900" },
   pollOrg: { color: colors.inkSoft, fontSize: 10, fontWeight: "700" },
   pollDetails: { flexDirection: "row", alignItems: "center", gap: 4 },
   pollSmall: { color: colors.inkSoft, fontSize: 9, fontWeight: "700", marginRight: 5 },
-  votes: { alignSelf: "flex-end", backgroundColor: colors.white, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.ink, paddingHorizontal: 7, paddingVertical: 3 },
+  votes: { alignSelf: "flex-end", backgroundColor: colors.white, borderRadius: radius.pill, borderWidth: border.hairline, borderColor: colors.ink, paddingHorizontal: 7, paddingVertical: 3 },
   voteText: { color: colors.ink, fontSize: 9, fontWeight: "900" },
-  message: { minHeight: 92, flexDirection: "row", alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  messageText: { flex: 1, color: colors.ink, textAlign: "center", fontSize: 11, lineHeight: 15, fontWeight: "800" },
+  message: { minHeight: 112, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
+  messageText: { flex: 1, color: colors.ink, textAlign: "left", fontSize: 11, lineHeight: 16, fontWeight: "800" },
 });
-
-function indexTone(tone: "dooey" | "belle" | "sun" | "grow" | "pink") {
-  return tone === "belle" ? colors.lavenderSoft : tone === "grow" ? colors.deepSoft : tone === "dooey" ? colors.pink : tone === "sun" ? "#FFF5C7" : colors.blush;
-}

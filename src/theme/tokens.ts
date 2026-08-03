@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 export const colors = {
   canvas: "#FFF7EC",
   canvasAlt: "#CFB8F0",
@@ -28,12 +30,32 @@ export const colors = {
 };
 
 export const radius = {
-  xs: 10,
-  sm: 14,
-  md: 18,
-  lg: 22,
-  xl: 36,
+  xs: 8,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 24,
   pill: 999,
+};
+
+export const border = {
+  hairline: 1,
+  default: 1.5,
+  selected: 2,
+};
+
+export const control = {
+  minTouch: 44,
+  buttonHeight: 56,
+  icon: 20,
+  iconButton: 44,
+  iconContainer: 40,
+};
+
+export const interaction = {
+  pressedOpacity: 0.72,
+  pressedScale: 0.985,
+  disabledOpacity: 0.48,
 };
 
 export const spacing = {
@@ -42,7 +64,7 @@ export const spacing = {
   sm: 12,
   md: 16,
   lg: 24,
-  xl: 32,
+  xl: 36,
   xxl: 44,
   xxxl: 56,
 };
@@ -105,20 +127,18 @@ export const typography = {
 };
 
 export const shadow = {
-  card: {
-    shadowColor: colors.ink,
-    shadowOpacity: 0.12,
-    shadowRadius: 1,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  button: {
-    shadowColor: colors.ink,
-    shadowOpacity: 0.9,
-    shadowRadius: 0,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
-  },
+  card: Platform.select({
+    web: { boxShadow: `0 2px 1px rgba(19, 35, 27, 0.12)` },
+    default: { shadowColor: colors.ink, shadowOpacity: 0.12, shadowRadius: 1, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  }),
+  button: Platform.select({
+    web: { boxShadow: `0 4px 0 ${colors.ink}` },
+    default: { shadowColor: colors.ink, shadowOpacity: 0.9, shadowRadius: 0, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  }),
+  floating: Platform.select({
+    web: { boxShadow: `0 3px 8px rgba(19, 35, 27, 0.18)` },
+    default: { shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 4, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  }),
 };
 
 export const motion = {

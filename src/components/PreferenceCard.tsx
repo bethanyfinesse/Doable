@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing } from "@/theme/tokens";
 import { Mascot } from "@/components/Mascot";
 import { Icon, IconName } from "@/components/Icon";
 
@@ -46,15 +46,14 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 154,
     borderRadius: radius.lg,
-    borderWidth: 2,
+    borderWidth: border.default,
     borderColor: colors.ink,
     padding: spacing.md,
     gap: spacing.sm,
-    overflow: "hidden",
   },
   pressed: {
-    opacity: 0.72,
-    transform: [{ scale: 0.99 }],
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
   header: {
     flexDirection: "row",
@@ -92,7 +91,7 @@ const styles = StyleSheet.create({
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: radius.pill,
   },
   item: {
     fontFamily: fonts.bold,
@@ -101,6 +100,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "700",
   },
-  mascot: { position: "absolute", left: -12, bottom: -10 },
-  flower: { position: "absolute", right: -10, bottom: -10 },
+  mascot: { position: "absolute", left: spacing.xs, bottom: spacing.xs },
+  flower: { position: "absolute", right: spacing.xs, bottom: spacing.xs },
 });

@@ -9,7 +9,7 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, spacing } from "@/theme/tokens";
 
 interface AppScreenProps {
@@ -19,6 +19,8 @@ interface AppScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
   backgroundColor?: string;
   keyboardAvoiding?: boolean;
+  footerFlush?: boolean;
+  bottomSafeAreaColor?: string;
 }
 
 export function AppScreen({
@@ -28,16 +30,23 @@ export function AppScreen({
   contentStyle,
   backgroundColor = colors.canvas,
   keyboardAvoiding = false,
+  footerFlush = false,
+  bottomSafeAreaColor,
 }: AppScreenProps) {
   const { width } = useWindowDimensions();
-  const horizontalPadding = width < 360 ? spacing.sm : spacing.md;
+  const insets = useSafeAreaInsets();
+  const horizontalPadding = width < 360 ? spacing.md : 20;
   const content = (
     <View style={[styles.body, { paddingHorizontal: horizontalPadding }, contentStyle]}>{children}</View>
   );
 
   const main = scroll ? (
     <ScrollView
+      style={styles.scroll}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+      contentInsetAdjustmentBehavior="never"
+      nestedScrollEnabled
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.body, styles.scrollBody, { paddingHorizontal: horizontalPadding }, contentStyle]}
     >
@@ -48,9 +57,25 @@ export function AppScreen({
   );
 
   const screen = (
-    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+    <SafeAreaView style={[styles.container, { backgroundColor }]} edges={["top", "left", "right"]}>
       <View style={[styles.shell, { backgroundColor }]}>{main}</View>
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? (
+        <View
+          style={[
+            styles.footer,
+            footerFlush && styles.footerFlush,
+            {
+              backgroundColor: footerFlush ? colors.white : backgroundColor,
+              paddingHorizontal: footerFlush ? 0 : horizontalPadding,
+              paddingBottom: insets.bottom,
+            },
+          ]}
+        >
+          {footer}
+        </View>
+      ) : (
+        <View style={{ height: insets.bottom, backgroundColor: bottomSafeAreaColor ?? backgroundColor }} />
+      )}
     </SafeAreaView>
   );
 
@@ -74,21 +99,23 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: colors.canvasAlt,
+    backgroundColor: colors.canvas,
   },
   shell: {
     flex: 1,
     width: "100%",
     maxWidth: 430,
     alignSelf: "center",
-    overflow: "hidden",
+  },
+  scroll: {
+    flex: 1,
   },
   body: {
     flexGrow: 1,
     width: "100%",
     paddingTop: spacing.sm,
     paddingBottom: spacing.xl,
-    gap: spacing.md,
+    gap: 20,
   },
   scrollBody: {
     minHeight: "100%",
@@ -98,5 +125,9 @@ const styles = StyleSheet.create({
     maxWidth: 430,
     alignSelf: "center",
     backgroundColor: colors.canvas,
+    paddingTop: spacing.xs,
+  },
+  footerFlush: {
+    paddingTop: 0,
   },
 });

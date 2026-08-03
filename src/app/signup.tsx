@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { FormField } from "@/components/FormField";
@@ -8,8 +8,9 @@ import { Mascot } from "@/components/Mascot";
 import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { TextButton } from "@/components/TextButton";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, spacing, typography } from "@/theme/tokens";
+import { border, colors, radius, spacing, typography } from "@/theme/tokens";
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -84,9 +85,7 @@ export default function SignupScreen() {
         <OutlineButton icon="apple" onPress={() => socialContinue("Apple")}>Apple</OutlineButton>
       </View>
 
-      <Pressable style={styles.login} onPress={() => socialContinue("Google")}>
-        <Text style={styles.loginText}>Already have an account? <Text style={styles.loginLink}>Log in</Text></Text>
-      </Pressable>
+      <TextButton onPress={() => socialContinue("Google")}>Already have an account? Log in</TextButton>
     </AppScreen>
   );
 }
@@ -100,7 +99,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.lavenderSoft,
     padding: spacing.lg,
-    overflow: "hidden",
     flexDirection: "row",
   },
   heroCopy: {
@@ -110,8 +108,8 @@ const styles = StyleSheet.create({
   },
   mascotWrap: {
     alignSelf: "flex-end",
-    marginRight: -28,
-    marginBottom: -22,
+    paddingLeft: spacing.xs,
+    paddingTop: spacing.sm,
   },
   eyebrow: {
     ...typography.caption,
@@ -130,7 +128,7 @@ const styles = StyleSheet.create({
   formCard: {
     borderRadius: radius.lg,
     backgroundColor: colors.lavenderSoft,
-    borderWidth: 1.5,
+    borderWidth: border.default,
     borderColor: colors.ink,
     padding: spacing.lg,
     gap: spacing.md,
@@ -152,20 +150,5 @@ const styles = StyleSheet.create({
   },
   socialButtons: {
     gap: spacing.sm,
-  },
-  login: {
-    minHeight: 36,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  loginText: {
-    color: colors.inkSoft,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  loginLink: {
-    color: colors.ink,
-    fontWeight: "900",
-    textDecorationLine: "underline",
   },
 });

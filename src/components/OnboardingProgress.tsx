@@ -9,7 +9,12 @@ interface OnboardingProgressProps {
 
 export function OnboardingProgress({ step, total = 5, label = "Set up your match" }: OnboardingProgressProps) {
   return (
-    <View style={styles.wrapper}>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={`${label}, step ${step} of ${total}`}
+      accessibilityValue={{ min: 1, max: total, now: step }}
+      style={styles.wrapper}
+    >
       <View style={styles.copyRow}>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.count}>{step} of {total}</Text>
@@ -23,7 +28,7 @@ export function OnboardingProgress({ step, total = 5, label = "Set up your match
 
 const styles = StyleSheet.create({
   wrapper: {
-    gap: 6,
+    gap: 7,
   },
   copyRow: {
     flexDirection: "row",
@@ -33,17 +38,17 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: fonts.bold,
     color: colors.inkSoft,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
   },
   count: {
     fontFamily: fonts.strong,
     color: colors.ink,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "900",
   },
   track: {
-    height: 7,
+    height: 8,
     borderRadius: radius.pill,
     backgroundColor: colors.pale,
     overflow: "hidden",

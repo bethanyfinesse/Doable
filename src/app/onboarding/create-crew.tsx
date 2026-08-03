@@ -10,7 +10,7 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, spacing } from "@/theme/tokens";
+import { border, colors, radius, spacing } from "@/theme/tokens";
 
 export default function CreateCrewScreen() {
   const router = useRouter();
@@ -64,8 +64,6 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.lavenderSoft,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
     padding: spacing.lg,
     gap: spacing.md,
   },
@@ -78,7 +76,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   avatarStack: { flexDirection: "row", paddingLeft: 8 },
-  avatar: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: colors.white },
+  avatar: { width: 30, height: 30, borderRadius: radius.pill, borderWidth: border.selected, borderColor: colors.white },
   previewCopy: { flex: 1 },
   previewTitle: { color: colors.ink, fontWeight: "900", fontSize: 14 },
   previewBody: { color: colors.inkSoft, fontWeight: "600", fontSize: 11, marginTop: 2 },

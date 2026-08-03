@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { border, colors, control, fonts, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 interface OutlineButtonProps {
@@ -8,15 +8,18 @@ interface OutlineButtonProps {
   onPress: () => void;
   icon?: IconName;
   disabled?: boolean;
+  loading?: boolean;
 }
 
-export function OutlineButton({ children, onPress, icon, disabled = false }: OutlineButtonProps) {
+export function OutlineButton({ children, onPress, icon, disabled = false, loading = false }: OutlineButtonProps) {
+  const unavailable = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={disabled}
+      accessibilityState={{ disabled: unavailable, busy: loading }}
+      disabled={unavailable}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [styles.button, pressed && !unavailable && styles.pressed, unavailable && styles.disabled]}
     >
       {icon ? (
         <View style={styles.iconBubble}>
@@ -24,15 +27,15 @@ export function OutlineButton({ children, onPress, icon, disabled = false }: Out
         </View>
       ) : null}
       <Text style={styles.label}>{children}</Text>
-      <Icon name="chevron-right" size={20} strokeWidth={2.2} />
+      {loading ? <ActivityIndicator color={colors.ink} size="small" /> : <Icon name="chevron-right" size={20} strokeWidth={2.2} />}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 54,
-    borderWidth: 1.5,
+    minHeight: control.buttonHeight,
+    borderWidth: border.default,
     borderColor: colors.ink,
     borderRadius: radius.pill,
     paddingVertical: spacing.sm,
@@ -60,9 +63,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colors.pale,
-    transform: [{ scale: 0.995 }],
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
   disabled: {
-    opacity: 0.45,
+    opacity: interaction.disabledOpacity,
   },
 });

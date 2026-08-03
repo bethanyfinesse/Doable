@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 interface TimingSelectorProps<T extends string> {
@@ -9,13 +9,13 @@ interface TimingSelectorProps<T extends string> {
   title?: string;
 }
 
-const labels: Record<string, { title: string; description: string; icon: IconName; tone: string }> = {
-  "right-now": { title: "Right now", description: "Find something for today", icon: "lightning", tone: colors.action },
-  today: { title: "Today", description: "See today’s open spots", icon: "sun", tone: colors.canvas },
-  "this-week": { title: "This week", description: "Plan something this week", icon: "calendar", tone: colors.canvas },
-  "next-week": { title: "Next week", description: "Plan ahead together", icon: "calendar", tone: colors.deepSoft },
-  "next-month": { title: "Next month", description: "Something bigger", icon: "calendar", tone: colors.action },
-  custom: { title: "Custom", description: "Choose dates or times", icon: "custom-date", tone: colors.canvas },
+const labels: Record<string, { title: string; icon: IconName }> = {
+  "right-now": { title: "Right now", icon: "lightning" },
+  today: { title: "Today", icon: "sun" },
+  "this-week": { title: "This week", icon: "calendar" },
+  "next-week": { title: "Next week", icon: "calendar" },
+  "next-month": { title: "Next month", icon: "calendar" },
+  custom: { title: "Custom", icon: "custom-date" },
 };
 
 export function TimingSelector<T extends string>({
@@ -27,14 +27,12 @@ export function TimingSelector<T extends string>({
   return (
     <View style={styles.wrapper}>
       <Text style={styles.heading}>{title}</Text>
-      <View style={styles.container}>
+      <View accessibilityRole="radiogroup" style={styles.container}>
         {options.map((option) => {
           const active = option === selected;
           const content = labels[option] ?? {
             title: option.replace(/-/g, " "),
-            description: "Choose this timing",
             icon: "clock" as IconName,
-            tone: colors.white,
           };
           return (
             <Pressable
@@ -44,7 +42,6 @@ export function TimingSelector<T extends string>({
               onPress={() => onSelect(option)}
               style={({ pressed }) => [
                 styles.card,
-                { backgroundColor: content.tone },
                 active && styles.active,
                 pressed && styles.pressed,
               ]}
@@ -53,6 +50,9 @@ export function TimingSelector<T extends string>({
                 <Icon name={content.icon} size={21} strokeWidth={2} />
               </View>
               <Text style={styles.title}>{content.title}</Text>
+              <View style={[styles.status, active && styles.statusActive]}>
+                {active ? <Icon name="check" size={11} color={colors.white} strokeWidth={2.5} /> : null}
+              </View>
             </Pressable>
           );
         })}
@@ -73,40 +73,50 @@ const styles = StyleSheet.create({
   },
   container: {
     flexDirection: "row",
-    gap: 6,
+    flexWrap: "wrap",
+    gap: spacing.xs,
   },
   card: {
-    flex: 1,
-    minHeight: 78,
-    borderRadius: radius.sm,
-    borderWidth: 1.5,
+    width: "48%",
+    flexGrow: 1,
+    minHeight: 68,
+    borderRadius: radius.md,
+    borderWidth: border.default,
     borderColor: colors.ink,
-    paddingHorizontal: 4,
+    backgroundColor: colors.canvas,
+    paddingHorizontal: spacing.xs,
     paddingVertical: spacing.xs,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
+    gap: spacing.xs,
   },
   active: {
+    backgroundColor: colors.action,
     borderColor: colors.ink,
-    borderWidth: 2,
+    borderWidth: border.selected,
+    transform: [{ scale: 1.01 }],
   },
   pressed: {
-    opacity: 0.75,
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
   iconBubble: {
-    width: 30,
-    height: 30,
+    width: 32,
+    height: 32,
     borderRadius: radius.sm,
     backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
   },
   title: {
+    flex: 1,
     fontFamily: fonts.strong,
     color: colors.ink,
     fontWeight: "900",
-    fontSize: 10,
-    textAlign: "center",
+    fontSize: 11,
+    textAlign: "left",
   },
+  status: { width: 18, height: 18, borderRadius: radius.pill, borderWidth: border.default, borderColor: colors.ink, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  statusActive: { backgroundColor: colors.ink },
 });

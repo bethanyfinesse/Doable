@@ -8,7 +8,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
 import { LocationPreference } from "@/types";
-import { colors, radius, spacing } from "@/theme/tokens";
+import { border, colors, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 const options: { value: LocationPreference; title: string; body: string; icon: IconName }[] = [
@@ -38,7 +38,7 @@ export default function LocationScreen() {
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => setLocationPreference(option.value)}
-              style={({ pressed }) => [styles.option, { backgroundColor: option.value === "either" ? colors.sun : option.value === "nearby" ? colors.deepSoft : colors.lavenderSoft }, selected && styles.selected, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}
             >
               <View style={styles.icon}><Icon name={option.icon} size={22} color={colors.deep} /></View>
               <View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.title}</Text><Text style={styles.optionBody}>{option.body}</Text></View>
@@ -57,9 +57,9 @@ const styles = StyleSheet.create({
   hero: { minHeight: 140, flexDirection: "row", alignItems: "flex-end" },
   copy: { flex: 1 },
   options: { gap: spacing.sm },
-  option: { minHeight: 78, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  selected: { borderWidth: 3 },
-  pressed: { opacity: 0.72 },
+  option: { minHeight: 78, borderRadius: radius.lg, borderWidth: border.default, borderColor: colors.ink, backgroundColor: colors.white, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  selected: { borderWidth: border.selected, backgroundColor: colors.action },
+  pressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
   icon: { width: 42, height: 42, borderRadius: radius.sm, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   optionCopy: { flex: 1 },
   optionTitle: { color: colors.ink, fontSize: 15, fontWeight: "900" },

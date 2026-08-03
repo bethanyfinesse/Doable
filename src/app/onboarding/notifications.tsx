@@ -29,7 +29,7 @@ export default function NotificationsScreen() {
         <View style={styles.copy}><SectionTitle title="Stay in the loop" subtitle="Choose whether Doable can remind you about bookings and crew votes. You can change this anytime." /></View>
         <Mascot pose="dooey-wave" size={100} />
       </View>
-      <Card tone="pink" outlined style={styles.card}>
+      <Card tone="pink" style={styles.card}>
         <View style={styles.bell}><Icon name="notification" size={25} strokeWidth={2} /></View>
         <Text style={styles.cardTitle}>Only useful reminders</Text>
         <Text style={styles.cardBody}>We’ll use notifications for booking reminders, schedule changes, and crew polls - never guilt or streak pressure.</Text>

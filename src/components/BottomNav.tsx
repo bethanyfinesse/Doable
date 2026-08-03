@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { usePathname, useRouter } from "expo-router";
 import { useAppContext } from "@/context/AppContext";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { border, colors, fonts, interaction, radius, shadow, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 
 const navItems = [
@@ -19,14 +19,14 @@ export function BottomNav() {
   const navigate = (path: string) => {
     if (path === "/crew") {
       setMode("crew");
-      router.replace({ pathname: activeCrew ? "/home" : "/onboarding/create-crew" } as any);
+      router.replace({ pathname: activeCrew ? "/crew" : "/onboarding/create-crew" } as any);
       return;
     }
     router.replace({ pathname: path } as any);
   };
 
   return (
-    <View style={styles.safeArea}>
+    <View style={styles.frame}>
       <View style={styles.container}>
         {navItems.slice(0, 2).map((item) => {
           const active = pathname === item.path;
@@ -82,16 +82,15 @@ function NavButton({
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  frame: {
     paddingHorizontal: spacing.sm,
     paddingTop: 4,
-    paddingBottom: spacing.sm,
     backgroundColor: colors.white,
-    borderTopWidth: 1,
+    borderTopWidth: border.hairline,
     borderTopColor: colors.ink,
   },
   container: {
-    height: 60,
+    height: 64,
     backgroundColor: colors.white,
     paddingHorizontal: spacing.xs,
     flexDirection: "row",
@@ -119,7 +118,7 @@ const styles = StyleSheet.create({
   activeDot: {
     width: 18,
     height: 3,
-    borderRadius: 2,
+    borderRadius: radius.pill,
     backgroundColor: colors.growDeep,
   },
   actionButton: {
@@ -127,16 +126,17 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: radius.pill,
     backgroundColor: colors.action,
-    borderWidth: 2,
+    borderWidth: border.selected,
     borderColor: colors.ink,
     alignItems: "center",
     justifyContent: "center",
     marginHorizontal: 2,
+    ...shadow.floating,
   },
   actionSlot: { width: 58, alignItems: "center", justifyContent: "center", gap: 1 },
   actionLabel: { fontFamily: fonts.strong, color: colors.ink, fontSize: 8, lineHeight: 9, fontWeight: "900" },
   pressed: {
-    opacity: 0.65,
-    transform: [{ scale: 0.97 }],
+    opacity: interaction.pressedOpacity,
+    transform: [{ scale: interaction.pressedScale }],
   },
 });

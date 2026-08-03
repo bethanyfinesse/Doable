@@ -27,7 +27,7 @@ export function InlineAlert({ title, children, tone = "info" }: InlineAlertProps
 
 const styles = StyleSheet.create({
   container: { borderRadius: radius.md, padding: spacing.sm, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  icon: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  icon: { width: 28, height: 28, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   copy: { flex: 1 },
   title: { color: colors.ink, fontFamily: fonts.strong, fontSize: 12 },
   body: { color: colors.inkSoft, fontFamily: fonts.body, fontSize: 10, lineHeight: 14, marginTop: 2 },

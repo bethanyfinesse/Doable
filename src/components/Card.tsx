@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
-import { colors, fonts, radius, shadow, spacing } from "@/theme/tokens";
+import { border, colors, fonts, radius, spacing } from "@/theme/tokens";
 
 interface CardProps {
   title?: string;
@@ -39,12 +39,10 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
     padding: spacing.lg,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-    ...shadow.card,
+    borderWidth: 0,
   },
   outlined: {
-    borderWidth: 1.5,
+    borderWidth: border.default,
     borderColor: colors.ink,
   },
   title: {

@@ -7,7 +7,7 @@ import { OnboardingProgress } from "@/components/OnboardingProgress";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, shadow, spacing } from "@/theme/tokens";
+import { border, colors, interaction, radius, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { Mode } from "@/types";
@@ -17,14 +17,12 @@ const options = [
     label: "Just me",
     icon: "user" as IconName,
     description: "Find a quick match and book it instantly.",
-    tone: colors.pink,
     action: "solo" as Mode,
   },
   {
     label: "My crew",
     icon: "group" as IconName,
     description: "Create or join a crew, then vote together.",
-    tone: colors.belle,
     action: "crew" as Mode,
   },
 ];
@@ -54,7 +52,7 @@ export default function ModeScreen() {
             accessibilityRole="radio"
             accessibilityState={{ selected: selected === option.action }}
             onPress={() => setSelected(option.action)}
-            style={({ pressed }) => [styles.card, { backgroundColor: option.tone }, selected === option.action && styles.selected, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.card, selected === option.action && styles.selected, pressed && styles.pressed]}
           >
             <View style={styles.iconBubble}><Icon name={option.icon} size={24} strokeWidth={2.1} /></View>
             <View style={styles.cardCopy}>
@@ -83,16 +81,16 @@ const styles = StyleSheet.create({
   card: {
     minHeight: 112,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: border.default,
     borderColor: colors.ink,
     padding: spacing.md,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    ...shadow.card,
+    backgroundColor: colors.white,
   },
-  pressed: { opacity: 0.76, transform: [{ scale: 0.99 }] },
-  selected: { borderWidth: 3 },
+  pressed: { opacity: interaction.pressedOpacity, transform: [{ scale: interaction.pressedScale }] },
+  selected: { borderWidth: border.selected, backgroundColor: colors.action },
   iconBubble: {
     width: 48,
     height: 48,
@@ -100,7 +98,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: border.hairline,
     borderColor: colors.grayLight,
   },
   cardCopy: { flex: 1, gap: 4 },

@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Wordmark } from "@/components/Wordmark";
-import { colors, fonts, spacing } from "@/theme/tokens";
-import { Icon } from "@/components/Icon";
+import { IconButton } from "@/components/IconButton";
+import { TextButton } from "@/components/TextButton";
 
 interface ScreenHeaderProps {
   back?: boolean;
@@ -13,33 +13,26 @@ interface ScreenHeaderProps {
 
 export function ScreenHeader({ back = true, onBack, rightLabel, onRightPress }: ScreenHeaderProps) {
   const router = useRouter();
+  const goBack = onBack ?? (() => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/home" as never);
+  });
 
   return (
     <View style={styles.header}>
       <View style={styles.side}>
         {back ? (
-          <Pressable
-            accessibilityRole="button"
+          <IconButton
+            icon="arrow-left"
             accessibilityLabel="Go back"
-            hitSlop={10}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-            onPress={onBack ?? (() => router.back())}
-          >
-            <Icon name="arrow-left" size={23} strokeWidth={2.2} />
-          </Pressable>
+            onPress={goBack}
+          />
         ) : null}
       </View>
       <Wordmark size="small" centered />
       <View style={[styles.side, styles.rightSide]}>
-        {rightLabel ? (
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={10}
-            style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
-            onPress={onRightPress}
-          >
-            <Text style={styles.rightLabel}>{rightLabel}</Text>
-          </Pressable>
+        {rightLabel && onRightPress ? (
+          <TextButton onPress={onRightPress}>{rightLabel}</TextButton>
         ) : null}
       </View>
     </View>
@@ -52,34 +45,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: spacing.xs,
   },
   side: {
-    width: 72,
+    width: 64,
     alignItems: "flex-start",
   },
   rightSide: {
     alignItems: "flex-end",
-  },
-  iconButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  textButton: {
-    minHeight: 40,
-    justifyContent: "center",
-    paddingHorizontal: spacing.xs,
-  },
-  rightLabel: {
-    fontFamily: fonts.strong,
-    color: colors.ink,
-    fontWeight: "800",
-    fontSize: 14,
-  },
-  pressed: {
-    opacity: 0.65,
-    transform: [{ scale: 0.98 }],
   },
 });

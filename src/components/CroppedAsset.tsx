@@ -38,12 +38,11 @@ export function CroppedAsset({
 
   return (
     <View
-      pointerEvents="none"
-      style={[{ width, height, overflow: "hidden" }, style]}
+      style={[{ width, height, overflow: "hidden", pointerEvents: "none" }, style]}
     >
       <Image
         accessible={false}
-        resizeMode="stretch"
+        resizeMode="contain"
         source={source}
         style={{
           position: "absolute",
