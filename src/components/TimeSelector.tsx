@@ -1,10 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { Icon } from "@/components/Icon";
 
 interface TimeSelectorProps {
   selection: number;
   onSelect: (value: number) => void;
   showLabel?: boolean;
+  onCustomPress?: () => void;
 }
 
 const options = [
@@ -15,26 +17,27 @@ const options = [
   { value: 90, top: "Custom", bottom: "time" },
 ];
 
-export function TimeSelector({ selection, onSelect, showLabel = true }: TimeSelectorProps) {
+export function TimeSelector({ selection, onSelect, showLabel = true, onCustomPress }: TimeSelectorProps) {
   return (
     <View style={styles.wrapper}>
       {showLabel ? <Text style={styles.heading}>How much time do you have?</Text> : null}
       <View style={styles.container}>
         <View style={styles.track} />
         {options.map((option) => {
-          const selected = selection === option.value;
+          const selected = option.value === 90 ? ![15, 30, 60, 240].includes(selection) : selection === option.value;
           return (
             <Pressable
               key={option.value}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              onPress={() => onSelect(option.value)}
+              onPress={() => option.value === 90 && onCustomPress ? onCustomPress() : onSelect(option.value)}
               style={({ pressed }) => [
                 styles.option,
                 selected && styles.selected,
                 pressed && styles.pressed,
               ]}
             >
+              {selected ? <View style={styles.check}><Icon name="check" size={11} color={colors.white} strokeWidth={2.5} /></View> : null}
               <Text style={[styles.topLabel, option.value === 90 && styles.customLabel]}>{option.top}</Text>
               <Text style={styles.bottomLabel}>{option.bottom}</Text>
             </Pressable>
@@ -58,20 +61,22 @@ const styles = StyleSheet.create({
   container: {
     position: "relative",
     flexDirection: "row",
-    justifyContent: "space-between",
+    gap: 3,
     alignItems: "center",
   },
   track: {
     position: "absolute",
     left: 26,
     right: 26,
-    top: 29,
+    top: "50%",
     height: 2,
     backgroundColor: colors.grayLight,
   },
   option: {
-    width: 58,
-    height: 58,
+    flex: 1,
+    minWidth: 0,
+    maxWidth: 58,
+    aspectRatio: 1,
     borderRadius: radius.pill,
     borderWidth: 1.5,
     borderColor: colors.grayLight,
@@ -85,6 +90,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     transform: [{ scale: 1.06 }],
   },
+  check: { position: "absolute", top: 2, right: 2, width: 17, height: 17, borderRadius: 9, backgroundColor: colors.ink, alignItems: "center", justifyContent: "center" },
   pressed: {
     opacity: 0.7,
   },

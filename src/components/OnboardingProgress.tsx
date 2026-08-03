@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { colors, fonts, radius } from "@/theme/tokens";
 
 interface OnboardingProgressProps {
   step: number;

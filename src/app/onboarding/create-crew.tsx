@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { FormField } from "@/components/FormField";
 import { Mascot } from "@/components/Mascot";
@@ -14,6 +14,7 @@ import { colors, radius, spacing } from "@/theme/tokens";
 
 export default function CreateCrewScreen() {
   const router = useRouter();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const { createCrew } = useAppContext();
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -24,7 +25,7 @@ export default function CreateCrewScreen() {
       return;
     }
     createCrew(name.trim());
-    router.push({ pathname: "/onboarding/calendar" } as any);
+    router.push((returnTo || "/onboarding/calendar") as never);
   };
 
   return (
@@ -51,7 +52,7 @@ export default function CreateCrewScreen() {
         {message ? <Text style={styles.message}>{message}</Text> : null}
       </View>
       <PrimaryButton onPress={continueToCalendar}>Create crew</PrimaryButton>
-      <OutlineButton icon="code" onPress={() => router.push({ pathname: "/onboarding/join-crew" } as any)}>I have a crew code</OutlineButton>
+      <OutlineButton icon="code" onPress={() => router.push({ pathname: "/onboarding/join-crew", params: returnTo ? { returnTo } : undefined } as never)}>I have a crew code</OutlineButton>
     </AppScreen>
   );
 }

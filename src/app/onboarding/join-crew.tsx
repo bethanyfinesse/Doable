@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { FormField } from "@/components/FormField";
 import { Mascot } from "@/components/Mascot";
@@ -14,6 +14,7 @@ import { Icon } from "@/components/Icon";
 
 export default function JoinCrewScreen() {
   const router = useRouter();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const { joinCrew } = useAppContext();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -23,7 +24,7 @@ export default function JoinCrewScreen() {
       setError("That code didn’t work. Try DOABLE26.");
       return;
     }
-    router.push({ pathname: "/onboarding/calendar" } as any);
+    router.push((returnTo || "/onboarding/calendar") as never);
   };
 
   return (

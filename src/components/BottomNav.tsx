@@ -34,14 +34,17 @@ export function BottomNav() {
             <NavButton key={item.label} {...item} active={active} onPress={() => navigate(item.path)} />
           );
         })}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Find a volunteer match"
-          onPress={() => router.replace({ pathname: "/home" } as any)}
-          style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
-        >
-          <Icon name="plus" size={26} strokeWidth={2} />
-        </Pressable>
+        <View style={styles.actionSlot}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Find a match"
+            onPress={() => router.push("/match/mode" as never)}
+            style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
+          >
+            <Icon name="plus" size={24} strokeWidth={2} />
+          </Pressable>
+          <Text style={styles.actionLabel}>Find</Text>
+        </View>
         {navItems.slice(2).map((item) => {
           const active = item.label === "My Crew" ? pathname.startsWith("/crew") : pathname === item.path;
           return (
@@ -120,8 +123,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.growDeep,
   },
   actionButton: {
-    width: 54,
-    height: 54,
+    width: 48,
+    height: 48,
     borderRadius: radius.pill,
     backgroundColor: colors.action,
     borderWidth: 2,
@@ -130,6 +133,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginHorizontal: 2,
   },
+  actionSlot: { width: 58, alignItems: "center", justifyContent: "center", gap: 1 },
+  actionLabel: { fontFamily: fonts.strong, color: colors.ink, fontSize: 8, lineHeight: 9, fontWeight: "900" },
   pressed: {
     opacity: 0.65,
     transform: [{ scale: 0.97 }],

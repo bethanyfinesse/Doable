@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Wordmark } from "@/components/Wordmark";
-import { colors, fonts, radius, spacing } from "@/theme/tokens";
+import { colors, fonts, spacing } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
 
 interface ScreenHeaderProps {

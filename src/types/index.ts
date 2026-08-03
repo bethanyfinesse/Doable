@@ -100,4 +100,5 @@ export interface AppState {
   notificationsEnabled: boolean;
   locationPreference: LocationPreference;
   savedOpportunityIds: string[];
+  matchSearchStarted: boolean;
 }

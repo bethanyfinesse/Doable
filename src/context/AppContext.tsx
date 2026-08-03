@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   AppState,
   Cause,
@@ -35,6 +35,7 @@ interface AppContextValue extends AppState {
   setNotificationsEnabled: (value: boolean) => void;
   setLocationPreference: (value: LocationPreference) => void;
   toggleSavedOpportunity: (opportunityId: string) => void;
+  markMatchSearchStarted: () => void;
   resetDemo: () => void;
 }
 
@@ -60,6 +61,7 @@ const initialState: AppState = {
   notificationsEnabled: false,
   locationPreference: "either",
   savedOpportunityIds: [],
+  matchSearchStarted: false,
 };
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -129,7 +131,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({
       ...prev,
       mode: value,
-      timing: value === "crew" ? "this-week" : "right-now",
+      timing: prev.mode === value ? prev.timing : value === "crew" ? "this-week" : "right-now",
     }));
 
   const setTimeAmount = (value: number) =>
@@ -280,38 +282,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ? prev.savedOpportunityIds.filter((id) => id !== opportunityId)
         : [...prev.savedOpportunityIds, opportunityId],
     }));
+  const markMatchSearchStarted = () =>
+    setState((prev) => ({ ...prev, matchSearchStarted: true }));
 
   const resetDemo = () => setState(initialState);
 
-  const value = useMemo(
-    () => ({
-      ...state,
-      hydrated,
-      completeFirstLaunch,
-      completeOnboarding,
-      setName,
-      setContact,
-      toggleSkill,
-      toggleCause,
-      setMode,
-      setTimeAmount,
-      setTiming,
-      setActiveCrew,
-      setSelectedOpportunity,
-      createCrew,
-      joinCrew,
-      startPoll,
-      castVote,
-      confirmSoloBooking,
-      confirmCrewBooking,
-      setCalendarConnected,
-      setNotificationsEnabled,
-      setLocationPreference,
-      toggleSavedOpportunity,
-      resetDemo,
-    }),
-    [hydrated, state],
-  );
+  const value: AppContextValue = {
+    ...state,
+    hydrated,
+    completeFirstLaunch,
+    completeOnboarding,
+    setName,
+    setContact,
+    toggleSkill,
+    toggleCause,
+    setMode,
+    setTimeAmount,
+    setTiming,
+    setActiveCrew,
+    setSelectedOpportunity,
+    createCrew,
+    joinCrew,
+    startPoll,
+    castVote,
+    confirmSoloBooking,
+    confirmCrewBooking,
+    setCalendarConnected,
+    setNotificationsEnabled,
+    setLocationPreference,
+    toggleSavedOpportunity,
+    markMatchSearchStarted,
+    resetDemo,
+  };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

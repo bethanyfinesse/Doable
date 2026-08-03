@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Chip } from "@/components/Chip";
 import { Icon } from "@/components/Icon";
@@ -12,8 +12,9 @@ import { colors, fonts, spacing, typography } from "@/theme/tokens";
 
 export default function SkillsScreen() {
   const router = useRouter();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const { skills: selectedSkills, causes: selectedCauses, toggleSkill, toggleCause } = useAppContext();
-  const next = () => router.push({ pathname: "/onboarding/mode" } as any);
+  const next = () => router.push((returnTo || "/onboarding/mode") as never);
 
   return (
     <AppScreen contentStyle={styles.screen}>

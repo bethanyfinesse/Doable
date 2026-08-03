@@ -20,6 +20,7 @@ export function ContextStrip({ items, onEdit }: ContextStripProps) {
       </View>
       {onEdit ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Edit match filters" hitSlop={8} onPress={onEdit} style={styles.edit}>
+          <Text style={styles.editLabel}>Change</Text>
           <Icon name="edit" size={15} strokeWidth={2} />
         </Pressable>
       ) : null}
@@ -43,5 +44,6 @@ const styles = StyleSheet.create({
   items: { flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
   item: { flexDirection: "row", alignItems: "center", gap: 3, maxWidth: 125 },
   label: { fontFamily: fonts.bold, color: colors.ink, fontSize: 10, fontWeight: "800" },
-  edit: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.action, alignItems: "center", justifyContent: "center" },
+  edit: { minHeight: 30, borderRadius: 15, backgroundColor: colors.action, paddingHorizontal: 8, flexDirection: "row", gap: 3, alignItems: "center", justifyContent: "center" },
+  editLabel: { fontFamily: fonts.strong, color: colors.ink, fontSize: 9, fontWeight: "900" },
 });

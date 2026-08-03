@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Mascot } from "@/components/Mascot";
@@ -16,14 +16,16 @@ import { ContextStrip } from "@/components/ContextStrip";
 
 export default function CrewMatchesScreen() {
   const router = useRouter();
-  const { skills, causes, timeAmount, timing, activeCrew, setSelectedOpportunity, startPoll, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
+  const { skills, causes, timeAmount, setTimeAmount, timing, activeCrew, setSelectedOpportunity, startPoll, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
   const matches = useMemo(() => getMatches("crew", skills, causes, timeAmount), [skills, causes, timeAmount]);
 
   if (!matches.length) {
     return (
       <AppScreen contentStyle={styles.screen}>
         <ScreenHeader />
-        <StatePanel title="No crew-size matches yet" body="Try a different time window or invite fewer people for this plan." pose="together-flag" tone="purple" actionLabel="Change filters" onAction={() => router.replace({ pathname: "/home" } as any)} />
+        <StatePanel title="No crew-size matches yet" body="Your selections are saved. Try another time window or adjust this search." pose="together-flag" tone="purple" actionLabel="Change time" onAction={() => router.replace("/match/time" as never)} secondaryLabel="Change timing" onSecondary={() => router.replace("/match/timing" as never)} />
+        <OutlineButton onPress={() => { setTimeAmount(240); router.replace("/crew/matches" as never); }}>See broader matches</OutlineButton>
+        <Pressable onPress={() => router.replace("/home" as never)} style={styles.homeAction}><Text style={styles.homeActionText}>Return Home</Text></Pressable>
       </AppScreen>
     );
   }
@@ -45,7 +47,7 @@ export default function CrewMatchesScreen() {
           { icon: "calendar", label: timing.replace(/-/g, " ") },
           { icon: "group", label: `${activeCrew?.members.length ?? 1} people` },
         ]}
-        onEdit={() => router.replace({ pathname: "/home" } as any)}
+        onEdit={() => router.push("/match/mode" as never)}
       />
 
       <View style={styles.criteriaBar}>
@@ -79,7 +81,7 @@ export default function CrewMatchesScreen() {
       >
         Send to my crew
       </PrimaryButton>
-      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
+      <OutlineButton onPress={() => router.push("/match/mode" as never)}>Change</OutlineButton>
     </AppScreen>
   );
 }
@@ -102,4 +104,6 @@ const styles = StyleSheet.create({
   },
   criteriaText: { flex: 1, color: colors.inkSoft, fontSize: 11, lineHeight: 16, fontWeight: "700" },
   cards: { gap: spacing.sm },
+  homeAction: { minHeight: 42, alignItems: "center", justifyContent: "center" },
+  homeActionText: { color: colors.ink, fontSize: 12, fontWeight: "900", textDecorationLine: "underline" },
 });

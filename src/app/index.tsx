@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
@@ -12,8 +12,8 @@ export default function SplashScreen() {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const { hydrated, firstLaunchComplete, onboardingComplete, name } = useAppContext();
-  const opacity = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
-  const scale = useRef(new Animated.Value(reducedMotion ? 1 : 0.94)).current;
+  const [opacity] = useState(() => new Animated.Value(reducedMotion ? 1 : 0));
+  const [scale] = useState(() => new Animated.Value(reducedMotion ? 1 : 0.94));
 
   useEffect(() => {
     if (!hydrated) return;

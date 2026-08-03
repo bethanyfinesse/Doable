@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { Mascot } from "@/components/Mascot";
@@ -15,7 +15,7 @@ import { ContextStrip } from "@/components/ContextStrip";
 
 export default function SoloMatchesScreen() {
   const router = useRouter();
-  const { skills, causes, timeAmount, timing, selectedOpportunity, setSelectedOpportunity, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
+  const { skills, causes, timeAmount, setTimeAmount, timing, selectedOpportunity, setSelectedOpportunity, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
   const matches = useMemo(() => getMatches("solo", skills, causes, timeAmount), [skills, causes, timeAmount]);
   const [selectedId, setSelectedId] = useState(selectedOpportunity?.id ?? matches[0]?.id ?? null);
   const selected = matches.find((item) => item.id === selectedId) ?? matches[0];
@@ -30,7 +30,9 @@ export default function SoloMatchesScreen() {
     return (
       <AppScreen contentStyle={styles.screen}>
         <ScreenHeader />
-        <StatePanel title="No exact matches yet" body="Try widening your time or changing a preference. Your setup is saved." pose="dooey-stopwatch" tone="green" actionLabel="Change filters" onAction={() => router.replace({ pathname: "/home" } as any)} />
+        <StatePanel title="No exact matches yet" body="Your selections are saved. Try giving us a little more time or a different window." pose="dooey-stopwatch" tone="green" actionLabel="Change time" onAction={() => router.replace("/match/time" as never)} secondaryLabel="Change timing" onSecondary={() => router.replace("/match/timing" as never)} />
+        <OutlineButton onPress={() => { setTimeAmount(240); router.replace("/solo/matches" as never); }}>See broader matches</OutlineButton>
+        <Pressable onPress={() => router.replace("/home" as never)} style={styles.homeAction}><Text style={styles.homeActionText}>Return Home</Text></Pressable>
       </AppScreen>
     );
   }
@@ -52,7 +54,7 @@ export default function SoloMatchesScreen() {
           { icon: "clock", label: timing.replace(/-/g, " ") },
           { icon: "user", label: "Just me" },
         ]}
-        onEdit={() => router.replace({ pathname: "/home" } as any)}
+        onEdit={() => router.push("/match/mode" as never)}
       />
 
       <View style={styles.cards}>
@@ -74,7 +76,7 @@ export default function SoloMatchesScreen() {
       </View>
 
       <PrimaryButton onPress={viewDetails}>View task details</PrimaryButton>
-      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
+      <OutlineButton onPress={() => router.push("/match/mode" as never)}>Change</OutlineButton>
     </AppScreen>
   );
 }
@@ -88,4 +90,6 @@ const styles = StyleSheet.create({
   highlight: { backgroundColor: colors.action },
   subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
   cards: { gap: spacing.sm },
+  homeAction: { minHeight: 42, alignItems: "center", justifyContent: "center" },
+  homeActionText: { color: colors.ink, fontSize: 12, fontWeight: "900", textDecorationLine: "underline" },
 });

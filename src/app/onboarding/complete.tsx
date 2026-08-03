@@ -15,7 +15,7 @@ export default function OnboardingCompleteScreen() {
 
   const finish = () => {
     completeOnboarding();
-    router.replace({ pathname: "/home" } as never);
+    router.replace("/match/mode" as never);
   };
 
   return (
