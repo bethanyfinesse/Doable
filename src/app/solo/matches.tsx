@@ -11,10 +11,11 @@ import { StatePanel } from "@/components/StatePanel";
 import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
 import { colors, spacing, typography } from "@/theme/tokens";
+import { ContextStrip } from "@/components/ContextStrip";
 
 export default function SoloMatchesScreen() {
   const router = useRouter();
-  const { skills, causes, timeAmount, selectedOpportunity, setSelectedOpportunity, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
+  const { skills, causes, timeAmount, timing, selectedOpportunity, setSelectedOpportunity, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
   const matches = useMemo(() => getMatches("solo", skills, causes, timeAmount), [skills, causes, timeAmount]);
   const [selectedId, setSelectedId] = useState(selectedOpportunity?.id ?? matches[0]?.id ?? null);
   const selected = matches.find((item) => item.id === selectedId) ?? matches[0];
@@ -45,6 +46,15 @@ export default function SoloMatchesScreen() {
         <Mascot pose="together-wave" size={108} />
       </View>
 
+      <ContextStrip
+        items={[
+          { icon: "duration", label: `${timeAmount} min` },
+          { icon: "clock", label: timing.replace(/-/g, " ") },
+          { icon: "user", label: "Just me" },
+        ]}
+        onEdit={() => router.replace({ pathname: "/home" } as any)}
+      />
+
       <View style={styles.cards}>
         {matches.map((item, index) => (
           <OpportunityCard
@@ -54,6 +64,7 @@ export default function SoloMatchesScreen() {
             onToggleSaved={() => toggleSavedOpportunity(item.id)}
             best={index === 0}
             selected={selectedId === item.id}
+            matchLabel={index === 0 ? `Fits your ${timeAmount} minutes · ${item.skill === "Just time" ? "Anyone can help" : `Uses ${item.skill.toLowerCase()}`}` : index === 1 ? `Supports ${item.cause.toLowerCase()} · clear commitment` : `Available in your selected time window`}
             onPress={() => {
               setSelectedId(item.id);
               setSelectedOpportunity(item);
@@ -62,8 +73,8 @@ export default function SoloMatchesScreen() {
         ))}
       </View>
 
-      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>View more matches</OutlineButton>
-      <PrimaryButton onPress={viewDetails}>View details</PrimaryButton>
+      <PrimaryButton onPress={viewDetails}>View task details</PrimaryButton>
+      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
     </AppScreen>
   );
 }

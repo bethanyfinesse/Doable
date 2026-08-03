@@ -129,9 +129,9 @@ const styles = StyleSheet.create({
   },
   formCard: {
     borderRadius: radius.lg,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.grayLight,
+    backgroundColor: colors.lavenderSoft,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
     padding: spacing.lg,
     gap: spacing.md,
   },

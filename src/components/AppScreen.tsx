@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleProp,
   StyleSheet,
+  useWindowDimensions,
   View,
   ViewStyle,
 } from "react-native";
@@ -28,15 +29,17 @@ export function AppScreen({
   backgroundColor = colors.canvas,
   keyboardAvoiding = false,
 }: AppScreenProps) {
+  const { width } = useWindowDimensions();
+  const horizontalPadding = width < 360 ? spacing.sm : spacing.md;
   const content = (
-    <View style={[styles.body, contentStyle]}>{children}</View>
+    <View style={[styles.body, { paddingHorizontal: horizontalPadding }, contentStyle]}>{children}</View>
   );
 
   const main = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={[styles.body, styles.scrollBody, contentStyle]}
+      contentContainerStyle={[styles.body, styles.scrollBody, { paddingHorizontal: horizontalPadding }, contentStyle]}
     >
       {children}
     </ScrollView>
@@ -83,7 +86,6 @@ const styles = StyleSheet.create({
   body: {
     flexGrow: 1,
     width: "100%",
-    paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     paddingBottom: spacing.xl,
     gap: spacing.md,

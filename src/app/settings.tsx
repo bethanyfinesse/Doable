@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   heroCopy: { flex: 1, gap: spacing.xs },
   title: { ...typography.title },
   subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
-  group: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.grayLight, overflow: "hidden" },
+  group: { backgroundColor: colors.pale, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, overflow: "hidden" },
   groupTitle: { color: colors.gray, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7, paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xs },
   row: { minHeight: 66, paddingHorizontal: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.pale },
   pressed: { opacity: 0.65 },

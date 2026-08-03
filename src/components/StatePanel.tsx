@@ -15,7 +15,7 @@ interface StatePanelProps {
   tone?: "plain" | "pink" | "green" | "purple";
 }
 
-const tones = { plain: colors.white, pink: colors.pink, green: colors.deepSoft, purple: colors.lavenderSoft };
+const tones = { plain: colors.sun, pink: colors.pink, green: colors.deepSoft, purple: colors.lavenderSoft };
 
 export function StatePanel({ title, body, pose = "belle-heart", actionLabel, onAction, secondaryLabel, onSecondary, tone = "plain" }: StatePanelProps) {
   return (

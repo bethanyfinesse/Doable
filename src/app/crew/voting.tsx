@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
 import { BottomNav } from "@/components/BottomNav";
 import { Mascot } from "@/components/Mascot";
-import { OutlineButton } from "@/components/OutlineButton";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { StatePanel } from "@/components/StatePanel";
@@ -60,7 +59,7 @@ export default function CrewVotingScreen() {
         {matches.map((item) => {
           const votes = poll?.votes[item.id] ?? 0;
           return (
-            <Pressable key={item.id} onPress={() => { if (!hasVoted) setSelectedId(item.id); }} style={[styles.pollCard, selectedId === item.id && styles.pollSelected, { backgroundColor: indexTone(item.color) }]}>
+            <Pressable accessibilityRole="radio" accessibilityState={{ selected: selectedId === item.id, disabled: hasVoted }} key={item.id} onPress={() => { if (!hasVoted) setSelectedId(item.id); }} style={[styles.pollCard, selectedId === item.id && styles.pollSelected, { backgroundColor: indexTone(item.color) }]}>
               <Icon name={selectedId === item.id ? "radio-selected" : "radio"} size={23} color={selectedId === item.id ? colors.belleDeep : colors.ink} />
               <View style={styles.pollCopy}><Text style={styles.pollTitle}>{item.title}</Text><Text style={styles.pollOrg}>{item.organization}</Text><View style={styles.pollDetails}><Icon name="calendar" size={12} /><Text style={styles.pollSmall}>This week</Text><Icon name="duration" size={12} /><Text style={styles.pollSmall}>{Math.max(1, Math.round(item.durationMinutes / 60))}h</Text></View><PollIndicator progress={(votes / memberCount) * 100} color={item.color === "belle" ? colors.belle : item.color === "grow" ? colors.grow : colors.sun} /></View>
               <View style={styles.votes}><Text style={styles.voteText}>{votes} votes</Text></View>
@@ -80,7 +79,6 @@ export default function CrewVotingScreen() {
       >
         {hasVoted ? "Vote submitted" : "Cast my vote"}
       </PrimaryButton>
-      {__DEV__ ? <OutlineButton onPress={() => router.replace({ pathname: "/crew/winner" } as any)}>Preview result</OutlineButton> : null}
     </AppScreen>
   );
 }

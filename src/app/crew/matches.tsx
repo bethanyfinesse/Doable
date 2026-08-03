@@ -12,10 +12,11 @@ import { useAppContext } from "@/context/AppContext";
 import { getMatches } from "@/data/mockData";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
+import { ContextStrip } from "@/components/ContextStrip";
 
 export default function CrewMatchesScreen() {
   const router = useRouter();
-  const { skills, causes, timeAmount, activeCrew, setSelectedOpportunity, startPoll, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
+  const { skills, causes, timeAmount, timing, activeCrew, setSelectedOpportunity, startPoll, savedOpportunityIds, toggleSavedOpportunity } = useAppContext();
   const matches = useMemo(() => getMatches("crew", skills, causes, timeAmount), [skills, causes, timeAmount]);
 
   if (!matches.length) {
@@ -38,6 +39,15 @@ export default function CrewMatchesScreen() {
         <Mascot pose="together-wave" size={95} />
       </View>
 
+      <ContextStrip
+        items={[
+          { icon: "duration", label: `${timeAmount} min` },
+          { icon: "calendar", label: timing.replace(/-/g, " ") },
+          { icon: "group", label: `${activeCrew?.members.length ?? 1} people` },
+        ]}
+        onEdit={() => router.replace({ pathname: "/home" } as any)}
+      />
+
       <View style={styles.criteriaBar}>
         <Icon name="sparkle" size={20} color={colors.belleDeep} strokeWidth={2.1} />
         <Text style={styles.criteriaText}>Balanced for crew size, shared availability, and skills.</Text>
@@ -51,12 +61,15 @@ export default function CrewMatchesScreen() {
             saved={savedOpportunityIds.includes(item.id)}
             onToggleSaved={() => toggleSavedOpportunity(item.id)}
             best={index === 0}
-            onPress={() => setSelectedOpportunity(item)}
+            matchLabel={index === 0 ? `Fits ${activeCrew?.members.length ?? 1} people · available ${timing.replace(/-/g, " ")}` : index === 1 ? `Crew-friendly · supports ${item.cause.toLowerCase()}` : `Capacity checked for your crew`}
+            onPress={() => {
+              setSelectedOpportunity(item);
+              router.push({ pathname: `/opportunity/${item.id}` } as any);
+            }}
           />
         ))}
       </View>
 
-      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
       <PrimaryButton
         onPress={() => {
           if (matches[0]) setSelectedOpportunity(matches[0]);
@@ -64,8 +77,9 @@ export default function CrewMatchesScreen() {
           router.push({ pathname: "/crew/poll-sent" } as any);
         }}
       >
-        Send crew poll
+        Send to my crew
       </PrimaryButton>
+      <OutlineButton onPress={() => router.replace({ pathname: "/home" } as any)}>Change filters</OutlineButton>
     </AppScreen>
   );
 }

@@ -10,7 +10,7 @@ import { colors, radius, spacing, typography } from "@/theme/tokens";
 const nextSteps = [
   ["1", "Crew members vote from the app or notification."],
   ["2", "The poll closes when everyone votes or after 24 hours."],
-  ["3", "The winning option is confirmed automatically."],
+  ["3", "You review the winner before a calendar hold is sent."],
 ];
 
 export default function CrewPollSentScreen() {
@@ -22,7 +22,7 @@ export default function CrewPollSentScreen() {
       <ScreenHeader />
       <View style={styles.hero}>
         <Text style={styles.eyebrow}>Sent to {activeCrew?.members.length ?? 5} members</Text>
-        <Text style={styles.title}>Poll sent to your crew!</Text>
+        <Text style={styles.title}>It’s with{`\n`}your crew.</Text>
         <Text style={styles.subtitle}>Your crew can vote on the top three options without starting another group chat.</Text>
         <View style={styles.mascot}><Mascot pose="together-flag" size={155} /></View>
       </View>
@@ -37,7 +37,7 @@ export default function CrewPollSentScreen() {
         ))}
       </View>
 
-      <PrimaryButton onPress={() => router.push({ pathname: "/crew/voting" } as any)}>View poll status</PrimaryButton>
+      <PrimaryButton onPress={() => router.push({ pathname: "/crew/voting" } as any)}>View crew poll</PrimaryButton>
       <Text style={styles.note}>We’ll notify you as soon as the winner is ready.</Text>
     </AppScreen>
   );
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.body, textAlign: "center", fontSize: 13, lineHeight: 19, maxWidth: 350 },
   mascot: { height: 150, marginTop: spacing.xs },
   stepsCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.lavenderSoft,
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.ink,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   },
   stepsTitle: { color: colors.ink, fontSize: 17, fontWeight: "900" },
   stepRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  stepNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.lavenderSoft, alignItems: "center", justifyContent: "center" },
+  stepNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.sun, borderWidth: 1, borderColor: colors.ink, alignItems: "center", justifyContent: "center" },
   stepNumberText: { color: colors.belleDeep, fontSize: 12, fontWeight: "900" },
   stepText: { flex: 1, color: colors.inkSoft, fontSize: 12, lineHeight: 17, fontWeight: "700" },
   note: { color: colors.gray, fontSize: 10, fontWeight: "700", textAlign: "center" },

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppScreen } from "@/components/AppScreen";
@@ -8,6 +9,8 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, shadow, spacing } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
+import { PrimaryButton } from "@/components/PrimaryButton";
+import { Mode } from "@/types";
 
 const options = [
   {
@@ -15,36 +18,25 @@ const options = [
     icon: "user" as IconName,
     description: "Find a quick match and book it instantly.",
     tone: colors.pink,
-    action: "solo" as const,
+    action: "solo" as Mode,
   },
   {
-    label: "Start a crew",
+    label: "My crew",
     icon: "group" as IconName,
-    description: "Invite friends, vote, and help together.",
-    tone: colors.lavenderSoft,
-    action: "create" as const,
-  },
-  {
-    label: "Join a crew",
-    icon: "plus" as IconName,
-    description: "Use an invite link or crew code.",
-    tone: colors.deepSoft,
-    action: "join" as const,
+    description: "Create or join a crew, then vote together.",
+    tone: colors.belle,
+    action: "crew" as Mode,
   },
 ];
 
 export default function ModeScreen() {
   const router = useRouter();
   const { setMode } = useAppContext();
+  const [selected, setSelected] = useState<Mode>("solo");
 
-  const select = (action: (typeof options)[number]["action"]) => {
-    if (action === "solo") {
-      setMode("solo");
-      router.push({ pathname: "/onboarding/calendar" } as any);
-      return;
-    }
-    setMode("crew");
-    router.push({ pathname: action === "create" ? "/onboarding/create-crew" : "/onboarding/join-crew" } as any);
+  const next = () => {
+    setMode(selected);
+    router.push({ pathname: selected === "solo" ? "/onboarding/calendar" : "/onboarding/create-crew" } as any);
   };
 
   return (
@@ -59,19 +51,22 @@ export default function ModeScreen() {
         {options.map((option) => (
           <Pressable
             key={option.label}
-            onPress={() => select(option.action)}
-            style={({ pressed }) => [styles.card, { backgroundColor: option.tone }, pressed && styles.pressed]}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: selected === option.action }}
+            onPress={() => setSelected(option.action)}
+            style={({ pressed }) => [styles.card, { backgroundColor: option.tone }, selected === option.action && styles.selected, pressed && styles.pressed]}
           >
             <View style={styles.iconBubble}><Icon name={option.icon} size={24} strokeWidth={2.1} /></View>
             <View style={styles.cardCopy}>
               <Text style={styles.cardTitle}>{option.label}</Text>
               <Text style={styles.cardBody}>{option.description}</Text>
             </View>
-            <View style={styles.arrow}><Icon name="arrow-right" size={19} color={colors.white} strokeWidth={2.2} /></View>
+            <Icon name={selected === option.action ? "radio-selected" : "radio"} size={25} color={colors.ink} />
           </Pressable>
         ))}
       </View>
       <Text style={styles.note}>Crew members can vote from a notification. No group chat scheduling required.</Text>
+      <View style={styles.action}><PrimaryButton onPress={next}>Continue</PrimaryButton></View>
     </AppScreen>
   );
 }
@@ -97,6 +92,7 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   pressed: { opacity: 0.76, transform: [{ scale: 0.99 }] },
+  selected: { borderWidth: 3 },
   iconBubble: {
     width: 48,
     height: 48,
@@ -110,14 +106,6 @@ const styles = StyleSheet.create({
   cardCopy: { flex: 1, gap: 4 },
   cardTitle: { color: colors.ink, fontSize: 18, fontWeight: "900" },
   cardBody: { color: colors.inkSoft, fontSize: 13, lineHeight: 18, fontWeight: "600" },
-  arrow: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.pill,
-    backgroundColor: colors.ink,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   note: {
     color: colors.inkSoft,
     fontSize: 11,
@@ -126,4 +114,5 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     paddingHorizontal: spacing.lg,
   },
+  action: { marginTop: "auto" },
 });

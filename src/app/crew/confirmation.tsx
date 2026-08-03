@@ -9,6 +9,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
+import { StatePanel } from "@/components/StatePanel";
 
 export default function CrewConfirmationScreen() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export default function CrewConfirmationScreen() {
     return (
       <AppScreen>
         <ScreenHeader />
-        <Text style={styles.title}>No crew selection found</Text>
+        <StatePanel title="No winner selected" body="Return to the crew poll to finish the decision before sending a calendar hold." tone="purple" pose="belle-community" actionLabel="View crew poll" onAction={() => router.replace({ pathname: "/crew/voting" } as any)} />
       </AppScreen>
     );
   }
@@ -40,7 +41,7 @@ export default function CrewConfirmationScreen() {
         <Mascot pose="dooey-big-wave" size={82} />
       </View>
 
-      <OpportunityCard opportunity={selectedOpportunity} selected onPress={() => {}} />
+      <OpportunityCard opportunity={selectedOpportunity} selected />
 
       <View style={styles.detailsCard}>
         <DetailRow icon="location" label="Where" value={selectedOpportunity.remote ? "Remote" : selectedOpportunity.location} />
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
   heroCopy: { flex: 1, gap: 3 },
   eyebrow: { color: colors.deep, fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.7 },
   title: { ...typography.title, fontSize: 27, lineHeight: 30 },
-  detailsCard: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.grayLight, padding: spacing.md, gap: spacing.sm },
+  detailsCard: { backgroundColor: colors.lavenderSoft, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.md, gap: spacing.sm },
   detailRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
   detailIcon: { width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.lavenderSoft, alignItems: "center", justifyContent: "center" },
   detailIconText: { color: colors.belleDeep, fontWeight: "900" },

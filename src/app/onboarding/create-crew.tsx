@@ -48,11 +48,10 @@ export default function CreateCrewScreen() {
             <Text style={styles.previewBody}>Contacts and share links stay optional.</Text>
           </View>
         </View>
-        <OutlineButton icon="contacts" onPress={() => setMessage("Contacts ready to invite.")}>Invite from contacts</OutlineButton>
-        <OutlineButton icon="share" onPress={() => setMessage("Invite link copied.")}>Share invite link</OutlineButton>
         {message ? <Text style={styles.message}>{message}</Text> : null}
       </View>
       <PrimaryButton onPress={continueToCalendar}>Create crew</PrimaryButton>
+      <OutlineButton icon="code" onPress={() => router.push({ pathname: "/onboarding/join-crew" } as any)}>I have a crew code</OutlineButton>
     </AppScreen>
   );
 }
@@ -62,10 +61,10 @@ const styles = StyleSheet.create({
   hero: { minHeight: 130, flexDirection: "row", alignItems: "flex-end" },
   copy: { flex: 1 },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.lavenderSoft,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.grayLight,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
     padding: spacing.lg,
     gap: spacing.md,
   },

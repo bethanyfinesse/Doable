@@ -8,6 +8,7 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { Icon } from "@/components/Icon";
+import { StatePanel } from "@/components/StatePanel";
 
 export default function SoloSuccessScreen() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export default function SoloSuccessScreen() {
   if (!selectedOpportunity) {
     return (
       <AppScreen>
-        <Text style={styles.title}>No booking found</Text>
+        <StatePanel title="No booking yet" body="Find something that fits your time, then your confirmation will appear here." tone="green" pose="belle-heart" actionLabel="Find a way to help" onAction={() => router.replace({ pathname: "/home" } as any)} />
       </AppScreen>
     );
   }
@@ -30,7 +31,7 @@ export default function SoloSuccessScreen() {
         <View style={styles.mascot}><Mascot pose="together-wave" size={132} /></View>
       </View>
 
-      <OpportunityCard opportunity={selectedOpportunity} selected onPress={() => {}} />
+      <OpportunityCard opportunity={selectedOpportunity} selected />
 
       <View style={styles.calendarPill}>
         <View style={styles.calendarIcon}><Icon name="calendar" size={20} color={colors.deep} /></View>
@@ -41,7 +42,7 @@ export default function SoloSuccessScreen() {
         <Icon name={calendarConnected ? "check" : "heart"} size={19} color={colors.deep} strokeWidth={2.2} />
       </View>
 
-      <PrimaryButton onPress={() => router.replace({ pathname: "/home" } as any)}>Find another match</PrimaryButton>
+      <PrimaryButton onPress={() => router.replace({ pathname: "/home" } as any)}>Find another way to help</PrimaryButton>
       <OutlineButton onPress={() => router.push({ pathname: "/profile" } as any)}>View my impact</OutlineButton>
     </AppScreen>
   );

@@ -5,13 +5,14 @@ import { Icon, IconName } from "@/components/Icon";
 
 interface Props {
   opportunity: Opportunity;
-  onPress: () => void;
+  onPress?: () => void;
   best?: boolean;
   selected?: boolean;
   voteCount?: number;
   progress?: number;
   saved?: boolean;
   onToggleSaved?: () => void;
+  matchLabel?: string;
 }
 
 const iconByOpportunity: Record<string, IconName> = {
@@ -53,12 +54,15 @@ export function OpportunityCard({
   progress,
   saved = false,
   onToggleSaved,
+  matchLabel,
 }: Props) {
   const backgroundColor = opportunity.id === "pack-food" ? colors.action : opportunity.id === "tutor-student" ? colors.belle : opportunity.id === "sort-donations" ? colors.deepSoft : cardTone[opportunity.color];
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityState={{ disabled: !onPress }}
+      disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
@@ -99,6 +103,13 @@ export function OpportunityCard({
         <Meta icon="heart" text={opportunity.cause} />
         <Meta icon={opportunity.remote ? "remote" : "location"} text={opportunity.remote ? "Remote" : "In person"} />
       </View>
+
+      {matchLabel ? (
+        <View style={styles.matchLine}>
+          <Icon name="sparkle" size={14} strokeWidth={2.1} />
+          <Text style={styles.matchText}>{matchLabel}</Text>
+        </View>
+      ) : null}
 
       {typeof progress === "number" ? (
         <View style={styles.voteArea}>
@@ -214,6 +225,22 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     color: colors.ink,
     fontSize: 10,
+    fontWeight: "800",
+  },
+  matchLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(19,35,27,0.25)",
+    paddingTop: spacing.xs,
+  },
+  matchText: {
+    flex: 1,
+    fontFamily: fonts.bold,
+    color: colors.ink,
+    fontSize: 10,
+    lineHeight: 14,
     fontWeight: "800",
   },
   voteArea: {

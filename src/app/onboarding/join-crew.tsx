@@ -56,10 +56,10 @@ const styles = StyleSheet.create({
   hero: { minHeight: 135, flexDirection: "row", alignItems: "flex-end" },
   copy: { flex: 1 },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.lavenderSoft,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.grayLight,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
     padding: spacing.lg,
     gap: spacing.md,
   },

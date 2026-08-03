@@ -10,6 +10,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { useAppContext } from "@/context/AppContext";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 import { Icon, IconName } from "@/components/Icon";
+import { StatePanel } from "@/components/StatePanel";
 
 export default function SoloConfirmScreen() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function SoloConfirmScreen() {
     return (
       <AppScreen>
         <ScreenHeader />
-        <Text style={styles.title}>No opportunity selected</Text>
+        <StatePanel title="Choose a task first" body="Your filters are still saved. Pick one of your matches, then come back to confirm it." tone="pink" pose="dooey-stopwatch" actionLabel="See my matches" onAction={() => router.replace({ pathname: "/solo/matches" } as any)} />
       </AppScreen>
     );
   }
@@ -51,13 +52,13 @@ export default function SoloConfirmScreen() {
       <View style={styles.headingRow}>
         <View style={styles.headingCopy}>
           <Text style={styles.eyebrow}>One last look</Text>
-          <Text style={styles.title}>Almost done!</Text>
-          <Text style={styles.subtitle}>Review your booking before we save your spot.</Text>
+          <Text style={styles.title}>One last look.</Text>
+          <Text style={styles.subtitle}>Your spot is only saved after you confirm.</Text>
         </View>
         <Mascot pose="dooey-sticker" size={86} />
       </View>
 
-      <OpportunityCard opportunity={selectedOpportunity} selected onPress={() => {}} />
+      <OpportunityCard opportunity={selectedOpportunity} selected />
 
       <View style={styles.optionsCard}>
         <ToggleRow
@@ -79,7 +80,7 @@ export default function SoloConfirmScreen() {
 
       {error ? <InlineAlert title="Booking not saved" tone="error">{error}</InlineAlert> : null}
       <PrimaryButton loading={submitting} disabled={submitting} onPress={confirm}>
-        Confirm booking
+        Confirm my spot
       </PrimaryButton>
       <Text style={styles.note}>Instant booking. You’re all set as soon as you confirm.</Text>
     </AppScreen>
@@ -125,10 +126,10 @@ const styles = StyleSheet.create({
   title: { ...typography.title },
   subtitle: { ...typography.body, fontSize: 13, lineHeight: 18 },
   optionsCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.deepSoft,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.grayLight,
+    borderColor: colors.ink,
     padding: spacing.md,
   },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },

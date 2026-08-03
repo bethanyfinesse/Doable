@@ -38,7 +38,7 @@ export default function LocationScreen() {
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => setLocationPreference(option.value)}
-              style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.option, { backgroundColor: option.value === "either" ? colors.sun : option.value === "nearby" ? colors.deepSoft : colors.lavenderSoft }, selected && styles.selected, pressed && styles.pressed]}
             >
               <View style={styles.icon}><Icon name={option.icon} size={22} color={colors.deep} /></View>
               <View style={styles.optionCopy}><Text style={styles.optionTitle}>{option.title}</Text><Text style={styles.optionBody}>{option.body}</Text></View>
@@ -57,8 +57,8 @@ const styles = StyleSheet.create({
   hero: { minHeight: 140, flexDirection: "row", alignItems: "flex-end" },
   copy: { flex: 1 },
   options: { gap: spacing.sm },
-  option: { minHeight: 78, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.grayLight, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  selected: { borderColor: colors.ink, backgroundColor: colors.deepSoft },
+  option: { minHeight: 78, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.ink, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  selected: { borderWidth: 3 },
   pressed: { opacity: 0.72 },
   icon: { width: 42, height: 42, borderRadius: radius.sm, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   optionCopy: { flex: 1 },

@@ -45,11 +45,6 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <View style={styles.statsRow}>
-        <StatCard label="Total hours given" value={`${hours}`} icon="duration" tone="purple" />
-        <StatCard label="Tasks completed" value={`${tasks}`} icon="check" tone="pink" />
-      </View>
-
       <View style={styles.impactBanner}>
         <View style={styles.impactCopy}>
           <Text style={styles.impactEyebrow}>Your ripple effect</Text>
@@ -57,6 +52,11 @@ export default function ProfileScreen() {
           <Text style={styles.impactBody}>{tasks ? "You’re building a steady habit of helping — one doable moment at a time." : "Book something that fits your day. We’ll keep track of every bit of good you do."}</Text>
         </View>
         <Icon name="sparkle" size={52} color={colors.sun} strokeWidth={1.7} />
+      </View>
+
+      <View style={styles.statsRow}>
+        <StatCard label="Total hours given" value={`${hours}`} icon="duration" tone="purple" />
+        <StatCard label="Tasks completed" value={`${tasks}`} icon="check" tone="pink" />
       </View>
 
       <View style={styles.sectionHeader}>
@@ -74,7 +74,7 @@ export default function ProfileScreen() {
           body="Your completed and upcoming commitments will appear here after your first booking."
           pose="dooey-stopwatch"
           tone="green"
-          actionLabel="Find a doable match"
+          actionLabel="Find another way to help"
           onAction={() => router.push({ pathname: "/home" } as any)}
         />
       )}
