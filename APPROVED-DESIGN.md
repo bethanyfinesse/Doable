@@ -1,0 +1,1 @@
+Source: Doable-final-corrected.html. Device adapter preserves 390 x 790 draft canvas; forward arrows, welcome aside removal, time stability and repaired garden asset only. WebView demo.

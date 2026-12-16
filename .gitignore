@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+vendor/
+.venv/
+__pycache__/
+
+# Build output
+dist/
+build/
+web-build/
+*.log
+
+# Expo
+.expo/
+expo-env.d.ts
+.metro-health-check*
+
+# Generated native projects (recreated by `npx expo prebuild` / run commands)
+/ios
+/android
+.kotlin/
+
+# Native signing / secrets
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.local
+.env*.local
+*.local
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
