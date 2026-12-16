@@ -32,7 +32,9 @@ export const spacing = {
 };
 
 export const fonts = {
-  display: "System",
-  body: "System",
+  display: "ArchivoBlack_400Regular",
+  logo: "Fredoka_700Bold",
+  body: "Inter_400Regular",
+  semibold: "Inter_600SemiBold",
   mono: "Courier",
 };

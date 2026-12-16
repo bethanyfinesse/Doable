@@ -1,36 +1,21 @@
-import { View, StyleSheet } from "react-native";
-import { colors, radius } from "@/theme/tokens";
+import { Image } from "expo-image";
 
-interface MascotProps {
-  pose:
-    | "dooey-wave"
-    | "dooey-flag"
-    | "belle-sign"
-    | "together-flag"
-    | "together-wave";
-  size?: number;
+const poses = {
+  "together-wave": require("../../assets/mascots/together-wave.png"),
+  "dooey-wave": require("../../assets/mascots/dooey-wave.png"),
+  "dooey-flag": require("../../assets/mascots/dooey-flag.png"),
+  "dooey-sign": require("../../assets/mascots/dooey-sign.png"),
+  "belle-idle": require("../../assets/mascots/belle-idle.png"),
+  "belle-sign": require("../../assets/mascots/belle-sign.png"),
+  "dooey-cheer": require("../../assets/mascots/dooey-cheer.png"),
+  "belle-wave": require("../../assets/mascots/belle-wave.png"),
+  "belle-heart": require("../../assets/mascots/belle-heart.png"),
+  "together-flag": require("../../assets/mascots/together-flag.png"),
+  "dooey-clock": require("../../assets/mascots/dooey-clock.png"),
+  "dooey-clock-alt": require("../../assets/mascots/dooey-clock-alt.png"),
+  "dooey-run": require("../../assets/mascots/dooey-run.png"),
+} as const;
+
+export function Mascot({ pose, size = 120 }: { pose: keyof typeof poses; size?: number }) {
+  return <Image source={poses[pose]} style={{ width: size, height: size }} contentFit="contain" accessible={false} />;
 }
-
-export function Mascot({ pose, size = 120 }: MascotProps) {
-  const background = pose.startsWith("dooey") ? colors.dooey : colors.belle;
-  return (
-    <View
-      style={[
-        styles.mascot,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: background,
-        },
-      ]}
-    />
-  );
-}
-
-const styles = StyleSheet.create({
-  mascot: {
-    borderWidth: 3,
-    borderColor: colors.ink,
-  },
-});

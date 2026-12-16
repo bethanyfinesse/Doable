@@ -20,9 +20,9 @@ export function Wordmark({ color = colors.ink }: WordmarkProps) {
 const styles = StyleSheet.create({
   wordmark: {
     fontSize: 42,
-    fontWeight: "900",
-    letterSpacing: 2,
+    
+    letterSpacing: -1,
     textTransform: "uppercase",
-    fontFamily: fonts.display,
+    fontFamily: fonts.logo,
   },
 });

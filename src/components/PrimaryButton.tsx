@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Pressable, Text, StyleSheet } from "react-native";
-import { colors, radius, spacing } from "@/theme/tokens";
+import { colors, radius, spacing, fonts } from "@/theme/tokens";
 
 interface PrimaryButtonProps {
   children: ReactNode;
@@ -14,7 +14,7 @@ export function PrimaryButton({
   small,
 }: PrimaryButtonProps) {
   return (
-    <Pressable style={[styles.button, small && styles.small]} onPress={onPress}>
+    <Pressable style={[styles.button, small && styles.small]} onPress={onPress} accessibilityRole="button">
       <Text style={[styles.label, small && styles.smallLabel]}>{children}</Text>
     </Pressable>
   );
@@ -23,7 +23,7 @@ export function PrimaryButton({
 const styles = StyleSheet.create({
   button: {
     backgroundColor: colors.action,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     alignItems: "center",
@@ -32,8 +32,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   label: {
-    color: colors.white,
-    fontWeight: "800",
+    color: colors.ink,
+    fontFamily: fonts.semibold,
     fontSize: 16,
   },
   smallLabel: {

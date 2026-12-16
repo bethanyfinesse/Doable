@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
 import { View, Text, TextInput, StyleSheet } from "react-native";
+import { Mascot } from "@/components/Mascot";
 import { AppScreen } from "@/components/AppScreen";
 import { Wordmark } from "@/components/Wordmark";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { OutlineButton } from "@/components/OutlineButton";
 import { useAppContext } from "@/context/AppContext";
-import { colors, radius, spacing } from "@/theme/tokens";
+import { colors, radius, spacing, fonts } from "@/theme/tokens";
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -14,10 +15,11 @@ export default function SignupScreen() {
     <AppScreen>
       <View style={styles.hero}>
         <Wordmark />
-        <Text style={styles.subtitle}>Do good in the time you have</Text>
+        <Text style={styles.subtitle}>DO GOOD IN THE TIME YOU HAVE.</Text>
         <Text style={styles.body}>
           Find simple ways to help — solo or with your crew.
         </Text>
+        <View style={styles.art}><Mascot pose="together-flag" size={180} /></View>
       </View>
       <View style={styles.form}>
         <Text style={styles.label}>Full name</Text>
@@ -57,11 +59,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   subtitle: {
-    fontSize: 28,
-    fontWeight: "900",
+    fontSize: 38,
+    lineHeight: 40,
+    fontFamily: fonts.display,
     color: colors.ink,
   },
+  art: { backgroundColor: colors.lavender, borderRadius: radius.md, alignItems: "center" },
   body: {
+    fontFamily: fonts.body,
     color: colors.ink,
     fontSize: 16,
     lineHeight: 24,
